@@ -4,12 +4,15 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-ancestors 'none';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-ancestors 'none';">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta http-equiv="X-Frame-Options" content="DENY">
     <title>SCNT Inventory System</title>
     <style>
-      html { background: #f6f7f9; }
+      html { background: #f8f6f1; }
       body { margin: 0; }
       #boot {
         min-height: 100vh;
@@ -18,26 +21,26 @@
         gap: 14px;
         align-items: center;
         justify-content: center;
-        color: #6b7280;
+        color: #6b6b6b;
         font: 500 14px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
       }
       #boot i {
         width: 22px;
         height: 22px;
         border-radius: 50%;
-        border: 2px solid #e6e8ec;
-        border-top-color: #0d9488;
+        border: 2px solid #e8e5de;
+        border-top-color: #8b7355;
         animation: boot-spin 0.7s linear infinite;
       }
       @keyframes boot-spin { to { transform: rotate(360deg); } }
       @media (prefers-reduced-motion: reduce) { #boot i { animation-duration: 2s; } }
     </style>
-    <script type="module" crossorigin src="/inventory/assets/index-C18IKMXu.js"></script>
-    <link rel="modulepreload" crossorigin href="/inventory/assets/vendor-CqUloHDM.js">
-    <link rel="modulepreload" crossorigin href="/inventory/assets/pdf-mcVFhC-s.js">
-    <link rel="modulepreload" crossorigin href="/inventory/assets/firebase-DC10dHQz.js">
-    <link rel="modulepreload" crossorigin href="/inventory/assets/charts-eN8ferr6.js">
-    <link rel="stylesheet" crossorigin href="/inventory/assets/index-B5IK1sBB.css">
+    <script type="module" crossorigin src="/inventory/assets/index-C7n7ZQMO.js"></script>
+    <link rel="modulepreload" crossorigin href="/inventory/assets/vendor-B1nizX_f.js">
+    <link rel="modulepreload" crossorigin href="/inventory/assets/pdf-QtfsL79G.js">
+    <link rel="modulepreload" crossorigin href="/inventory/assets/firebase-C_IpbXsF.js">
+    <link rel="modulepreload" crossorigin href="/inventory/assets/charts-BXved_Ic.js">
+    <link rel="stylesheet" crossorigin href="/inventory/assets/index-DoxtSLw_.css">
   </head>
   <body>
     <div id="root"><div id="boot"><i></i><span>Loading SCNT Inventory…</span></div></div>
