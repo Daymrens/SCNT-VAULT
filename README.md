@@ -1,6 +1,6 @@
 # SCNT Vault
 
-Monorepo for the SCNT Vault storefront, its React admin/inventory apps, the Expo mobile POS client, and the Firebase project configuration.
+Monorepo for the SCNT Vault storefront, its React admin/inventory apps, and the Firebase project configuration.
 
 ## Repository layout
 
@@ -10,7 +10,6 @@ Monorepo for the SCNT Vault storefront, its React admin/inventory apps, the Expo
 | `landing-page/` | Storefront source. `deployment/` holds the published copy — keep the two in sync. |
 | `admin-app/` | React + Vite admin app (build output: `deployment/admin/`). |
 | `inventory-app/` | React + Vite inventory / POS app (build output: `deployment/inventory/`). Has Vitest tests. |
-| `mobile-pos-app/` | Expo mobile POS client. |
 | `scripts/` | Firestore migration and maintenance utilities (`.cjs`). |
 | `armada/`, `drafts/`, `output/`, `.hormachuelos/`, `landing-page/prototypes/`, `landing-page/video-guide/` | Local tooling, design drafts and generated media. Intentionally ignored — they stay on your disk but are not versioned. |
 | `firebase.json`, `.firebaserc`, `firestore.rules`, `storage.rules`, `firestore.indexes.json` | Firebase project configuration. |
@@ -29,7 +28,7 @@ npm run lint              # admin-app lint
 npm run sync-catalog      # Firestore migration/maintenance utility
 ```
 
-Each app also works standalone (`npm install && npm run dev` inside `admin-app/`, `inventory-app/` or `mobile-pos-app/`).
+Each app also works standalone (`npm install && npm run dev` inside `admin-app/` or `inventory-app/`).
 
 ## Deployment
 
