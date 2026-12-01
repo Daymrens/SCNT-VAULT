@@ -6,7 +6,11 @@
   "scripts": {
     "migrate": "node migrate-simple.js",
     "migrate-admin": "node migrate-winforms-data.js",
-    "sync-catalog": "node scripts/sync-inventory-to-landing.cjs"
+    "sync-catalog": "node scripts/sync-inventory-to-landing.cjs",
+    "build:admin": "npm --prefix admin-app run build",
+    "build:inventory": "npm --prefix inventory-app run build",
+    "test": "npm --prefix inventory-app test",
+    "lint": "npm --prefix admin-app run lint"
   },
   "dependencies": {
     "firebase": "^10.14.1",

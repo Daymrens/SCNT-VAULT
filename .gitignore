@@ -136,3 +136,16 @@ hive/
 
 # dataconnect generated files
 .dataconnect
+
+# Local tooling, design drafts and generated assets (stay on disk, not in git)
+.hormachuelos/
+armada/
+drafts/
+output/
+__*.mjs
+landing-page/prototypes/
+inventory-app/prototype-option-*.html
+landing-page/video-guide/
+
+# Repo utilities referenced by package.json (override the *.cjs rule above)
+!scripts/*.cjs
