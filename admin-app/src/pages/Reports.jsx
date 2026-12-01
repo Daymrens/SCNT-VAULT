@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase/firebase';
 import { FaDownload, FaExclamationTriangle, FaSyncAlt } from 'react-icons/fa';
+import { formatPrice, monoStyle, numStyle } from '../ui';
 
 const orderDate = order => {
   const raw = order.createdAt?.toDate ? order.createdAt.toDate() : order.createdAt || order.OrderDate;
@@ -10,7 +11,6 @@ const orderDate = order => {
 };
 const totalOf = order => Number(order.total ?? order.grandTotal ?? order.Total ?? order.TotalAmount ?? 0);
 const stockOf = product => Number(product.StockQty ?? product.stockQty ?? product.Stock ?? 0);
-const formatMoney = value => `₱${Number(value || 0).toLocaleString('en-PH', { maximumFractionDigits: 0 })}`;
 
 export default function Reports() {
   const [products, setProducts] = useState([]);
@@ -56,16 +56,16 @@ export default function Reports() {
     {error && <div className="ops-alert" role="alert">{error}</div>}
     <div className="ops-metrics">
       <article className="ops-metric"><span>Orders</span><strong>{loading ? '—' : recentOrders.length}</strong><small>In selected period</small></article>
-      <article className="ops-metric"><span>Order value</span><strong>{loading ? '—' : formatMoney(revenue)}</strong><small>Based on recorded totals</small></article>
-      <article className="ops-metric"><span>Stock at cost</span><strong>{loading ? '—' : formatMoney(stockValue)}</strong><small>Current catalog quantity</small></article>
+      <article className="ops-metric"><span>Order value</span><strong>{loading ? '—' : formatPrice(revenue, 0)}</strong><small>Based on recorded totals</small></article>
+      <article className="ops-metric"><span>Stock at cost</span><strong>{loading ? '—' : formatPrice(stockValue, 0)}</strong><small>Current catalog quantity</small></article>
       <article className="ops-metric"><span>Stock alerts</span><strong>{loading ? '—' : lowStock.length}</strong><small>{expiring.length} lots expire within 90 days</small></article>
     </div>
     <div className="ops-panel">
       <div className="ops-panel-head"><div><h2>Inventory health</h2><p>Products that need a stock or expiry check.</p></div><span className="ops-count">{lowStock.length + expiring.length} alerts</span></div>
-      {loading ? <div className="ops-empty">Preparing report…</div> : lowStock.length === 0 && expiring.length === 0 ? <div className="ops-empty"><strong>Inventory looks healthy</strong><span>No low-stock or near-expiry products in this report.</span></div> : <div className="ops-table-wrap"><table className="ops-table"><thead><tr>{['Product', 'SKU', 'Batch', 'Stock', 'Expiry', 'Alert'].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>{[...new Map([...lowStock, ...expiring].map(p => [p.id, p])).values()].map(product => {
+      {loading ? <div className="ops-empty" style={{ color: 'var(--muted)' }}>Preparing report…</div> : lowStock.length === 0 && expiring.length === 0 ? <div className="ops-empty"><strong>Inventory looks healthy</strong><span>No low-stock or near-expiry products in this report.</span></div> : <div className="ops-table-wrap"><table className="ops-table"><thead><tr>{['Product', 'SKU', 'Batch', 'Stock', 'Expiry', 'Alert'].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>{[...new Map([...lowStock, ...expiring].map(p => [p.id, p])).values()].map(product => {
         const stock = stockOf(product); const expiry = product.ExpiryDate || product.ExpirationDate || product.expiryDate;
         const isLow = stock <= Number(product.LowStockThreshold ?? product.lowStockThreshold ?? 10);
-        return <tr key={product.id}><td><strong>{product.Name || product.name || 'Unnamed product'}</strong></td><td>{product.SKU || product.sku || '—'}</td><td>{product.BatchNumber || '—'}</td><td>{stock}</td><td>{expiry || '—'}</td><td><span className={`ops-status ${isLow ? 'is-warning' : 'is-expiry'}`}><FaExclamationTriangle /> {isLow ? 'Low stock' : 'Near expiry'}</span></td></tr>;
+        return <tr key={product.id}><td><strong>{product.Name || product.name || 'Unnamed product'}</strong></td><td style={monoStyle}>{product.SKU || product.sku || '—'}</td><td style={monoStyle}>{product.BatchNumber || '—'}</td><td style={numStyle}>{stock}</td><td>{expiry || '—'}</td><td><span className={`ops-status ${isLow ? 'is-warning' : 'is-expiry'}`}><FaExclamationTriangle /> {isLow ? 'Low stock' : 'Near expiry'}</span></td></tr>;
       })}</tbody></table></div>}
     </div>
   </section>;

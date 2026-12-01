@@ -16,32 +16,40 @@ export default function Modal({ isOpen, onClose, title, icon, children, maxWidth
   if (!isOpen) return null;
 
   return (
-    <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.7)',
-      display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, padding:20 }}
+    <div style={{
+      position: 'fixed', inset: 0, background: 'rgba(26,26,26,0.45)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      zIndex: 1000, padding: 16, boxSizing: 'border-box',
+    }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div style={{ background:'var(--bg-card)', borderRadius:20, width:'100%', maxWidth,
-        maxHeight:'90vh', display:'flex', flexDirection:'column', color:'var(--text-primary)',
-        border:'1px solid var(--border)',
-        boxShadow:'0 20px 60px rgba(16,24,40,0.18)', overflow:'hidden' }}>
-        {/* Header */}
-        <div style={{ padding:'20px 24px', background:'var(--bg-sidebar)',
-          borderBottom:'1px solid var(--border)',
-          display:'flex', justifyContent:'space-between', alignItems:'center', flexShrink:0 }}>
-          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-            {icon && <span style={{ color:'var(--accent)', fontSize:16 }}>{icon}</span>}
-            <span style={{ color:'var(--text-primary)', fontWeight:700, fontSize:16 }}>{title}</span>
+      <div className="shared-modal-panel" style={{
+        background: 'var(--bg-card)', borderRadius: 'var(--radius-lg)',
+        width: '100%', maxWidth, minHeight: 0,
+        display: 'flex', flexDirection: 'column', color: 'var(--text-primary)',
+        border: '1px solid var(--border)', boxShadow: 'var(--sh-md)', overflow: 'hidden',
+      }}>
+        <div style={{
+          padding: '16px 20px', background: 'var(--bg-secondary)',
+          borderBottom: '1px solid var(--line-soft)',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            {icon && <span style={{ color: 'var(--accent-ink, var(--accent-dark))', fontSize: 16 }}>{icon}</span>}
+            <span style={{
+              fontFamily: 'var(--font-display)', color: 'var(--text-primary)',
+              fontWeight: 600, fontSize: 18,
+            }}>{title}</span>
           </div>
-          <button onClick={onClose} style={{ background:'rgba(0,0,0,0.06)', border:'none',
-            borderRadius:8, color:'var(--text-secondary)', cursor:'pointer', width:32, height:32,
-            display:'flex', alignItems:'center', justifyContent:'center', fontSize:16,
-            transition:'background 0.15s' }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--border)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(0,0,0,0.06)'; }}>
+          <button onClick={onClose} aria-label="Close" style={{
+            background: 'var(--bg-card)', border: '1px solid var(--border)',
+            borderRadius: 'var(--radius-sm)', color: 'var(--muted, var(--text-secondary))',
+            cursor: 'pointer', width: 32, height: 32,
+            display: 'grid', placeItems: 'center', fontSize: 14,
+          }}>
             <FaTimes />
           </button>
         </div>
-        {/* Body */}
-        <div style={{ overflowY:'auto', flex:1, color:'var(--text-primary)' }}>
+        <div style={{ overflowY: 'auto', flex: '1 1 auto', minHeight: 0, color: 'var(--text-primary)' }}>
           {children}
         </div>
       </div>
@@ -49,55 +57,69 @@ export default function Modal({ isOpen, onClose, title, icon, children, maxWidth
   );
 }
 
-Modal.Body = function ModalBody({ children, padding = 24 }) {
+Modal.Body = function ModalBody({ children, padding = 20 }) {
   return <div style={{ padding }}>{children}</div>;
 };
 
 Modal.Footer = function ModalFooter({ children, borderTop = true }) {
   return (
-    <div style={{ padding:'16px 24px', borderTop: borderTop ? '1px solid var(--border)' : 'none',
-      display:'flex', justifyContent:'flex-end', gap:10, flexShrink:0 }}>
+    <div style={{
+      padding: '16px 20px', borderTop: borderTop ? '1px solid var(--line-soft)' : 'none',
+      display: 'flex', justifyContent: 'flex-end', gap: 10, flexShrink: 0,
+    }}>
       {children}
     </div>
   );
 };
 
+const buttonBase = {
+  padding: '9px 18px',
+  borderRadius: 'var(--radius-sm)',
+  fontSize: 13,
+  fontWeight: 650,
+  fontFamily: 'var(--font-body)',
+  transition: 'background var(--dur-fast) ease, border-color var(--dur-fast) ease',
+};
+
 export function CancelButton({ onClick, label = 'Cancel' }) {
   return (
-    <button onClick={onClick} style={{ padding:'9px 18px', background:'var(--bg-secondary)',
-      color:'var(--text-primary)', border:'1px solid var(--border)', borderRadius:8,
-      fontSize:13, fontWeight:600, cursor:'pointer', transition:'background 0.15s' }}>
+    <button onClick={onClick} style={{
+      ...buttonBase,
+      background: 'var(--bg-card)', color: 'var(--text-secondary)',
+      border: '1px solid var(--border)', cursor: 'pointer',
+    }}>
       {label}
     </button>
   );
 }
 
 export function PrimaryButton({ onClick, disabled, loading, children, fullWidth }) {
+  const busy = disabled || loading;
   return (
-    <button onClick={onClick} disabled={disabled || loading} style={{
-      padding:'9px 20px',
-      background: disabled ? 'var(--border)' : 'var(--accent)',
-      color: disabled ? 'var(--text-muted)' : '#ffffff',
-      border:'none', borderRadius:8, fontSize:13, fontWeight:700,
-      cursor: disabled ? 'not-allowed' : 'pointer',
-      opacity: loading ? 0.7 : 1,
+    <button onClick={onClick} disabled={busy} style={{
+      ...buttonBase,
+      background: busy ? 'var(--bg-secondary)' : 'var(--accent)',
+      color: busy ? 'var(--text-primary)' : '#ffffff',
+      border: busy ? '1px solid var(--border)' : '1px solid var(--accent)',
+      cursor: busy ? 'not-allowed' : 'pointer',
       width: fullWidth ? '100%' : undefined,
     }}>
-      {loading ? 'Saving...' : children}
+      {loading ? 'Saving…' : children}
     </button>
   );
 }
 
 export function DangerButton({ onClick, disabled, loading, children }) {
+  const busy = disabled || loading;
   return (
-    <button onClick={onClick} disabled={disabled || loading} style={{
-      padding:'9px 20px',
-      background:'var(--danger)', color:'white',
-      border:'none', borderRadius:8, fontSize:13, fontWeight:700,
-      cursor: disabled ? 'not-allowed' : 'pointer',
-      opacity: loading ? 0.7 : 1,
+    <button onClick={onClick} disabled={busy} style={{
+      ...buttonBase,
+      background: busy ? 'var(--bg-secondary)' : 'var(--danger)',
+      color: busy ? 'var(--text-primary)' : '#ffffff',
+      border: busy ? '1px solid var(--border)' : '1px solid var(--danger)',
+      cursor: busy ? 'not-allowed' : 'pointer',
     }}>
-      {loading ? 'Deleting...' : children}
+      {loading ? 'Deleting…' : children}
     </button>
   );
 }

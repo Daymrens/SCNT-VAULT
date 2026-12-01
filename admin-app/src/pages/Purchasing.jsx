@@ -2,12 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { collection, getDocs, updateDoc, doc } from 'firebase/firestore';
 import { db } from '../firebase/firebase';
 import { FaSearch, FaTruck, FaSyncAlt } from 'react-icons/fa';
-
-const money = value => `₱${Number(value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const dateText = value => {
-  const date = value?.toDate ? value.toDate() : value ? new Date(value) : null;
-  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
-};
+import { formatDate, formatPrice, monoStyle, numStyle } from '../ui';
 
 export default function Purchasing() {
   const [orders, setOrders] = useState([]);
@@ -16,6 +11,7 @@ export default function Purchasing() {
   const [filter, setFilter] = useState('All');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(null);
 
   const load = async () => {
     setLoading(true); setError('');
@@ -43,9 +39,11 @@ export default function Purchasing() {
 
   const changeStatus = async (order, status) => {
     const oldStatus = order.Status || order.status || 'Pending';
+    setSaving(order.id); setError('');
     setOrders(current => current.map(item => item.id === order.id ? { ...item, Status: status } : item));
     try { await updateDoc(doc(db, 'purchaseOrders', order.id), { Status: status }); }
     catch (e) { setOrders(current => current.map(item => item.id === order.id ? { ...item, Status: oldStatus } : item)); setError('Status update failed. Please retry.'); }
+    finally { setSaving(null); }
   };
 
   return <section className="ops-page">
@@ -53,7 +51,7 @@ export default function Purchasing() {
     <div className="ops-metrics">
       <article className="ops-metric"><span>Purchase orders</span><strong>{orders.length}</strong><small>Across all suppliers</small></article>
       <article className="ops-metric"><span>Awaiting delivery</span><strong>{pending}</strong><small>Pending or ordered</small></article>
-      <article className="ops-metric"><span>Total spend</span><strong>{money(spend)}</strong><small>Recorded purchase orders</small></article>
+      <article className="ops-metric"><span>Total spend</span><strong>{formatPrice(spend)}</strong><small>Recorded purchase orders</small></article>
       <article className="ops-metric"><span>Suppliers</span><strong>{suppliers.length}</strong><small>In your supplier list</small></article>
     </div>
     <div className="ops-panel">
@@ -62,10 +60,11 @@ export default function Purchasing() {
         <div className="ops-tabs" role="group" aria-label="Filter purchase orders">{['All', 'Pending', 'Ordered', 'Received', 'Completed'].map(status => <button key={status} className={filter === status ? 'is-active' : ''} onClick={() => setFilter(status)}>{status}</button>)}</div>
       </div>
       {error && <div className="ops-alert" role="alert">{error}</div>}
-      {loading ? <div className="ops-empty">Loading purchasing records…</div> : filtered.length === 0 ? <div className="ops-empty"><FaTruck /><strong>No purchase orders found</strong><span>Try another search or create a purchase order in Inventory.</span></div> : <div className="ops-table-wrap"><table className="ops-table"><thead><tr>{['Order', 'Supplier', 'Ordered', 'Delivery', 'Items', 'Total', 'Status'].map(x => <th key={x}>{x}</th>)}</tr></thead><tbody>{filtered.map(order => {
+      {loading ? <div className="ops-empty" style={{ color: 'var(--muted)' }}>Loading purchasing records…</div> : filtered.length === 0 ? <div className="ops-empty"><FaTruck /><strong>No purchase orders found</strong><span>Try another search or create a purchase order in Inventory.</span></div> : <div className="ops-table-wrap"><table className="ops-table"><thead><tr>{['Order', 'Supplier', 'Ordered', 'Delivery', 'Items', 'Total', 'Status'].map(x => <th key={x}>{x}</th>)}</tr></thead><tbody>{filtered.map(order => {
         const status = order.Status || order.status || 'Pending';
         const items = order.Items || order.items || [];
-        return <tr key={order.id}><td><strong>{order.InvoiceNumber || order.InvoiceNo || order.id.slice(0, 8)}</strong></td><td>{supplierNames[String(order.SupplierId || order.supplierId)] || '—'}</td><td>{dateText(order.OrderDate || order.orderDate)}</td><td>{dateText(order.DeliveryDate || order.deliveryDate)}</td><td>{items.length || order.ItemCount || '—'}</td><td><strong>{money(order.TotalAmount || order.totalAmount)}</strong></td><td><select aria-label={`Status for ${order.InvoiceNumber || order.id}`} value={status} onChange={e => changeStatus(order, e.target.value)}>{['Pending', 'Ordered', 'Received', 'Completed', 'Cancelled'].map(s => <option key={s}>{s}</option>)}</select></td></tr>;
+        const busy = saving === order.id;
+        return <tr key={order.id}><td><strong style={monoStyle}>{order.InvoiceNumber || order.InvoiceNo || order.id.slice(0, 8)}</strong></td><td>{supplierNames[String(order.SupplierId || order.supplierId)] || '—'}</td><td>{formatDate(order.OrderDate || order.orderDate)}</td><td>{formatDate(order.DeliveryDate || order.deliveryDate)}</td><td>{items.length || order.ItemCount || '—'}</td><td><strong style={numStyle}>{formatPrice(order.TotalAmount || order.totalAmount)}</strong></td><td><select aria-label={`Status for ${order.InvoiceNumber || order.id}`} value={status} disabled={busy} title={busy ? 'Saving status…' : undefined} onChange={e => changeStatus(order, e.target.value)}>{['Pending', 'Ordered', 'Received', 'Completed', 'Cancelled'].map(s => <option key={s}>{s}</option>)}</select></td></tr>;
       })}</tbody></table></div>}
     </div>
   </section>;

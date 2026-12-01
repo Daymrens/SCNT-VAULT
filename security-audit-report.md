@@ -220,7 +220,7 @@ function sanitizeInput(str) {
 | **Rule ID** | CONFIG-002 (OWASP A04:2021-Insecure Design) |
 | **Severity** | **Medium** |
 | **Location** | `src/contexts/RoleContext.jsx:6` |
-| **Evidence** | `const OWNER_UID = '6aOu6pgtNuOWfxbKGMP4UMUCcb';` |
+| **Evidence** | `const OWNER_UID = '6aOu6pgtNuOWfxbKGMP4UMUCcbf2';` |
 | **Impact** | The owner's Firebase Auth UID is visible in the client bundle. An attacker can use this to target the owner account for social engineering, phishing, or to craft Firestore requests specifically for that UID. Combined with F-002 (self-escalation), an attacker could impersonate the owner. |
 | **Fix** | Store the owner UID in Firestore settings or a secure config, not in client code. Better yet, use a server-side Cloud Function for role assignment and ownership verification. |
 

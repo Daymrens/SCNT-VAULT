@@ -14,6 +14,15 @@ describe('Modal', () => {
     expect(screen.getByText('visible')).toBeInTheDocument();
   });
 
+  it('keeps the panel within the viewport and lets its body scroll', () => {
+    render(<Modal isOpen={true}><div>content</div></Modal>);
+    const panel = document.querySelector('.shared-modal-panel');
+    const body = screen.getByText('content').parentElement;
+
+    expect(panel).toHaveStyle({ minHeight: '0px' });
+    expect(body).toHaveStyle({ overflowY: 'auto', minHeight: '0px' });
+  });
+
   it('renders title when provided', () => {
     render(<Modal isOpen={true} title="My Title"><div>content</div></Modal>);
     expect(screen.getByText('My Title')).toBeInTheDocument();

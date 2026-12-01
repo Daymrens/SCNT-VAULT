@@ -34,7 +34,7 @@ export function AuthProvider({ children }) {
   async function fetchUserRole(uid) {
     try {
       // UID-based role detection: enforce correct role regardless of stored value
-      if (uid === '6aOu6pgtNuOWfxbKGMP4UMUCcb') {
+      if (uid === '6aOu6pgtNuOWfxbKGMP4UMUCcbf2') {
         setUserRole('owner');
         return 'owner';
       }
@@ -51,7 +51,7 @@ export function AuthProvider({ children }) {
       }
       // UID-based role detection for new users
       let defaultRole = 'employee';
-      if (uid === '6aOu6pgtNuOWfxbKGMP4UMUCcb') defaultRole = 'owner';
+      if (uid === '6aOu6pgtNuOWfxbKGMP4UMUCcbf2') defaultRole = 'owner';
       else if (uid === 'qS5tyNyVFehRVleY7Y4HHScqKPu1') defaultRole = 'manager';
       await setDoc(doc(db, 'users', uid), {
         role: defaultRole,
@@ -91,7 +91,14 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {loading ? (
+        <div className="page-loader" role="status" aria-label="Checking your session">
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+            <div className="spinner" />
+            <span style={{ color: 'var(--muted)', fontSize: 13 }}>Checking your session…</span>
+          </div>
+        </div>
+      ) : children}
     </AuthContext.Provider>
   );
 }

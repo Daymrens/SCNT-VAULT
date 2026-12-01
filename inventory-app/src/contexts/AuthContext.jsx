@@ -17,6 +17,21 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
+/* Full-screen loading splash shared by the contexts that gate app content.
+   Purely presentational — it does not affect when children are rendered. */
+export function LoadingSplash({ label = 'Loading…' }) {
+  return (
+    <div role="status" aria-live="polite" style={{
+      position: 'fixed', inset: 0, zIndex: 9999,
+      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16,
+      background: 'var(--bg-base)', color: 'var(--text-muted)',
+    }}>
+      <div className="spinner" />
+      <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--text-muted)' }}>{label}</span>
+    </div>
+  );
+}
+
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -81,6 +96,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={value}>
       {!loading && children}
+      {loading && <LoadingSplash label="Checking your session…" />}
     </AuthContext.Provider>
   );
 }

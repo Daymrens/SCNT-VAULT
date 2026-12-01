@@ -6,8 +6,11 @@ import {
   FaTh, FaList, FaTimes, FaChevronLeft, FaChevronRight,
   FaExclamationTriangle, FaBoxOpen
 } from 'react-icons/fa';
-
-const ITEMS_PER_PAGE = 25;
+import {
+  ITEMS_PER_PAGE, inputStyle, labelStyle, btnPrimary, btnDanger, btnGhost,
+  btnGhostActive, disabled, modalOverlay, modalBox, cardStyle, panelHeadStyle,
+  monoStyle, numStyle, mutedStyle, formatPrice, getStockStatus, STOCK_BADGES,
+} from '../ui';
 
 const EMPTY_PRODUCT = {
   Name: '',
@@ -37,75 +40,11 @@ const SORT_OPTIONS = [
 
 const STOCK_STATUSES = ['All', 'In Stock', 'Low Stock', 'Out of Stock'];
 
-const inputStyle = {
-  width: '100%', padding: '10px 12px', borderRadius: 8,
-  border: '1px solid #e4e5dc', background: '#f3f5ef', color: '#14181f',
-  fontSize: 13, outline: 'none', transition: 'border-color 0.2s',
-};
-
-const labelStyle = {
-  display: 'block', fontSize: 12, fontWeight: 600, color: '#6b7280',
-  marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.5,
-};
-
-const btnPrimary = {
-  display: 'inline-flex', alignItems: 'center', gap: 6,
-  background: 'rgba(184,102,70,0.12)', color: '#b86646',
-  border: '1px solid rgba(184,102,70,0.3)', borderRadius: 8,
-  padding: '8px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer',
-  transition: 'all 0.2s',
-};
-
-const btnDanger = {
-  ...btnPrimary, background: '#fdf2f2',
-  color: '#dc2626', border: '1px solid #f3d6d6',
-};
-
-const btnGhost = {
-  background: 'transparent', border: '1px solid #e4e5dc', borderRadius: 8,
-  padding: '6px 10px', color: '#6b7280', cursor: 'pointer',
-  display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12,
-  fontWeight: 600, transition: 'all 0.2s',
-};
-
-const btnGhostActive = {
-  ...btnGhost, background: 'rgba(184,102,70,0.12)',
-  color: '#b86646', border: '1px solid rgba(184,102,70,0.3)',
-};
-
-const modalOverlay = {
-  position: 'fixed', inset: 0, background: 'rgba(16,24,40,0.35)',
-  display: 'flex', alignItems: 'center', justifyContent: 'center',
-  zIndex: 1000, backdropFilter: 'blur(4px)',
-};
-
-const modalBox = {
-  background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 16,
-  width: '90%', maxWidth: 640, maxHeight: '85vh', overflow: 'auto',
-  boxShadow: '0 24px 48px rgba(16,24,40,0.12)',
-};
-
-function getStockStatus(p) {
-  const qty = p.StockQty ?? p.stockQty ?? 0;
-  const threshold = p.LowStockThreshold ?? p.lowStockThreshold ?? 10;
-  if (qty === 0) return 'Out of Stock';
-  if (qty <= threshold) return 'Low Stock';
-  return 'In Stock';
-}
-
-function stockBadge(status) {
-  const colors = {
-    'In Stock': { bg: '#e9f9ef', color: '#15803d' },
-    'Low Stock': { bg: '#fff7e6', color: '#b45309' },
-    'Out of Stock': { bg: '#fdf2f2', color: '#dc2626' },
-  };
-  return colors[status] || colors['In Stock'];
-}
-
-function formatPrice(v) {
-  const n = Number(v);
-  return isNaN(n) ? '$0.00' : `$${n.toFixed(2)}`;
-}
+const TABLE_COLUMNS = [
+  { label: 'Product' }, { label: 'SKU' }, { label: 'Category' }, { label: 'Brand' },
+  { label: 'Cost', num: true }, { label: 'Price', num: true }, { label: 'Stock', num: true },
+  { label: 'Status' }, { label: 'Actions' },
+];
 
 function exportCSV(products) {
   if (!products.length) return;
@@ -124,7 +63,57 @@ function exportCSV(products) {
   URL.revokeObjectURL(url);
 }
 
-function ProductForm({ product, onSave, onCancel }) {
+/* The actual product, not an invisible placeholder. Broken URLs fall back to
+   a legible initial on the brand-tinted surface. */
+function ProductThumb({ product, cover = false }) {
+  const [broken, setBroken] = useState(false);
+  const url = product?.ImageUrl || product?.imageUrl;
+  const initial = (product?.Name || product?.name || '?').trim().charAt(0).toUpperCase() || '?';
+  const showImage = !!url && !broken;
+
+  if (cover) {
+    return showImage ? (
+      <img src={url} alt="" onError={() => setBroken(true)} style={{
+        display: 'block', width: '100%', height: 140, objectFit: 'cover',
+        borderBottom: '1px solid var(--line)',
+      }} />
+    ) : (
+      <div style={{
+        height: 140, background: 'var(--brand-soft)', borderBottom: '1px solid var(--line)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        color: 'var(--brand-ink)', fontSize: 36, fontWeight: 700,
+      }}>{initial}</div>
+    );
+  }
+
+  return showImage ? (
+    <img src={url} alt="" onError={() => setBroken(true)} style={{
+      width: 36, height: 36, borderRadius: 8, objectFit: 'cover',
+      border: '1px solid var(--line)', flexShrink: 0,
+    }} />
+  ) : (
+    <div style={{
+      width: 36, height: 36, borderRadius: 8, background: 'var(--brand-soft)',
+      border: '1px solid var(--line)', display: 'flex', alignItems: 'center',
+      justifyContent: 'center', color: 'var(--brand-ink)', fontSize: 14,
+      fontWeight: 700, flexShrink: 0,
+    }}>{initial}</div>
+  );
+}
+
+function PageHeader() {
+  return (
+    <header className="ops-page-head">
+      <div>
+        <p className="ops-eyebrow">INVENTORY</p>
+        <h1>Product catalog</h1>
+        <p className="ops-subtitle">Every bottle, price and stock level in one place.</p>
+      </div>
+    </header>
+  );
+}
+
+function ProductForm({ product, onSave, onCancel, saving }) {
   const [form, setForm] = useState(product || { ...EMPTY_PRODUCT });
   const [errors, setErrors] = useState({});
 
@@ -158,36 +147,33 @@ function ProductForm({ product, onSave, onCancel }) {
   };
 
   const Field = ({ label, key, type = 'text', required, half }) => (
-    <div style={{ flex: half ? 1 : undefined, minWidth: half ? 'calc(50% - 8px)' : undefined }}>
-      <label style={labelStyle}>{label}{required && <span style={{ color: '#dc2626' }}> *</span>}</label>
+    <div style={{ flex: half ? 1 : undefined, minWidth: half ? 'calc(50% - 6px)' : undefined }}>
+      <label style={labelStyle}>{label}{required && <span style={{ color: 'var(--danger-ink)' }}> *</span>}</label>
       <input
         type={type}
         value={form[key] ?? ''}
         onChange={e => set(key, e.target.value)}
         style={{
           ...inputStyle,
-          borderColor: errors[key] ? '#dc2626' : '#e4e5dc',
+          borderColor: errors[key] ? 'var(--danger)' : 'var(--line)',
         }}
       />
-      {errors[key] && <p style={{ color: '#dc2626', fontSize: 11, marginTop: 2 }}>{errors[key]}</p>}
+      {errors[key] && <p style={{ color: 'var(--danger-ink)', fontSize: 11, marginTop: 2 }}>{errors[key]}</p>}
     </div>
   );
 
   return (
     <div className="admin-modal-scrim" style={modalOverlay} onClick={onCancel}>
       <div className="admin-modal-panel" style={modalBox} onClick={e => e.stopPropagation()}>
-        <div style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          padding: '16px 20px', borderBottom: '1px solid #e4e5dc',
-        }}>
-          <h2 style={{ color: '#14181f', fontSize: 16, fontWeight: 700 }}>
+        <div style={panelHeadStyle}>
+          <h2 style={{ color: 'var(--text)', fontSize: 16, fontWeight: 700 }}>
             {product?.id ? 'Edit Product' : 'Add Product'}
           </h2>
-          <button onClick={onCancel} style={{ background: 'none', border: 'none', color: '#6b7280', cursor: 'pointer', fontSize: 18 }}>
+          <button onClick={onCancel} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 18 }} aria-label="Close">
             <FaTimes />
           </button>
         </div>
-        <form onSubmit={handleSubmit} style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <form onSubmit={handleSubmit} style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <Field label="Product Name" key="Name" required half />
             <Field label="SKU" key="SKU" required half />
@@ -230,9 +216,11 @@ function ProductForm({ product, onSave, onCancel }) {
               placeholder="https://..."
             />
           </div>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 8, paddingTop: 16, borderTop: '1px solid #e4e5dc' }}>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 4, paddingTop: 12, borderTop: '1px solid var(--line-soft)' }}>
             <button type="button" onClick={onCancel} style={btnGhost}>Cancel</button>
-            <button type="submit" style={btnPrimary}>{product?.id ? 'Save Changes' : 'Add Product'}</button>
+            <button type="submit" disabled={saving} style={disabled(btnPrimary, saving)}>
+              {saving ? 'Saving…' : (product?.id ? 'Save Changes' : 'Add Product')}
+            </button>
           </div>
         </form>
       </div>
@@ -240,24 +228,26 @@ function ProductForm({ product, onSave, onCancel }) {
   );
 }
 
-function DeleteConfirm({ product, onConfirm, onCancel }) {
+function DeleteConfirm({ product, onConfirm, onCancel, deleting }) {
   return (
     <div className="admin-modal-scrim" style={modalOverlay} onClick={onCancel}>
       <div className="admin-modal-panel" style={{ ...modalBox, maxWidth: 400 }} onClick={e => e.stopPropagation()}>
-        <div style={{ padding: 24, textAlign: 'center' }}>
+        <div style={{ padding: 20, textAlign: 'center' }}>
           <div style={{
-            width: 56, height: 56, borderRadius: '50%', background: '#fdf2f2',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px',
+            width: 56, height: 56, borderRadius: 4, background: 'var(--danger-soft)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px',
           }}>
-            <FaExclamationTriangle style={{ color: '#dc2626', fontSize: 24 }} />
+            <FaExclamationTriangle style={{ color: 'var(--danger-ink)', fontSize: 24 }} />
           </div>
-          <h3 style={{ color: '#14181f', fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Delete Product</h3>
-          <p style={{ color: '#6b7280', fontSize: 13, marginBottom: 20 }}>
-            Are you sure you want to delete <strong style={{ color: '#14181f' }}>{product?.Name || 'this product'}</strong>? This action cannot be undone.
+          <h3 style={{ color: 'var(--text)', fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Delete Product</h3>
+          <p style={{ ...mutedStyle, fontSize: 13, marginBottom: 20 }}>
+            Are you sure you want to delete <strong style={{ color: 'var(--text)' }}>{product?.Name || 'this product'}</strong>? This action cannot be undone.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
             <button onClick={onCancel} style={btnGhost}>Cancel</button>
-            <button onClick={onConfirm} style={btnDanger}>Delete</button>
+            <button onClick={onConfirm} disabled={deleting} style={disabled(btnDanger, deleting)}>
+              {deleting ? 'Deleting…' : 'Delete'}
+            </button>
           </div>
         </div>
       </div>
@@ -279,6 +269,7 @@ export default function Products() {
   const [editProduct, setEditProduct] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
@@ -368,6 +359,7 @@ export default function Products() {
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
+    setDeleting(true);
     try {
       await deleteDoc(doc(db, 'products', deleteTarget.id));
       setProducts(prev => prev.filter(p => p.id !== deleteTarget.id));
@@ -375,6 +367,8 @@ export default function Products() {
     } catch (err) {
       console.error('Delete product error:', err);
       alert('Failed to delete product.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -390,71 +384,57 @@ export default function Products() {
 
   if (loading) {
     return (
-      <>
-        <style>{`
-          @keyframes shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-          }
-        `}</style>
-        <h1 style={{ color: '#14181f', fontWeight: 800, fontSize: 24, marginBottom: 20 }}>Products</h1>
-        <div style={{
-          background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 12,
-          padding: 20, overflow: 'hidden',
-        }}>
+      <section className="ops-page">
+        <PageHeader />
+        <div style={{ ...cardStyle, padding: 20, overflow: 'hidden' }}>
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} style={{
               display: 'flex', gap: 16, padding: '12px 0',
-              borderBottom: i < 4 ? '1px solid #e4e5dc' : 'none',
+              borderBottom: i < 4 ? '1px solid var(--line-soft)' : 'none',
             }}>
               {['80px', '120px', '100px', '80px', '60px', '80px'].map((w, j) => (
                 <div key={j} style={{
                   width: w, height: 14, borderRadius: 4,
-                  background: 'linear-gradient(90deg, #eceff2 25%, #f4f6f8 50%, #eceff2 75%)',
+                  background: 'linear-gradient(90deg, var(--line-soft) 25%, var(--panel-2) 50%, var(--line-soft) 75%)',
                   backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite',
                 }} />
               ))}
             </div>
           ))}
         </div>
-      </>
+      </section>
     );
   }
 
   if (error) {
     return (
-      <>
-        <h1 style={{ color: '#14181f', fontWeight: 800, fontSize: 24, marginBottom: 20 }}>Products</h1>
+      <section className="ops-page">
+        <PageHeader />
         <div style={{
-          background: '#ffffff', border: '1px solid #f3d6d6', borderRadius: 12,
-          padding: 32, textAlign: 'center',
+          ...cardStyle, padding: 32, textAlign: 'center', borderColor: 'var(--danger)',
         }}>
-          <FaExclamationTriangle style={{ fontSize: 32, color: '#dc2626', marginBottom: 12 }} />
-          <p style={{ color: '#14181f', fontSize: 14, fontWeight: 600, marginBottom: 8 }}>{error}</p>
+          <FaExclamationTriangle style={{ fontSize: 32, color: 'var(--danger-ink)', marginBottom: 12 }} />
+          <p style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600, marginBottom: 8 }}>{error}</p>
           <button onClick={fetchProducts} style={btnPrimary}>Retry</button>
         </div>
-      </>
+      </section>
     );
   }
 
   return (
-    <>
+    <section className="ops-page">
       <style>{`
-        .prod-row:hover { background: rgba(13,148,136,0.04) !important; }
-        .prod-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(16,24,40,0.10); }
-        .prod-btn:hover { opacity: 0.8; }
-        .prod-input:focus { border-color: #b86646 !important; }
-        .prod-select:focus { border-color: #b86646 !important; outline: none; }
+        .prod-row:hover { background: var(--brand-soft) !important; }
+        .prod-action:hover { background: var(--brand-soft) !important; color: var(--brand-ink) !important; }
+        .prod-input:focus, .prod-select:focus { border-color: var(--brand) !important; outline: none; }
       `}</style>
 
-      <h1 style={{ color: '#14181f', fontWeight: 800, fontSize: 24, marginBottom: 20 }}>Products</h1>
+      <PageHeader />
 
-      {/* Toolbar */}
-      <div style={{
-        display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 20, alignItems: 'center',
-      }}>
+      {/* Filters on one line; view toggles and actions on the next. */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
         <div style={{ flex: 1, minWidth: 200, position: 'relative' }}>
-          <FaSearch style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#6b7280', fontSize: 13 }} />
+          <FaSearch style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)', fontSize: 13 }} />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -463,7 +443,6 @@ export default function Products() {
             style={{ ...inputStyle, paddingLeft: 36 }}
           />
         </div>
-
         <select
           value={categoryFilter}
           onChange={e => setCategoryFilter(e.target.value)}
@@ -472,7 +451,6 @@ export default function Products() {
         >
           {categories.map(c => <option key={c} value={c}>{c === 'All' ? 'All Categories' : c}</option>)}
         </select>
-
         <select
           value={stockFilter}
           onChange={e => setStockFilter(e.target.value)}
@@ -481,7 +459,6 @@ export default function Products() {
         >
           {STOCK_STATUSES.map(s => <option key={s} value={s}>{s === 'All' ? 'All Stock' : s}</option>)}
         </select>
-
         <select
           value={sort}
           onChange={e => setSort(e.target.value)}
@@ -490,101 +467,79 @@ export default function Products() {
         >
           {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
+      </div>
 
-        <button onClick={() => setViewMode('table')} style={viewMode === 'table' ? btnGhostActive : btnGhost} title="Table view">
-          <FaList />
-        </button>
-        <button onClick={() => setViewMode('grid')} style={viewMode === 'grid' ? btnGhostActive : btnGhost} title="Grid view">
-          <FaTh />
-        </button>
-
-        <button onClick={() => exportCSV(filtered)} style={btnGhost} title="Export CSV">
-          <FaDownload /> CSV
-        </button>
-
-        <button onClick={openAdd} style={btnPrimary} className="prod-btn">
-          <FaPlus /> Add Product
-        </button>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="ops-tabs" role="group" aria-label="Catalog view">
+          <button type="button" className={viewMode === 'table' ? 'is-active' : ''} onClick={() => setViewMode('table')} title="Table view" aria-label="Table view"><FaList /> Table</button>
+          <button type="button" className={viewMode === 'grid' ? 'is-active' : ''} onClick={() => setViewMode('grid')} title="Grid view" aria-label="Grid view"><FaTh /> Grid</button>
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <button onClick={() => exportCSV(filtered)} style={btnGhost} title="Export CSV"><FaDownload /> CSV</button>
+          <button onClick={openAdd} style={btnPrimary} className="prod-btn"><FaPlus /> Add Product</button>
+        </div>
       </div>
 
       {/* Results count */}
-      <p style={{ color: '#6b7280', fontSize: 12, marginBottom: 12 }}>
+      <p style={{ ...mutedStyle, fontSize: 12, margin: '-4px 0 0' }}>
         {filtered.length} product{filtered.length !== 1 ? 's' : ''} found
-        {filtered.length > ITEMS_PER_PAGE && ` â€” Page ${safePage} of ${totalPages}`}
+        {filtered.length > ITEMS_PER_PAGE && ` — Page ${safePage} of ${totalPages}`}
       </p>
 
       {filtered.length === 0 ? (
-        <div style={{
-          background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 12,
-          padding: 48, textAlign: 'center',
-        }}>
-          <FaBoxOpen style={{ fontSize: 40, color: '#e4e5dc', marginBottom: 12 }} />
-          <p style={{ color: '#6b7280', fontSize: 14 }}>No products found</p>
+        <div style={{ ...cardStyle, padding: 48, textAlign: 'center' }}>
+          <FaBoxOpen style={{ fontSize: 40, color: 'var(--brand)', marginBottom: 12 }} />
+          <p style={{ ...mutedStyle, fontSize: 14 }}>No products found</p>
         </div>
       ) : viewMode === 'table' ? (
         /* Table View */
-        <div style={{
-          background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 12,
-          overflow: 'hidden', marginBottom: 20,
-        }}>
+        <div style={{ ...cardStyle, overflow: 'hidden' }}>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 900 }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid #e4e5dc' }}>
-                  {['Product', 'SKU', 'Category', 'Brand', 'Cost', 'Price', 'Stock', 'Status', 'Actions'].map(h => (
-                    <th key={h} style={{
-                      color: '#6b7280', fontSize: 11, fontWeight: 600, textTransform: 'uppercase',
-                      padding: '12px', textAlign: 'left', whiteSpace: 'nowrap', letterSpacing: 0.5,
-                    }}>{h}</th>
+                <tr style={{ borderBottom: '1px solid var(--line)' }}>
+                  {TABLE_COLUMNS.map(c => (
+                    <th key={c.label} style={{
+                      ...(c.num ? numStyle : {}),
+                      color: 'var(--muted)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
+                      padding: '12px', textAlign: c.num ? 'right' : 'left', whiteSpace: 'nowrap', letterSpacing: 0.5,
+                    }}>{c.label}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {paged.map(p => {
                   const status = getStockStatus(p);
-                  const sc = stockBadge(status);
+                  const sc = STOCK_BADGES[status] || STOCK_BADGES['In Stock'];
                   return (
                     <tr key={p.id} className="prod-row" style={{
-                      borderBottom: '1px solid #eff1f4',
-                      transition: 'background 0.15s',
+                      borderBottom: '1px solid var(--line-soft)',
+                      transition: 'background-color var(--dur-fast) ease',
                     }}>
                       <td style={{ padding: '12px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          {p.ImageUrl ? (
-                            <img src={p.ImageUrl} alt="" style={{
-                              width: 36, height: 36, borderRadius: 8, objectFit: 'cover',
-                              border: '1px solid #e4e5dc',
-                            }} />
-                          ) : (
-                            <div style={{
-                              width: 36, height: 36, borderRadius: 8, background: '#f3f5ef',
-                              border: '1px solid #e4e5dc', display: 'flex', alignItems: 'center',
-                              justifyContent: 'center', color: '#e4e5dc', fontSize: 14,
-                            }}>
-                              <FaBoxOpen />
-                            </div>
-                          )}
-                          <span style={{ fontSize: 13, fontWeight: 600, color: '#14181f' }}>
-                            {p.Name || p.name || 'â€”'}
+                          <ProductThumb product={p} />
+                          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
+                            {p.Name || p.name || '—'}
                           </span>
                         </div>
                       </td>
-                      <td style={{ padding: '12px', fontSize: 12, color: '#6b7280', fontFamily: 'monospace' }}>
-                        {p.SKU || p.sku || 'â€”'}
+                      <td style={{ ...monoStyle, padding: '12px', color: 'var(--muted)' }}>
+                        {p.SKU || p.sku || '—'}
                       </td>
-                      <td style={{ padding: '12px', fontSize: 12, color: '#6b7280' }}>
-                        {p.Category || p.category || 'â€”'}
+                      <td style={{ padding: '12px', fontSize: 12, color: 'var(--muted)' }}>
+                        {p.Category || p.category || '—'}
                       </td>
-                      <td style={{ padding: '12px', fontSize: 12, color: '#6b7280' }}>
-                        {p.Brand || p.brand || 'â€”'}
+                      <td style={{ padding: '12px', fontSize: 12, color: 'var(--muted)' }}>
+                        {p.Brand || p.brand || '—'}
                       </td>
-                      <td style={{ padding: '12px', fontSize: 12, color: '#6b7280' }}>
+                      <td style={{ ...numStyle, padding: '12px', fontSize: 12, color: 'var(--muted)' }}>
                         {formatPrice(p.CostPrice || p.costPrice)}
                       </td>
-                      <td style={{ padding: '12px', fontSize: 13, color: '#14181f', fontWeight: 600 }}>
+                      <td style={{ ...numStyle, padding: '12px', fontSize: 13, color: 'var(--text)', fontWeight: 600 }}>
                         {formatPrice(p.SellingPrice || p.sellingPrice)}
                       </td>
-                      <td style={{ padding: '12px', fontSize: 13, fontWeight: 700, color: sc.color }}>
+                      <td style={{ ...numStyle, padding: '12px', fontSize: 13, fontWeight: 700, color: sc.color }}>
                         {p.StockQty ?? p.stockQty ?? 0}
                       </td>
                       <td style={{ padding: '12px' }}>
@@ -598,18 +553,10 @@ export default function Products() {
                       </td>
                       <td style={{ padding: '12px' }}>
                         <div style={{ display: 'flex', gap: 6 }}>
-                          <button onClick={() => openEdit(p)} className="prod-btn" style={{
-                            background: 'rgba(13,148,136,0.1)', color: '#b86646',
-                            border: 'none', borderRadius: 6, padding: '5px 8px', cursor: 'pointer',
-                            fontSize: 12, transition: 'opacity 0.2s',
-                          }} title="Edit">
+                          <button onClick={() => openEdit(p)} className="prod-btn prod-action" style={{ ...btnGhost, color: 'var(--brand-ink)' }} title="Edit" aria-label="Edit product">
                             <FaEdit />
                           </button>
-                          <button onClick={() => setDeleteTarget(p)} className="prod-btn" style={{
-                            background: '#fdf2f2', color: '#dc2626',
-                            border: 'none', borderRadius: 6, padding: '5px 8px', cursor: 'pointer',
-                            fontSize: 12, transition: 'opacity 0.2s',
-                          }} title="Delete">
+                          <button onClick={() => setDeleteTarget(p)} className="prod-btn prod-action" style={{ ...btnGhost, color: 'var(--danger-ink)' }} title="Delete" aria-label="Delete product">
                             <FaTrash />
                           </button>
                         </div>
@@ -625,34 +572,18 @@ export default function Products() {
         /* Grid View */
         <div style={{
           display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-          gap: 16, marginBottom: 20,
+          gap: 16,
         }}>
           {paged.map(p => {
             const status = getStockStatus(p);
-            const sc = stockBadge(status);
+            const sc = STOCK_BADGES[status] || STOCK_BADGES['In Stock'];
             return (
-              <div key={p.id} className="prod-card" style={{
-                background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 12,
-                overflow: 'hidden', transition: 'transform 0.2s, box-shadow 0.2s',
-              }}>
-                {p.ImageUrl ? (
-                  <img src={p.ImageUrl} alt="" style={{
-                    width: '100%', height: 140, objectFit: 'cover',
-                    borderBottom: '1px solid #e4e5dc',
-                  }} />
-                ) : (
-                  <div style={{
-                    width: '100%', height: 140, background: '#f3f5ef',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    color: '#e4e5dc', fontSize: 32, borderBottom: '1px solid #e4e5dc',
-                  }}>
-                    <FaBoxOpen />
-                  </div>
-                )}
+              <div key={p.id} className="prod-card" style={{ ...cardStyle, overflow: 'hidden' }}>
+                <ProductThumb product={p} cover />
                 <div style={{ padding: 16 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                    <h3 style={{ fontSize: 14, fontWeight: 700, color: '#14181f', lineHeight: 1.3 }}>
-                      {p.Name || p.name || 'â€”'}
+                    <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', lineHeight: 1.3 }}>
+                      {p.Name || p.name || '—'}
                     </h3>
                     <span style={{
                       padding: '3px 8px', borderRadius: 12, fontSize: 10, fontWeight: 700,
@@ -661,32 +592,25 @@ export default function Products() {
                       {status}
                     </span>
                   </div>
-                  <p style={{ fontSize: 11, color: '#6b7280', marginBottom: 4, fontFamily: 'monospace' }}>
-                    {p.SKU || p.sku || 'â€”'}
+                  <p style={{ ...monoStyle, color: 'var(--muted)', marginBottom: 4 }}>
+                    {p.SKU || p.sku || '—'}
                   </p>
-                  <p style={{ fontSize: 11, color: '#6b7280', marginBottom: 4 }}>
-                    {p.Category || p.category || 'No Category'} Â· {p.Brand || p.brand || 'No Brand'}
+                  <p style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>
+                    {p.Category || p.category || 'No Category'} · {p.Brand || p.brand || 'No Brand'}
                   </p>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, paddingTop: 12, borderTop: '1px solid #eff1f4' }}>
-                    <span style={{ fontSize: 16, fontWeight: 800, color: '#b86646' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line-soft)' }}>
+                    <span style={{ ...numStyle, fontSize: 16, fontWeight: 800, color: 'var(--brand-ink)' }}>
                       {formatPrice(p.SellingPrice || p.sellingPrice)}
                     </span>
-                    <span style={{
-                      fontSize: 12, fontWeight: 700,
-                      color: sc.color,
-                    }}>
+                    <span style={{ ...numStyle, fontSize: 12, fontWeight: 700, color: sc.color }}>
                       {p.StockQty ?? p.stockQty ?? 0} in stock
                     </span>
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                    <button onClick={() => openEdit(p)} className="prod-btn" style={{
-                      ...btnGhost, flex: 1, justifyContent: 'center', color: '#b86646',
-                    }}>
+                    <button onClick={() => openEdit(p)} className="prod-btn prod-action" style={{ ...btnGhost, flex: 1, justifyContent: 'center', color: 'var(--brand-ink)' }}>
                       <FaEdit /> Edit
                     </button>
-                    <button onClick={() => setDeleteTarget(p)} className="prod-btn" style={{
-                      ...btnGhost, color: '#dc2626',
-                    }}>
+                    <button onClick={() => setDeleteTarget(p)} className="prod-btn prod-action" style={{ ...btnGhost, color: 'var(--danger-ink)' }} aria-label="Delete product">
                       <FaTrash />
                     </button>
                   </div>
@@ -703,7 +627,8 @@ export default function Products() {
           <button
             onClick={() => setPage(p => Math.max(1, p - 1))}
             disabled={safePage <= 1}
-            style={{ ...btnGhost, opacity: safePage <= 1 ? 0.4 : 1, cursor: safePage <= 1 ? 'default' : 'pointer' }}
+            style={disabled(btnGhost, safePage <= 1)}
+            aria-label="Previous page"
           >
             <FaChevronLeft />
           </button>
@@ -716,7 +641,7 @@ export default function Products() {
             }, [])
             .map((n, i) => (
               n === '...' ? (
-                <span key={`e${i}`} style={{ color: '#6b7280', fontSize: 13, padding: '0 4px' }}>â€¦</span>
+                <span key={`e${i}`} style={{ color: 'var(--muted)', fontSize: 13, padding: '0 4px' }}>…</span>
               ) : (
                 <button
                   key={n}
@@ -735,7 +660,8 @@ export default function Products() {
           <button
             onClick={() => setPage(p => Math.min(totalPages, p + 1))}
             disabled={safePage >= totalPages}
-            style={{ ...btnGhost, opacity: safePage >= totalPages ? 0.4 : 1, cursor: safePage >= totalPages ? 'default' : 'pointer' }}
+            style={disabled(btnGhost, safePage >= totalPages)}
+            aria-label="Next page"
           >
             <FaChevronRight />
           </button>
@@ -748,6 +674,7 @@ export default function Products() {
           product={editProduct}
           onSave={handleSave}
           onCancel={() => { setShowForm(false); setEditProduct(null); }}
+          saving={saving}
         />
       )}
       {deleteTarget && (
@@ -755,8 +682,9 @@ export default function Products() {
           product={deleteTarget}
           onConfirm={handleDelete}
           onCancel={() => setDeleteTarget(null)}
+          deleting={deleting}
         />
       )}
-    </>
+    </section>
   );
 }

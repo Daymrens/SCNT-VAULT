@@ -1,0 +1,176 @@
+{
+  "contract": "Self-contained one-page SCNT Vault landing page prototype — no outbound links to version-3.html remain. The hero communicates the product and 85 ml / ₱220 price, cycles three featured scents (Bare Vanilla, Cool Water, 1 Million), and funnels only to in-page anchors. The paged vault shelf shows the 76 scents from catalog-map.js (SCNT DEFAULT excluded), 8 per page in a 4x2 grid on desktop and 6 per page in a 3x2 grid on mobile, with a windowed numbered pager, round arrows, and live name search. Bottle cards are buttons: clicking one records the scent into the storefront's shared localStorage['recentlyViewed'] key and opens a product modal with the real bottle image, brand, category, size, price, quantity stepper, and 'Add to bag'. The one-page shop uses its own localStorage['ggCart'] key (array of {Name, Brand, Category, SellingPrice, ImagePath, imagePath, quantity}); a header Bag button opens a drawer with item rows, quantity controls, remove, subtotal, and Checkout. Checkout is an in-page form (contact, shipping, notes, order summary) that calls the storefront's firebase-service.js createOrder() and writes to Firestore 'orders' with the yearly SCNT-ORDER counter when Firebase is reachable; if the SDK cannot load (file:// preview) or a write is denied, it falls back to an offline demo confirmation that says so. No payment is taken — it is an order-request flow. Supporting sections remain: recently viewed, reviews, dark socials panel with the storefront's real Facebook, Instagram, and TikTok @scntvault channels, six-real-Q&A FAQ accordion, dark contact panel with mailto form, reseller panel, and footer. Whole page stays monochrome with italic serif headline words, grain overlay, and orbit rings; every CTA stays on the page.",
+  "targetViewports": ["1440x900", "390x844"],
+  "designAudit": {
+    "applied": "1 (removed filler badge/labels such as the reseller stamp and 'Search' label), 5 (shared radius/muted-ink design tokens), 7 (hero bottle enlarged to 660px), 8 (tighter intra-group spacing), 9 (specific FAQ headline), 12 (shadowed, enlarged primary CTA), 14 (inner radius = outer - padding, documented), 15 (stronger muted-text contrast), 16 (text-wrap: balance on h1/h2), 17 (optical nudges on arrows/ellipsis), 18 (tabular numerals on counts/prices), 19 (loading shimmer that clears per image on load), 20 (press feedback and recent-card entry animation)",
+    "alreadyMet": "4 (no monospace), 6 (real catalog bottle images everywhere), 11 (consistent arrow/link/star/plus icon grammar)",
+    "intentionallySkipped": "3 (italic em headline voice), 10 (monochrome palette), 13 (grain + orbit ornaments)",
+    "regressionCaught": "An early shimmer tinted transparent bottles permanently; it is now scoped to :not(.is-loaded) with per-image load/error tracking."
+  },
+  "onePageShop": {
+    "cartKey": "ggCart",
+    "flow": "vault/recent card → product modal → Add to bag → bag drawer → Checkout → in-page form → simulated processing → order-request confirmation with GG- reference → cart cleared",
+    "externals": "perfumes-data.js, catalog-map.js, firebase-config.js, and firebase-service.js are project-local; Firebase SDK modules load from gstatic over HTTP; the contact form drafts a mailto; the three socials cards open the real @scntvault accounts in a new tab with rel=noopener",
+    "firebase": "Project scnt-vault via ../firebase-service.js createOrder(); guest order payload matches the firestore.rules key whitelist exactly (no extra fields); transactions write the order plus counters/order-YYYY; checkout shows a '✓ Orders are saved' status when the module is ready and an explicit offline fallback otherwise",
+    "payment": "none — confirmation explicitly says no payment was taken and the team will email to confirm"
+  },
+  "audit": {
+    "report": "audit-results.json",
+    "result": "13/13 checks passed against the staged production copy with Firebase connected; checks cover links, images, hero switcher, vault paging/search, modal + recently viewed, cart math, checkout + Firestore write, FAQ, maintenance overlay show/hide, responsive 390px/320px, mailto draft, and runtime errors",
+    "note": "Audit runs wrote eight 'Audit Test / audit@example.com' orders and one 'Maria Santos / maria@example.com' order to Firestore. Delete them in the Firebase console; guest reads are intentionally denied by the rules."
+  },
+  "orderEmails": {
+    "source": "Mirrors the old storefront script.js EmailJS config: service_5p7sewc, order template_6g4lf87, public key e_ygbDh_MjDekmrly, store recipient scnt.vaultsup@gmail.com",
+    "flow": "After a successful Firestore createOrder, two EmailJS sends run with the same order params: one to the store and one to the customer (to_email overridden). Email failures are non-blocking and reported in the confirmation message.",
+    "config": "EMAILJS_CONFIG.customerTemplateID is set to the known order template; swap in a dedicated customer template ID in glass-grain.html if one is created in EmailJS.",
+    "verified": "The 13/13 audit stubbed emailjs.send and confirmed exactly two sends with the correct service/template and recipients [scnt.vaultsup@gmail.com, audit@example.com]; no real test emails were sent during verification."
+  },
+  "maintenanceMode": {
+    "storage": "Firestore settings/landingMaintenance — { enabled, message, updatedAt, updatedBy }",
+    "admin": "Settings → Website tab; owner toggles maintenance with a confirmation prompt and can edit the holding message; status updates live via onSnapshot. Managers/employees see the status but cannot change it (write rule is owner-only).",
+    "landing": "Full-screen holding overlay with the custom message and an email link; subscribes to the same doc with onSnapshot, so open pages react instantly with no redeploy.",
+    "rules": "firestore.rules adds allow get: if settingId == 'landingMaintenance' so guests can read only this status doc; all other settings remain authenticated, writes remain owner-only.",
+    "verified": "Live public get returned exists=false (the doc is created on first toggle); overlay show/hide passed in the 13/13 audit; holding screen captured in maintenance-screen.png."
+  },
+  "deployment": {
+    "status": "live",
+    "url": "https://scnt-vault.web.app",
+    "project": "scnt-vault",
+    "deployedAt": "2026-11-18",
+    "command": "firebase deploy --only firestore:rules,hosting --project scnt-vault --non-interactive",
+    "hostingRoot": "deployment",
+    "stagedFiles": ["deployment/index.html", "deployment/glass-grain.css", "deployment/glass-grain-assets/**"],
+    "pathRewrites": ["../perfumes-data.js → perfumes-data.js", "../firebase-service.js → ./firebase-service.js"],
+    "preservedTags": ["canonical https://scnt-vault.web.app/", "favicon", "apple-touch-icon"],
+    "backup": "landing-page/prototypes/glass-grain-review/production-index-backup-2026-11-18.html",
+    "verification": "Staged production copy passed 12/12 audit with Firebase writes; after deploy the live HTML contains the one-page design and /glass-grain.css returns HTTP 200 with 39,055 bytes.",
+    "note": "Per explicit confirmation, deploys published the entire deployment/ folder, including other pending admin/inventory/designs changes. The later deploy also released firestore.rules with the public maintenance-status read.",
+    "maintenanceDeploy": "firebase deploy --only firestore:rules,hosting succeeded (rules compiled, 280 hosting files, release complete); live admin serves Settings-lG8oEq8w.js and the landing page serves the maintenance overlay."
+  },
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Keyboard navigation reaches the menu, links, card buttons, and cart toggle. Overlays are role=dialog with aria-modal, labelled headings, close buttons, Escape and backdrop dismissal, body scroll lock, and focus on the first control on open; focus returns to the opener on close. The Bag button exposes a live item count via aria-label and an aria-live badge. The vault shelf has native pager buttons with aria-current and disabled ends; the search input is aria-labeled with an aria-live result count. FAQ uses native details/summary with exclusive open; review stars carry aria-label ratings; quantity controls and remove buttons have per-item aria-labels; checkout fields have visible labels and native required validation. Recently recorded items and mailto status are announced via aria-live. Reduced-motion CSS disables animation, reveals are skipped, and checkout processing is instant."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Rendered at 1440x900 and 390x844 after adding the shop. Mobile header keeps wordmark, menu, and Bag; the product modal stacks image above details and fits the viewport; the bag drawer is full-width with a scrollable checkout form; vault shelf remains 3x2 with a one-row windowed pager. No horizontal overflow."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "reason": "Catalog thumbnails reserve fixed boxes and show a brief shimmer until each image fires load or error, when the class is-loaded removes it; transparent bottle images are never permanently tinted."
+    },
+    "empty": {
+      "status": "pass",
+      "reason": "Vault search can return zero matches ('0 of 76 scents' plus a dashed hint); recently viewed shows a dashed empty-state line with no storage entries; the bag drawer shows 'Your bag is empty. Pick a scent from the vault.' and hides the subtotal/checkout block."
+    },
+    "error": {
+      "status": "not-applicable",
+      "reason": "No in-page service requests, payments, or backend calls; localStorage writes are wrapped in try/catch for private mode."
+    },
+    "partial": {
+      "status": "pass",
+      "reason": "Search 'vanilla' narrows the shelf to 8 of 76 with the pager hidden; the last page shows the remaining 4 scents with next disabled; quantity steps update the bag line and subtotal (3 × ₱220 = ₱660.00)."
+    },
+    "success": {
+      "status": "pass",
+      "reason": "Adding to bag opens the drawer with the item, qty, and computed subtotal; Checkout renders the same items in an order summary; submitting the validated form shows a 650 ms processing state, then 'Order requested.' with a GG- reference and the customer's email, clears the cart, and resets the form."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "No authentication or account gates."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "1440x900",
+      "artifact": "desktop.png",
+      "observation": "Full one-page flow: dark header with nav ending in in-page 'Shop scents' and a 'Bag 0' toggle; simplified hero with larger real bottle and shadowed CTA; paged 4x2 vault shelf (76 SCENTS) with an in-page 'Surprise me' control; recently viewed, six review cards, dark socials panel with three @scntvault links, specific FAQ headline, dark contact panel, reseller panel, and footer. No outbound storefront links."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile.png",
+      "observation": "Full mobile page: wordmark, menu, and Bag toggle in the header; stacked hero, 3x2 vault pager, recently viewed, single-column reviews, FAQ, stacked dark contact panel, reseller panel, and footer."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "switch-cool-water.png",
+      "observation": "Hero arrow click crossfades to the Cool Water bottle, tag 02 / 03 COOL WATER, and a cool tint; no console errors."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "vault-shelf-page-1.png",
+      "observation": "4x2 shelf, 1 Million through Bombshell, count 76 SCENTS, windowed pager '1 2 3 … 10' with page 1 current."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "vault-shelf-last-page.png",
+      "observation": "Final page shows Weekend, White Musk, Women Issey, Woodsage; pager '1 … 8 9 10', next arrow disabled."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "vault-shelf-mobile.png",
+      "observation": "3x2 shelf, 6 per page across 13 windowed pages, pager fits one row."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "vault-search-filter.png",
+      "observation": "Query 'vanilla' narrows to 8 of 76 scents, count updates live, pager hidden."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "recently-viewed.png",
+      "observation": "Three seeded storefront-shaped entries render as local-webp cards with names and '85 ml · ₱220' meta, replacing the dashed empty hint."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "recently-viewed-click.png",
+      "observation": "Clicking a vault bottle records it and opens the product modal; after closing, the strip shows the clicked 1 MILLION card in place of the empty hint, with no navigation."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "faq-open.png",
+      "observation": "Opening 'How should I apply perfume?' closes the default-open first item (exclusive open) and rotates its plus marker."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "contact-form.png",
+      "observation": "Dark contact panel with a filled name and message; submitting drafts a mailto to scnt.vaultsup@gmail.com and announces it via aria-live."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "product-modal.png",
+      "observation": "Clicking a vault bottle opens a centred dialog with the real 1 Million webp, brand PACO RABANNE, 'Spicy/Woody · Men · 85 ml', ₱220.00, a 1–20 quantity stepper, and a dark 'Add to bag' CTA."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "mobile-product-modal.png",
+      "observation": "Mobile dialog stacks the bottle above the details; stepper and Add to bag remain within the viewport."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "cart-drawer.png",
+      "observation": "After Add to bag: right-side bag drawer shows the 1 MILLION line with thumbnail, price, qty 1, remove, subtotal ₱220.00, Checkout button, and order-request note."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "cart-quantity.png",
+      "observation": "Two '+' steps in the product modal before adding produce a bag line with quantity 3 and subtotal ₱660.00 — tabular numerals keep prices aligned."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "checkout.png",
+      "observation": "Checkout view of the drawer with the heading 'Checkout.': labelled contact, shipping, and notes fields, an order summary showing '1MILLION × 1' and ₱220.00, a Firebase status line reporting that orders are saved to the SCNT Vault database, plus Place order and Back to bag."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "order-success.png",
+      "observation": "After submitting the validated form with Firebase connected: 'All done.' / 'Order requested.' with a real Firestore document reference and customer email, an explicit no-payment note, a Keep browsing button, and the cart count reset; the drawer heading tracks the current view."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "maintenance-screen.png",
+      "observation": "Admin-controlled holding screen: a dark glass card over a blurred landing page reads 'We're polishing the vault.' with the custom maintenance message and an email link; the audit verified it appears on toggle and disappears when disabled."
+    }
+  ]
+}

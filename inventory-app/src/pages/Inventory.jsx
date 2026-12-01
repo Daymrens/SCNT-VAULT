@@ -4,20 +4,17 @@ import { useSettings } from '../contexts/SettingsContext';
 import { useToast } from '../components/shared/Toast';
 import {
   FaPlus, FaEdit, FaTrash, FaExclamationTriangle, FaBoxes,
-  FaHashtag, FaTh, FaList, FaSort, FaHome, FaShoppingCart,
-  FaCashRegister, FaChartBar, FaArrowUp, FaArrowDown, FaSearch, FaUser,
+  FaHashtag, FaTh, FaList, FaSort, FaSearch, FaArrowUp,
   FaFlask, FaFileImport, FaUpload, FaBarcode
 } from 'react-icons/fa';
-import StatCard from '../components/shared/StatCard';
-import SearchBar from '../components/shared/SearchBar';
 import Pagination from '../components/shared/Pagination';
 import BarcodeScanner from '../components/shared/BarcodeScanner';
 import Modal, { CancelButton, PrimaryButton } from '../components/shared/Modal';
 import ConfirmDialog from '../components/shared/ConfirmDialog';
 import StatusBadge from '../components/shared/StatusBadge';
-import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Link } from 'react-router-dom';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import Papa from 'papaparse';
+import { productImage, onImageError } from '../ui';
 
 const BASE_FORM = {
   Name:'', Brand:'', Category:'', Size:'85ml', Gender:'Unisex',
@@ -56,29 +53,18 @@ function getStockStatus(p) {
 
 function stockLabel(p) {
   const stock = p.Stock || 0;
-  if (stock <= 0) return 'Out of Stock';
+  if (stock <= 0) return 'Out of stock';
   if (stock <= (p.LowStockThreshold||10)) return `${stock} left`;
   return `${stock} in stock`;
 }
 
-function scentGradient(p) {
-  const cat = String(p.Category || p.scent || p.ScentFamily || p.family || p.type || '').toLowerCase();
-  if (/citrus|orange/.test(cat))                    return 'linear-gradient(135deg,#fef3e2,#fde8c8)';
-  if (/fresh|aqua|marine|ocean|aquatic/.test(cat))  return 'linear-gradient(135deg,#e6f7f2,#d2efe7)';
-  if (/floral|rose|jasmine|lavender/.test(cat))     return 'linear-gradient(135deg,#eef2fb,#dfe7f7)';
-  if (/woody|oud|sandal|vetiver|patchouli/.test(cat)) return 'linear-gradient(135deg,#f4ecfb,#e9ddf7)';
-  if (/oriental|amber|vanilla|spice|gourmand/.test(cat)) return 'linear-gradient(135deg,#fdf0e4,#f8e3cd)';
-  return 'linear-gradient(135deg,var(--bg-card),var(--bg-base))';
-}
+const statusClass = (p) => `inv-status inv-status--${getStockStatus(p).replace(/\s+/g, '-')}`;
 
 const ChartTooltip = ({ active, payload, label }) =>
   (active && payload && payload.length) ? (
-    <div style={{ background:'var(--chart-tooltip-bg)', border:'1px solid var(--border)',
-      borderRadius:8, padding:'8px 12px', boxShadow:'0 8px 24px rgba(16,24,40,0.12)' }}>
-      <div style={{ fontSize:11, color:'var(--chart-tooltip-sub)', marginBottom:2 }}>{label}</div>
-      <div style={{ fontSize:13, fontWeight:700, color:'var(--chart-tooltip-text)' }}>
-        {payload[0].value} units
-      </div>
+    <div className="inv-chart-tip">
+      <div className="inv-chart-tip__label">{label}</div>
+      <div className="inv-chart-tip__value">{payload[0].value} units</div>
     </div>
   ) : null;
 
@@ -105,9 +91,10 @@ export default function Inventory() {
   const [editing, setEditing]         = useState(null);
   const [form, setForm]               = useState(EMPTY_FORM);
   const [saving, setSaving]           = useState(false);
+  const [deleting, setDeleting]       = useState(false);
+  const [creatingTester, setCreatingTester] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [viewBottles, setViewBottles]     = useState(null);
-  const [searchFocused, setSearchFocused] = useState(false);
   const searchRef = useRef(null);
   const [importType, setImportType] = useState(null); // 'products' or 'adjustments'
   const [importData, setImportData] = useState([]);
@@ -230,6 +217,11 @@ export default function Inventory() {
     return Object.entries(catMap).map(([name, value]) => ({ name, value }));
   }, [products]);
 
+  const lowStockProducts = useMemo(
+    () => products.filter(p => (p.Stock||0) <= (p.LowStockThreshold||10) && (p.Stock||0) > 0),
+    [products]
+  );
+
   const getEmptyForm = () => ({
     ...BASE_FORM,
     CostPrice: settings.defaultPrices.CostPrice,
@@ -267,15 +259,16 @@ export default function Inventory() {
   };
 
   const handleDelete = async (id) => {
+    setDeleting(true);
     try { await deleteProduct(id); }
     catch (e) { console.error(e); }
-    finally { setConfirmDelete(null); }
+    finally { setDeleting(false); setConfirmDelete(null); }
   };
 
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    
+
     Papa.parse(file, {
       header: true,
       skipEmptyLines: true,
@@ -285,10 +278,10 @@ export default function Inventory() {
           showToast('CSV parsing errors: ' + errors.map(e => e.message).join(', '), 'error');
           return;
         }
-        
+
         const validatedData = [];
         const validationErrors = [];
-        
+
         data.forEach((row, index) => {
           if (importType === 'products') {
             if (!row.Name || !row.SKU) {
@@ -320,7 +313,7 @@ export default function Inventory() {
             });
           }
         });
-        
+
         setImportData(validatedData);
         setImportErrors(validationErrors);
         setShowImportModal(true);
@@ -329,7 +322,7 @@ export default function Inventory() {
         showToast('Error reading CSV file: ' + error.message, 'error');
       }
     });
-    
+
     e.target.value = '';
   };
 
@@ -342,13 +335,13 @@ export default function Inventory() {
       } else {
         result = await applyStockAdjustments(importData);
       }
-      
+
       if (result.errors.length > 0) {
         showToast(`Imported ${result.success} items, ${result.errors.length} errors`, 'info');
       } else {
         showToast(`Successfully imported ${result.success} items`, 'success');
       }
-      
+
       setShowImportModal(false);
       setImportData([]);
       setImportErrors([]);
@@ -360,6 +353,7 @@ export default function Inventory() {
   };
 
   const handleAutoCreateTester = async (product) => {
+    setCreatingTester(product.id);
     try {
       await addTester({
         Name: product.Name,
@@ -374,400 +368,284 @@ export default function Inventory() {
     } catch (e) {
       console.error(e);
       showToast('Failed to create tester', 'error');
+    } finally {
+      setCreatingTester(null);
     }
   };
 
-  // ── Loading skeleton (#3) ────────────────────────────────
+  // ── Loading state (19) ───────────────────────────────────
   if (loading) return (
-    <div className="inventory-page">
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:16, marginBottom:24 }}>
-        {[1,2,3,4].map(i => <div key={i} className="skeleton" style={{ height:100, borderRadius:14 }} />)}
+    <div className="inventory-page" aria-busy="true">
+      <div className="inv-stats">
+        {[1,2,3,4].map(i => <div key={i} className="inv-skeleton inv-skeleton--stat" />)}
       </div>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:18 }}>
-        {[1,2,3,4,5,6].map(i => <div key={i} className="skeleton" style={{ height:300, borderRadius:16 }} />)}
+      <div className="inv-panels">
+        {[1,2].map(i => <div key={i} className="inv-skeleton inv-skeleton--panel" />)}
+      </div>
+      <div className="inv-grid">
+        {[1,2,3,4,5,6].map(i => <div key={i} className="inv-skeleton inv-skeleton--card" />)}
       </div>
     </div>
   );
 
-  // ── Empty state CTA (#7) ─────────────────────────────────
+  // ── Empty state ──────────────────────────────────────────
   if (!products.length) return (
-    <div className="inventory-page" style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:16, padding:'64px 32px', textAlign:'center',
-      boxShadow:'0 2px 16px rgba(16,24,40,0.07)' }}>
-      <div style={{ width:72, height:72, borderRadius:'50%', background:'var(--accent-dim)',
-        display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 20px' }}>
-        <FaBoxes style={{ fontSize:32, color:'var(--accent)' }} />
+    <div className="inventory-page">
+      <div className="inv-empty">
+        <div className="inv-empty__icon"><FaBoxes aria-hidden="true" /></div>
+        <h2 className="inv-empty__title">Your inventory is empty</h2>
+        <p className="inv-empty__text">
+          Add your first product to start tracking stock, sales, and bottle numbers.
+        </p>
+        <button className="inv-btn inv-btn--primary" onClick={openAdd}>
+          <FaPlus className="inv-icon" aria-hidden="true" /> Add your first product
+        </button>
       </div>
-      <h2 style={{ fontSize:22, fontWeight:800, color:'var(--text-primary)', marginBottom:8 }}>No products yet</h2>
-      <p style={{ color:'var(--text-muted)', fontSize:14, marginBottom:24, maxWidth:360, margin:'0 auto 24px' }}>
-        Add your first product to start tracking inventory, sales, and bottle numbers.
-      </p>
-      <button onClick={openAdd} style={{
-        display:'inline-flex', alignItems:'center', gap:8, padding:'12px 24px',
-        background:'var(--accent)', color:'#ffffff',
-        border:'none', borderRadius:12, fontSize:14, fontWeight:700, cursor:'pointer',
-        boxShadow:'0 4px 20px var(--accent-glow)', transition:'transform 0.15s' }}
-        onMouseEnter={e => e.currentTarget.style.transform='translateY(-2px)'}
-        onMouseLeave={e => e.currentTarget.style.transform='none'}>
-        <FaPlus /> Add Your First Product
-      </button>
     </div>
   );
 
   return (
     <div className="inventory-page">
       {/* Header */}
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:24, flexWrap:'wrap', gap:16 }}>
-        <div>
-          <h1 style={{ fontSize:24, fontWeight:800, color:'var(--text-primary)', marginBottom:4 }}>Inventory</h1>
-          <p style={{ color:'var(--text-secondary)', fontSize:13 }}>{filtered.length} of {products.length} products</p>
+      <header className="inv-header">
+        <div className="inv-header__main">
+          <h1 className="inv-title">Product inventory</h1>
+          <p className="inv-subtitle">
+            Showing <strong className="inv-mono">{filtered.length}</strong> of{' '}
+            <span className="inv-mono">{products.length}</span> products
+          </p>
         </div>
-        <div style={{ display:'flex', alignItems:'center', gap:12, flexWrap:'wrap' }}>
-
-          <div style={{ display:'flex', background:'var(--bg-card)', borderRadius:10, padding:'8px 12px',
-            border:`1.5px solid ${searchFocused ? 'var(--accent)' : 'var(--border)'}`,
-            boxShadow:'0 2px 8px rgba(16,24,40,0.07)', alignItems:'center', gap:8, minWidth:200,
-            transition:'border-color 0.15s' }}>
-            <FaSearch style={{ color:'var(--text-muted)', fontSize:13 }} />
+        <div className="inv-toolbar">
+          <label className="inv-search">
+            <FaSearch className="inv-icon" aria-hidden="true" />
             <input ref={searchRef} value={search} onChange={e => setSearch(e.target.value)}
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setSearchFocused(false)}
-              placeholder="Search... (press /)"
-              style={{ border:'none', outline:'none', fontSize:13, flex:1, background:'transparent',
-                color:'var(--text-primary)', caretColor:'var(--accent)' }} />
+              placeholder="Search products, brands, batches"
+              aria-label="Search inventory"
+              style={{ caretColor:'var(--accent)' }} />
+            <kbd className="inv-kbd">/</kbd>
+          </label>
+          <div className="inv-actions">
+            <button className="inv-btn inv-btn--ghost" onClick={() => openScanner('search')}>
+              <FaBarcode className="inv-icon" aria-hidden="true" /> Scan
+            </button>
+            <input type="file" ref={fileInputRef} accept=".csv" onChange={handleFileSelect} style={{ display:'none' }} />
+            <button className="inv-btn inv-btn--ghost" onClick={() => { setImportType('products'); fileInputRef.current?.click(); }}>
+              <FaFileImport className="inv-icon" aria-hidden="true" /> Import CSV
+            </button>
+            <button className="inv-btn inv-btn--ghost" onClick={() => { setImportType('adjustments'); fileInputRef.current?.click(); }}>
+              <FaUpload className="inv-icon" aria-hidden="true" /> Import adjustments
+            </button>
+            <button className="inv-btn inv-btn--primary" onClick={openAdd}>
+              <FaPlus className="inv-icon" aria-hidden="true" /> Add product
+            </button>
           </div>
-          <button onClick={() => openScanner('search')} style={{ display:'flex', alignItems:'center', gap:8, padding:'10px 18px',
-            background:'var(--border)', color:'var(--text-secondary)',
-            border:'1px solid var(--border)', borderRadius:10, fontSize:13, fontWeight:700,
-            cursor:'pointer', transition:'all 0.2s' }}
-            onMouseEnter={e => e.currentTarget.style.background='rgba(0,0,0,0.06)'}
-            onMouseLeave={e => e.currentTarget.style.background='var(--border)'}>
-            <FaBarcode /> Scan
-          </button>
-          <button onClick={openAdd} style={{ display:'flex', alignItems:'center', gap:8, padding:'10px 18px', background:'var(--accent)', color:'#ffffff', border:'none', borderRadius:10, fontSize:13, fontWeight:700, cursor:'pointer', transition:'all 0.2s' }}
-            onMouseEnter={e => e.currentTarget.style.background='rgba(45,212,191,0.85)'}
-            onMouseLeave={e => e.currentTarget.style.background='var(--accent)'}>
-            <FaPlus /> Add Product
-          </button>
-          <input type="file" ref={fileInputRef} accept=".csv" onChange={handleFileSelect} style={{ display:'none' }} />
-          <button onClick={() => { setImportType('products'); fileInputRef.current?.click(); }}
-            style={{ display:'flex', alignItems:'center', gap:8, padding:'10px 18px', 
-              background:'var(--border)', color:'var(--text-secondary)', 
-              border:'1px solid var(--border)', borderRadius:10, fontSize:13, fontWeight:700, 
-              cursor:'pointer', transition:'all 0.2s' }}
-            onMouseEnter={e => e.currentTarget.style.background='rgba(0,0,0,0.06)'}
-            onMouseLeave={e => e.currentTarget.style.background='var(--border)'}>
-            <FaFileImport /> Import CSV
-          </button>
-          <button onClick={() => { setImportType('adjustments'); fileInputRef.current?.click(); }}
-            style={{ display:'flex', alignItems:'center', gap:8, padding:'10px 18px', 
-              background:'var(--border)', color:'var(--text-secondary)', 
-              border:'1px solid var(--border)', borderRadius:10, fontSize:13, fontWeight:700, 
-              cursor:'pointer', transition:'all 0.2s' }}
-            onMouseEnter={e => e.currentTarget.style.background='rgba(0,0,0,0.06)'}
-            onMouseLeave={e => e.currentTarget.style.background='var(--border)'}>
-            <FaUpload /> Import Adjustments
-          </button>
         </div>
-      </div>
+      </header>
 
-      {/* Stat Cards - Cash Flow Style */}
-      <div className="stat-cashflow-grid">
-        <div className="stat-cashflow" style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:12 }}>
-          <div className="stat-cashflow-icon" style={{ background:'var(--accent-dim)', color:'var(--accent)' }}>
-            <FaBoxes />
+      {/* Summary stats */}
+      <section className="inv-stats" aria-label="Inventory summary">
+        <div className="inv-stat">
+          <span className="inv-stat__icon inv-stat__icon--accent"><FaBoxes aria-hidden="true" /></span>
+          <div>
+            <div className="inv-stat__value">₱{totalStockValue.toLocaleString('en-PH')}</div>
+            <div className="inv-stat__label">Stock value</div>
           </div>
-          <div className="stat-cashflow-value">₱{totalStockValue.toLocaleString('en-PH')}</div>
-          <div className="stat-cashflow-label">Stock Value</div>
         </div>
-        <div className="stat-cashflow" style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:12 }}>
-          <div className="stat-cashflow-icon" style={{ background:'var(--border)', color:'var(--text-secondary)' }}>
-            <FaBoxes />
+        <div className="inv-stat">
+          <span className="inv-stat__icon"><FaTh aria-hidden="true" /></span>
+          <div>
+            <div className="inv-stat__value">{products.length}</div>
+            <div className="inv-stat__label">Total items</div>
           </div>
-          <div className="stat-cashflow-value">{products.length}</div>
-          <div className="stat-cashflow-label">Total Items</div>
         </div>
-        <div className="stat-cashflow" style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:12 }}>
-          <div className="stat-cashflow-icon" style={{ background:'var(--warning-bg)', color:'var(--warning)' }}>
-            <FaExclamationTriangle />
+        <div className="inv-stat">
+          <span className="inv-stat__icon inv-stat__icon--warning"><FaExclamationTriangle aria-hidden="true" /></span>
+          <div>
+            <div className="inv-stat__value inv-stat__value--warning">{lowStockCount}</div>
+            <div className="inv-stat__label">Low stock</div>
           </div>
-          <div className="stat-cashflow-value" style={{ color:'var(--warning)' }}>{lowStockCount}</div>
-          <div className="stat-cashflow-label">Low Stock</div>
         </div>
-        <div className="stat-cashflow" style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:12 }}>
-          <div className="stat-cashflow-icon" style={{ background:'var(--accent-dim)', color:'var(--accent)' }}>
-            <FaArrowUp />
+        <div className="inv-stat">
+          <span className="inv-stat__icon inv-stat__icon--accent"><FaArrowUp aria-hidden="true" /></span>
+          <div>
+            <div className="inv-stat__value inv-stat__value--accent">₱{potentialRevenue.toLocaleString('en-PH')}</div>
+            <div className="inv-stat__label">Revenue potential</div>
           </div>
-          <div className="stat-cashflow-value">₱{potentialRevenue.toLocaleString('en-PH')}</div>
-          <div className="stat-cashflow-label">Revenue Potential</div>
         </div>
-      </div>
+      </section>
 
-      {/* Charts Section */}
-      <div className="chart-grid">
-        <div className="chart-card">
-          <h3 style={{ fontSize:14, fontWeight:700, color:'var(--text-primary)', marginBottom:16 }}>Stock by Category</h3>
+      {/* Charts / alerts */}
+      <section className="inv-panels">
+        <div className="inv-panel">
+          <h2 className="inv-panel__title">Units in stock by category</h2>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={categoryData}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-secondary)" />
               <XAxis dataKey="name" tick={{ fontSize:11, fill:'var(--text-secondary)' }} stroke="var(--border)" />
               <YAxis tick={{ fontSize:11, fill:'var(--text-secondary)' }} stroke="var(--border)" />
               <Tooltip content={<ChartTooltip />} cursor={{ fill:'var(--bg-secondary)' }} />
-              <Bar dataKey="value" fill="#0d9488" radius={[4,4,0,0]} />
+              <Bar dataKey="value" fill="var(--accent)" radius={[4,4,0,0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="chart-card">
-          <h3 style={{ fontSize:14, fontWeight:700, color:'var(--text-primary)', marginBottom:16 }}>Low Stock Alerts</h3>
-          {products.filter(p => (p.Stock||0) <= (p.LowStockThreshold||10) && (p.Stock||0) > 0).slice(0,5).map(p => (
-            <div key={p.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'10px 0', borderBottom:'1px solid var(--border)' }}>
+        <div className="inv-panel">
+          <h2 className="inv-panel__title">Products running low</h2>
+          {lowStockProducts.slice(0,5).map(p => (
+            <div key={p.id} className="inv-alert-row">
               <div>
-                <div style={{ fontSize:13, fontWeight:600, color:'var(--text-primary)' }}>{p.Name}</div>
-                <div style={{ fontSize:11, color:'var(--text-muted)' }}>{p.Brand}</div>
+                <div className="inv-alert-name">{p.Name}</div>
+                <div className="inv-alert-meta">{p.Brand}</div>
               </div>
               <StatusBadge status="low stock" label={`${p.Stock} left`} />
             </div>
           ))}
-          {products.filter(p => (p.Stock||0) <= (p.LowStockThreshold||10) && (p.Stock||0) > 0).length === 0 && (
-            <div style={{ textAlign:'center', color:'var(--text-muted)', fontSize:13, padding:20 }}>No low stock alerts</div>
+          {lowStockProducts.length === 0 && (
+            <div className="inv-alert-empty">Nothing to restock right now</div>
           )}
         </div>
-      </div>
+      </section>
 
-      {/* Filters Row */}
-      <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:20, flexWrap:'wrap' }}>
-        <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}
-          onFocus={e => e.target.style.borderColor='var(--accent)'}
-          onBlur={e => e.target.style.borderColor='var(--border)'}
-          style={{ padding:'8px 12px', border:'1.5px solid var(--border)', borderRadius:10, fontSize:12, fontWeight:600, cursor:'pointer', background:'var(--bg-input)', color:'var(--text-primary)', outline:'none' }}>
-          {categories.map(c => <option key={c} value={c}>{c === 'All' ? 'All Categories' : c}</option>)}
+      {/* Filters */}
+      <div className="inv-filters">
+        <select className="inv-select" value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)} aria-label="Filter by category">
+          {categories.map(c => <option key={c} value={c}>{c === 'All' ? 'All categories' : c}</option>)}
         </select>
-        <select value={brandFilter} onChange={e => setBrandFilter(e.target.value)}
-          onFocus={e => e.target.style.borderColor='var(--accent)'}
-          onBlur={e => e.target.style.borderColor='var(--border)'}
-          style={{ padding:'8px 12px', border:'1.5px solid var(--border)', borderRadius:10, fontSize:12, fontWeight:600, cursor:'pointer', background:'var(--bg-input)', color:'var(--text-primary)', outline:'none' }}>
-          {brands.map(b => <option key={b} value={b}>{b === 'All' ? 'All Brands' : b}</option>)}
+        <select className="inv-select" value={brandFilter} onChange={e => setBrandFilter(e.target.value)} aria-label="Filter by brand">
+          {brands.map(b => <option key={b} value={b}>{b === 'All' ? 'All brands' : b}</option>)}
         </select>
-        <div style={{ display:'flex', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:10, overflow:'hidden', boxShadow:'0 2px 8px rgba(16,24,40,0.07)', marginLeft:'auto' }}>
-          <button onClick={() => setViewMode('grid')} style={{ padding:'8px 10px', border:'none', cursor:'pointer', fontSize:13, background: viewMode === 'grid' ? 'var(--accent)' : 'transparent', color: viewMode === 'grid' ? '#ffffff' : 'var(--text-muted)', transition:'background 0.15s, color 0.15s' }}>
-            <FaTh />
-          </button>
-          <button onClick={() => setViewMode('table')} style={{ padding:'8px 10px', border:'none', cursor:'pointer', fontSize:13, background: viewMode === 'table' ? 'var(--accent)' : 'transparent', color: viewMode === 'table' ? '#ffffff' : 'var(--text-muted)', transition:'background 0.15s, color 0.15s' }}>
-            <FaList />
-          </button>
+        <div className="inv-viewtoggle" role="group" aria-label="View mode">
+          <button className={viewMode === 'grid' ? 'is-active' : ''} aria-pressed={viewMode === 'grid'} onClick={() => setViewMode('grid')} title="Grid view" aria-label="Grid view"><FaTh aria-hidden="true" /></button>
+          <button className={viewMode === 'table' ? 'is-active' : ''} aria-pressed={viewMode === 'table'} onClick={() => setViewMode('table')} title="Table view" aria-label="Table view"><FaList aria-hidden="true" /></button>
         </div>
       </div>
 
-      {/* Sort row */}
-      <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:20, flexWrap:'wrap' }}>
-        <FaSort style={{ color:'var(--text-muted)', fontSize:13 }} />
-        <div style={{ display:'flex', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:10, overflow:'hidden',
-          boxShadow:'0 1px 6px rgba(16,24,40,0.07)' }}>
-          {SORT_OPTIONS.slice(0,4).map(o => (
-            <button key={o.value} onClick={() => setSortBy(o.value)} style={{
-              padding:'7px 12px', border:'none', fontSize:11, fontWeight:600, cursor:'pointer',
-              background: sortBy === o.value ? 'var(--accent)' : 'transparent',
-              color: sortBy === o.value ? '#ffffff' : 'var(--text-secondary)',
-              transition:'all 0.2s', whiteSpace:'nowrap' }}>
+      {/* Sort */}
+      <div className="inv-sortbar">
+        <FaSort className="inv-icon" aria-hidden="true" />
+        <div className="inv-segment" role="group" aria-label="Sort products">
+          {SORT_OPTIONS.map(o => (
+            <button key={o.value}
+              className={sortBy === o.value ? 'is-active' : ''}
+              aria-pressed={sortBy === o.value}
+              onClick={() => setSortBy(o.value)}>
               {o.label}
             </button>
           ))}
-          {sortBy.includes('stock') && (
-            <button style={{
-              padding:'7px 12px', border:'none', fontSize:11, fontWeight:600, cursor:'pointer',
-              background:'var(--accent)', color:'#ffffff', whiteSpace:'nowrap' }}>
-              {sortBy === 'stock-asc' ? 'Stock ↑' : 'Stock ↓'}
-            </button>
-          )}
         </div>
       </div>
 
-      {/* Products: Grid or Table */}
+      {/* Products */}
       {filtered.length === 0 ? (
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:16, padding:'48px 20px', textAlign:'center',
-          color:'var(--text-muted)', fontSize:14, boxShadow:'0 2px 16px rgba(16,24,40,0.07)' }}>
-          {search || categoryFilter !== 'All' || brandFilter !== 'All'
-            ? 'No products match your filters'
-            : 'No products yet — add one to get started'}
+        <div className="inv-empty">
+          <p className="inv-empty__title" style={{ fontSize:16 }}>
+            {search || categoryFilter !== 'All' || brandFilter !== 'All'
+              ? 'No products match those filters'
+              : 'No products yet'}
+          </p>
         </div>
       ) : viewMode === 'grid' ? (
-        /* ── Grid View ── */
         <>
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:18,
-          gridAutoRows:'minmax(300px, auto)' }}>
-          {paginatedProducts.map(p => {
-            const isLow = (p.Stock||0) <= (p.LowStockThreshold||10) && (p.Stock||0) > 0;
-            const { sold, nums } = getBottleNumbers(p);
-            const nextBottle = sold + 1;
-            const lastBottle = sold + (p.Stock || 0);
-            const imgSrc = (p.ImagePath || p.Image)
-              ? `https://scnt-vault.web.app/${p.ImagePath || p.Image}`
-              : 'https://scnt-vault.web.app/images/scnt_default.png';
-            return (
-              <div key={p.id} style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:12, overflow:'hidden',
-                boxShadow: isLow ? '0 0 0 2px var(--warning), 0 4px 20px rgba(245,158,11,0.15)' : '0 1px 3px rgba(16,24,40,0.06)',
-                transition:'transform 0.2s, box-shadow 0.2s', display:'flex', flexDirection:'column' }}
-                onMouseEnter={e => { e.currentTarget.style.transform='translateY(-3px)'; }}
-                onMouseLeave={e => { e.currentTarget.style.transform='none'; }}>
-                {/* Swatch + Image */}
-                <div style={{ background:scentGradient(p), height:160, display:'flex', alignItems:'center',
-                  justifyContent:'center', padding:12, position:'relative' }}>
-                  <img src={imgSrc} alt={p.Name}
-                    style={{ maxHeight:'100%', maxWidth:'100%', objectFit:'contain' }}
-                    onError={e => { e.target.src='https://scnt-vault.web.app/images/scnt_default.png'; }} />
-                  <div style={{ position:'absolute', top:8, right:8 }}>
-                    <StatusBadge status={getStockStatus(p)} label={stockLabel(p)} />
-                  </div>
-                  <div className={`badge ${p.Gender==='Men' ? 'badge-men' : p.Gender==='Women' ? 'badge-women' : 'badge-unisex'}`}
-                    style={{ position:'absolute', top:8, left:8 }}>
-                    {p.Gender || 'Unisex'}
-                  </div>
-                </div>
-                {/* Info */}
-                <div style={{ padding:'12px 14px', flex:1, display:'flex', flexDirection:'column', gap:4 }}>
-                  <div style={{ fontSize:13, fontWeight:800, color:'var(--text-primary)', lineHeight:1.3,
-                    overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-                    {p.Name}
-                  </div>
-                  <div style={{ fontSize:11, color:'var(--text-muted)',
-                    overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-                    {p.Brand} {p.Category ? `\u00B7 ${p.Category}` : ''}
-                  </div>
-                  <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:4 }}>
-                    <span style={{ fontSize:14, fontWeight:800, color:'var(--accent)' }}>
-                      ₱{(p.SellingPrice||p.Price||0).toLocaleString()}
-                    </span>
-                    <span style={{ fontSize:11, color:'var(--text-muted)' }}>
-                      cost ₱{(p.CostPrice||0).toLocaleString()}
+          <div className="inv-grid">
+            {paginatedProducts.map(p => {
+              const isLow = (p.Stock||0) <= (p.LowStockThreshold||10) && (p.Stock||0) > 0;
+              const { nums } = getBottleNumbers(p);
+              const sold = soldCountMap[p.id] || 0;
+              const nextBottle = sold + 1;
+              const lastBottle = sold + (p.Stock || 0);
+              const imgSrc = productImage(p.ImagePath || p.Image);
+              return (
+                <article key={p.id} className={'inv-product' + (isLow ? ' is-low' : '')}>
+                  <div className="inv-product__media">
+                    <img className="inv-product__img" src={imgSrc} alt={p.Name} loading="lazy" onError={onImageError} />
+                    <span className={statusClass(p)}>
+                      <span className="inv-dot" /> {stockLabel(p)}
                     </span>
                   </div>
-                  {(p.Stock||0) > 0 && (
-                    <button onClick={() => setViewBottles(p)} style={{
-                      marginTop:4, padding:'4px 0', borderRadius:8, fontSize:11, fontWeight:600,
-                      background:'var(--accent-dim)', color:'var(--accent)', border:'none', cursor:'pointer',
-                      display:'flex', alignItems:'center', justifyContent:'center', gap:4, transition:'background 0.15s' }}
-                      onMouseEnter={e => e.currentTarget.style.background='rgba(45,212,191,0.2)'}
-                      onMouseLeave={e => e.currentTarget.style.background='var(--accent-dim)'}>
-                      <FaHashtag style={{ fontSize:9 }} />
-                      {nums.length === 1
-                        ? `#${String(nextBottle).padStart(4,'0')}`
-                        : `#${String(nextBottle).padStart(4,'0')} – #${String(lastBottle).padStart(4,'0')}`}
-                    </button>
-                  )}
-                  {p.BatchNumber && (
-                    <div style={{ fontSize:10, color:'var(--text-muted)', fontFamily:'monospace', marginTop:2 }}>
-                      Batch: {p.BatchNumber}
+                  <div className="inv-product__body">
+                    <h2 className="inv-product__name" title={p.Name}>{p.Name}</h2>
+                    <p className="inv-product__meta">
+                      {p.Brand}{p.Category ? ` · ${p.Category}` : ''}{p.Gender ? ` · ${p.Gender}` : ''}
+                    </p>
+                    <div className="inv-product__pricing">
+                      <span className="inv-price">₱{(p.SellingPrice||p.Price||0).toLocaleString()}</span>
+                      <span className="inv-cost" title="Unit cost">₱{(p.CostPrice||0).toLocaleString()}</span>
                     </div>
-                  )}
-                </div>
-                {/* Actions */}
-                <div style={{ padding:'10px 14px', borderTop:'1px solid var(--border)', display:'flex', gap:8 }}>
-                  <button onClick={() => handleAutoCreateTester(p)} title="Create Tester from Product"
-                    style={{ padding:'7px 10px', background:'rgba(167,139,250,0.12)', color:'#a78bfa',
-                      border:'none', borderRadius:10, fontSize:12, cursor:'pointer',
-                      display:'flex', alignItems:'center', justifyContent:'center',
-                      transition:'background 0.15s' }}
-                    onMouseEnter={e => e.currentTarget.style.background='rgba(167,139,250,0.2)'}
-                    onMouseLeave={e => e.currentTarget.style.background='rgba(167,139,250,0.12)'}>
-                    <FaFlask style={{ fontSize:10 }} />
-                  </button>
-                  <button onClick={() => openEdit(p)} style={{
-                    flex:1, padding:'7px 0', background:'var(--border)', color:'var(--text-secondary)',
-                    border:'none', borderRadius:10, fontSize:12, fontWeight:700,
-                    cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:5,
-                    transition:'background 0.15s' }}
-                    onMouseEnter={e => e.currentTarget.style.background='rgba(0,0,0,0.06)'}
-                    onMouseLeave={e => e.currentTarget.style.background='var(--border)'}>
-                    <FaEdit /> Edit
-                  </button>
-                  <button onClick={() => setConfirmDelete(p)} style={{
-                    padding:'7px 12px', background:'var(--danger-bg)', color:'var(--danger)',
-                    border:'none', borderRadius:10, fontSize:12, cursor:'pointer',
-                    display:'flex', alignItems:'center', justifyContent:'center',
-                    transition:'background 0.15s' }}
-                    onMouseEnter={e => e.currentTarget.style.background='rgba(239,68,68,0.2)'}
-                    onMouseLeave={e => e.currentTarget.style.background='var(--danger-bg)'}>
-                    <FaTrash />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <Pagination
-          totalItems={filtered.length}
-          currentPage={page}
-          pageSize={pageSize}
-          onPageChange={setPage}
-          onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
-        />
+                    {(p.Stock||0) > 0 && (
+                      <button className="inv-bottlelink" onClick={() => setViewBottles(p)} title="View bottle numbers" aria-label={`View bottle numbers for ${p.Name}`}>
+                        <FaHashtag className="inv-icon" aria-hidden="true" style={{ width:12, height:12 }} />
+                        <span className="inv-mono">
+                          {nums.length === 1
+                            ? `#${String(nextBottle).padStart(4,'0')}`
+                            : `#${String(nextBottle).padStart(4,'0')} – #${String(lastBottle).padStart(4,'0')}`}
+                        </span>
+                      </button>
+                    )}
+                    {p.BatchNumber && <div className="inv-product__code inv-mono" title="Batch number">{p.BatchNumber}</div>}
+                  </div>
+                  <div className="inv-product__actions">
+                    <button className="inv-iconbtn" onClick={() => handleAutoCreateTester(p)} title="Create tester"
+                      aria-label="Create tester" aria-busy={creatingTester === p.id}
+                      disabled={creatingTester === p.id}
+                      style={{ opacity: creatingTester === p.id ? 0.6 : 1 }}>
+                      <FaFlask aria-hidden="true" />
+                    </button>
+                    <button className="inv-iconbtn inv-iconbtn--wide" onClick={() => openEdit(p)} title="Edit product"><FaEdit aria-hidden="true" /> Edit</button>
+                    <button className="inv-iconbtn inv-iconbtn--danger" onClick={() => setConfirmDelete(p)} title="Delete product" aria-label="Delete product"><FaTrash aria-hidden="true" /></button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <Pagination
+            totalItems={filtered.length}
+            currentPage={page}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+          />
         </>
       ) : (
-        /* ── Table View (#6) ── */
         <>
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:12, overflow:'hidden',
-          boxShadow:'0 1px 3px rgba(16,24,40,0.06)' }}>
-          <div style={{ overflowX:'auto' }}>
-            <table className="data-table" style={{ width:'100%', borderCollapse:'collapse' }}>
+          <div className="inv-table-wrap">
+            <table className="inv-table">
               <thead>
                 <tr>
-                  <th style={{ padding:'12px 16px', textAlign:'left', fontSize:11, fontWeight:700,
-                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px' }}>Product</th>
-                  <th style={{ padding:'12px 16px', textAlign:'left', fontSize:11, fontWeight:700,
-                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px' }}>Brand</th>
-                  <th style={{ padding:'12px 16px', textAlign:'left', fontSize:11, fontWeight:700,
-                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px' }}>Category</th>
-                  <th style={{ padding:'12px 16px', textAlign:'left', fontSize:11, fontWeight:700,
-                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px' }}>Gender</th>
-                  <th style={{ padding:'12px 16px', textAlign:'right', fontSize:11, fontWeight:700,
-                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px' }}>Price</th>
-                  <th style={{ padding:'12px 16px', textAlign:'right', fontSize:11, fontWeight:700,
-                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px' }}>Stock</th>
-                  <th style={{ padding:'12px 16px', textAlign:'center', fontSize:11, fontWeight:700,
-                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px' }}>Actions</th>
+                  <th>Product</th>
+                  <th>Brand</th>
+                  <th>Category</th>
+                  <th>Gender</th>
+                  <th className="num">Price</th>
+                  <th className="num">Stock</th>
+                  <th className="act">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {paginatedProducts.map(p => {
                   const isLow = (p.Stock||0) <= (p.LowStockThreshold||10) && (p.Stock||0) > 0;
-                  const { sold } = getBottleNumbers(p);
+                  const imgSrc = productImage(p.ImagePath || p.Image);
                   return (
-                    <tr key={p.id} className={isLow ? 'low-stock-row' : undefined}>
-                      <td style={{ padding:'10px 16px', fontSize:13, fontWeight:600 }}>
-                        <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                          <img src={(p.ImagePath||p.Image) ? `https://scnt-vault.web.app/${p.ImagePath||p.Image}` : 'https://scnt-vault.web.app/images/scnt_default.png'}
-                            alt="" style={{ width:32, height:32, borderRadius:6, objectFit:'cover', background:scentGradient(p) }}
-                            onError={e => { e.target.src='https://scnt-vault.web.app/images/scnt_default.png'; }} />
+                    <tr key={p.id} className={isLow ? 'is-low' : undefined}>
+                      <td>
+                        <div className="inv-table__product">
+                          <img className="inv-table__thumb" src={imgSrc} alt="" onError={onImageError} />
                           <span>{p.Name}</span>
                         </div>
                       </td>
-                      <td style={{ padding:'10px 16px', fontSize:13, color:'var(--text-secondary)' }}>{p.Brand}</td>
-                      <td style={{ padding:'10px 16px', fontSize:13, color:'var(--text-secondary)' }}>{p.Category}</td>
-                      <td style={{ padding:'10px 16px', fontSize:12, fontWeight:600 }}>
-                        <span className={`badge ${p.Gender==='Men' ? 'badge-men' : p.Gender==='Women' ? 'badge-women' : 'badge-unisex'}`}>
-                          {p.Gender || 'Unisex'}
-                        </span>
-                      </td>
-                      <td style={{ padding:'10px 16px', fontSize:13, fontWeight:700, color:'var(--accent)', textAlign:'right' }}>
-                        ₱{(p.SellingPrice||p.Price||0).toLocaleString()}
-                      </td>
-                      <td style={{ padding:'10px 16px', textAlign:'right' }}>
-                        <StatusBadge status={getStockStatus(p)} label={stockLabel(p)} />
-                      </td>
-                      <td style={{ padding:'10px 16px', textAlign:'center' }}>
+                      <td>{p.Brand}</td>
+                      <td>{p.Category}</td>
+                      <td className="inv-table__gender">{p.Gender || 'Unisex'}</td>
+                      <td className="num price">₱{(p.SellingPrice||p.Price||0).toLocaleString()}</td>
+                      <td className="num"><StatusBadge status={getStockStatus(p)} label={stockLabel(p)} /></td>
+                      <td className="act">
                         <div style={{ display:'flex', gap:6, justifyContent:'center' }}>
-                          <button className="btn-icon" onClick={() => handleAutoCreateTester(p)} title="Create Tester"
-                            style={{ padding:'5px 8px', background:'rgba(167,139,250,0.12)', color:'#a78bfa',
-                              border:'none', borderRadius:7, cursor:'pointer', fontSize:12 }}
-                            onMouseEnter={e => e.currentTarget.style.background='rgba(167,139,250,0.2)'}
-                            onMouseLeave={e => e.currentTarget.style.background='rgba(167,139,250,0.12)'}>
-                            <FaFlask />
+                          <button className="inv-iconbtn" onClick={() => handleAutoCreateTester(p)} title="Create tester"
+                            aria-label="Create tester" aria-busy={creatingTester === p.id}
+                            disabled={creatingTester === p.id}
+                            style={{ opacity: creatingTester === p.id ? 0.6 : 1 }}>
+                            <FaFlask aria-hidden="true" />
                           </button>
-                          <button className="btn-icon btn-edit" onClick={() => openEdit(p)} title="Edit">
-                            <FaEdit />
-                          </button>
-                          <button className="btn-icon btn-delete" onClick={() => setConfirmDelete(p)} title="Delete">
-                            <FaTrash />
-                          </button>
+                          <button className="inv-iconbtn" onClick={() => openEdit(p)} title="Edit product" aria-label="Edit product"><FaEdit aria-hidden="true" /></button>
+                          <button className="inv-iconbtn inv-iconbtn--danger" onClick={() => setConfirmDelete(p)} title="Delete product" aria-label="Delete product"><FaTrash aria-hidden="true" /></button>
                         </div>
                       </td>
                     </tr>
@@ -776,50 +654,43 @@ export default function Inventory() {
               </tbody>
             </table>
           </div>
-        </div>
-        <Pagination
-          totalItems={filtered.length}
-          currentPage={page}
-          pageSize={pageSize}
-          onPageChange={setPage}
-          onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
-        />
+          <Pagination
+            totalItems={filtered.length}
+            currentPage={page}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+          />
         </>
       )}
 
-      {/* Bottle Numbers Modal (shared Modal) */}
+      {/* Bottle Numbers Modal */}
       {viewBottles && (() => {
         const { sold, nums } = getBottleNumbers(viewBottles);
         return (
           <Modal isOpen={true} onClose={() => setViewBottles(null)}
-            title={viewBottles.Name} icon={<FaHashtag />}
-            gradient="var(--accent-gradient)" maxWidth={560}>
+            title={viewBottles.Name} icon={<FaHashtag aria-hidden="true" />}
+            maxWidth={560}>
             <Modal.Body padding={0}>
-              <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)',
-                borderBottom:'1px solid var(--border)' }}>
+              <div className="inv-bottle-stats">
                 {[
-                  { label:'Total Produced', value: sold + (viewBottles.Stock||0), color:'var(--info)' },
-                  { label:'Sold',           value: sold,                           color:'var(--danger)' },
-                  { label:'In Stock',       value: viewBottles.Stock || 0,         color:'var(--accent)' },
+                  { label:'Total produced', value: sold + (viewBottles.Stock||0) },
+                  { label:'Sold',           value: sold,   color:'var(--danger)' },
+                  { label:'In stock',       value: viewBottles.Stock || 0, color:'var(--accent)' },
                 ].map(s => (
-                  <div key={s.label} style={{ padding:'12px 20px', textAlign:'center',
-                    borderRight:'1px solid var(--border)' }}>
-                    <div style={{ fontSize:10, color:'var(--text-muted)', fontWeight:600,
-                      textTransform:'uppercase', letterSpacing:'0.5px', marginBottom:4 }}>{s.label}</div>
-                    <div style={{ fontSize:22, fontWeight:800, color:s.color }}>{s.value}</div>
+                  <div key={s.label} className="inv-bottle-stat">
+                    <div className="inv-bottle-stat__label">{s.label}</div>
+                    <div className="inv-bottle-stat__value" style={s.color ? { color:s.color } : undefined}>{s.value}</div>
                   </div>
                 ))}
               </div>
-              <div style={{ padding:24 }}>
+              <div className="inv-bottle-body">
                 {sold > 0 && (
-                  <div style={{ marginBottom:16 }}>
-                    <div style={{ fontSize:11, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase',
-                      letterSpacing:'0.5px', marginBottom:8 }}>Sold Bottles</div>
-                    <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+                  <div className="inv-bottle-group">
+                    <div className="inv-bottle-group__title">Sold bottles</div>
+                    <div className="inv-bottle-nums">
                       {Array.from({ length: sold }, (_, i) => (
-                        <span key={i} style={{ padding:'3px 10px', borderRadius:6, fontSize:12,
-                          fontWeight:600, fontFamily:'monospace',
-                          background:'var(--danger-bg)', color:'var(--danger)', textDecoration:'line-through' }}>
+                        <span key={i} className="inv-bottle-num inv-bottle-num--sold">
                           #{String(i + 1).padStart(4, '0')}
                         </span>
                       ))}
@@ -827,14 +698,11 @@ export default function Inventory() {
                   </div>
                 )}
                 {nums.length > 0 && (
-                  <div>
-                    <div style={{ fontSize:11, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase',
-                      letterSpacing:'0.5px', marginBottom:8 }}>In Stock</div>
-                    <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+                  <div className="inv-bottle-group">
+                    <div className="inv-bottle-group__title">In stock</div>
+                    <div className="inv-bottle-nums">
                       {nums.map(n => (
-                        <span key={n} style={{ padding:'3px 10px', borderRadius:6, fontSize:12,
-                          fontWeight:600, fontFamily:'monospace',
-                          background:'var(--success-bg)', color:'var(--accent)' }}>
+                        <span key={n} className="inv-bottle-num inv-bottle-num--stock">
                           #{String(n).padStart(4, '0')}
                         </span>
                       ))}
@@ -842,9 +710,7 @@ export default function Inventory() {
                   </div>
                 )}
                 {sold === 0 && nums.length === 0 && (
-                  <div style={{ textAlign:'center', color:'var(--text-muted)', fontSize:13, padding:20 }}>
-                    No bottles to display
-                  </div>
+                  <div className="inv-alert-empty">No bottles to display</div>
                 )}
               </div>
             </Modal.Body>
@@ -852,85 +718,60 @@ export default function Inventory() {
         );
       })()}
 
-      {/* Add / Edit Modal (shared Modal) */}
+      {/* Add / Edit Modal */}
       <Modal isOpen={showModal} onClose={closeModal}
-        title={editing ? 'Edit Product' : 'Add New Product'} icon={<FaBoxes />}
+        title={editing ? 'Edit product' : 'Add product'} icon={<FaBoxes aria-hidden="true" />}
         maxWidth={640}>
         <form onSubmit={handleSave}>
           <Modal.Body>
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14 }}>
+            <div className="inv-formgrid">
               {[
-                { key:'Name',     label:'Product Name', required:true, col:2 },
+                { key:'Name',     label:'Product name', required:true, col:2 },
                 { key:'Brand',    label:'Brand',        required:true },
                 { key:'Category', label:'Category',     placeholder:'e.g. Floral, Woody' },
                 { key:'Size',     label:'Size',         placeholder:'e.g. 85ml, 60ml' },
-                { key:'BatchNumber', label:'Batch Number' },
-                { key:'ExpirationDate', label:'Expiration Date', type:'date' },
-                { key:'CostPrice',    label:'Cost Price (₱)',    type:'number', step:'0.01', required:true },
-                { key:'SellingPrice', label:'Selling Price (₱)', type:'number', step:'0.01', required:true },
-                { key:'ResellerPrice',label:'Reseller Price (₱)',type:'number', step:'0.01' },
-                { key:'Price60ml',    label:'60ml Price (₱)',    type:'number', step:'0.01' },
-                { key:'Stock',        label:'Stock Level',       type:'number', required:true },
-                { key:'LowStockThreshold', label:'Low Stock Threshold', type:'number' },
+                { key:'BatchNumber', label:'Batch number' },
+                { key:'ExpirationDate', label:'Expiration date', type:'date' },
+                { key:'CostPrice',    label:'Cost price (₱)',    type:'number', step:'0.01', required:true },
+                { key:'SellingPrice', label:'Selling price (₱)', type:'number', step:'0.01', required:true },
+                { key:'ResellerPrice',label:'Reseller price (₱)',type:'number', step:'0.01' },
+                { key:'Price60ml',    label:'60ml price (₱)',    type:'number', step:'0.01' },
+                { key:'Stock',        label:'Stock level',       type:'number', required:true },
+                { key:'LowStockThreshold', label:'Low stock threshold', type:'number' },
               ].map(({ key, label, required, col, type='text', step, placeholder }) => (
-                <div key={key} style={{ display:'flex', flexDirection:'column', gap:6,
-                  gridColumn: col === 2 ? '1/-1' : undefined }}>
-                  <label style={{ fontSize:12, fontWeight:600, color:'var(--text-muted)',
-                    textTransform:'uppercase', letterSpacing:'0.5px' }}>
+                <div key={key} className={'inv-field' + (col === 2 ? ' inv-field--full' : '')}>
+                  <label className="inv-label" htmlFor={`field-${key}`}>
                     {label}{required && <span style={{ color:'var(--danger)' }}> *</span>}
                   </label>
-                  <input type={type} step={step} required={required} placeholder={placeholder}
+                  <input id={`field-${key}`} className="inv-input" type={type} step={step} required={required} placeholder={placeholder}
                     value={form[key]}
-                    onChange={e => setForm(f => ({ ...f, [key]: type === 'number' ? (step ? parseFloat(e.target.value)||0 : parseInt(e.target.value)||0) : e.target.value }))}
-                    style={{ padding:'9px 12px', border:'1.5px solid var(--border)', borderRadius:8,
-                      fontSize:13, outline:'none', width:'100%', boxSizing:'border-box',
-                      fontFamily:'inherit', transition:'border-color 0.2s',
-                      background:'var(--bg-input)', color:'var(--text-primary)' }}
-                    onFocus={e => e.target.style.borderColor='var(--accent)'}
-                    onBlur={e => e.target.style.borderColor='var(--border)'} />
+                    onChange={e => setForm(f => ({ ...f, [key]: type === 'number' ? (step ? parseFloat(e.target.value)||0 : parseInt(e.target.value)||0) : e.target.value }))} />
                 </div>
               ))}
-              <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
-                <label style={{ fontSize:12, fontWeight:600, color:'var(--text-muted)',
-                  textTransform:'uppercase', letterSpacing:'0.5px' }}>Gender</label>
-                <select value={form.Gender} onChange={e => setForm(f => ({ ...f, Gender: e.target.value }))}
-                  style={{ padding:'9px 12px', border:'1.5px solid var(--border)', borderRadius:8,
-                    fontSize:13, outline:'none', width:'100%', boxSizing:'border-box',
-                    fontFamily:'inherit', transition:'border-color 0.2s',
-                    background:'var(--bg-input)', color:'var(--text-primary)' }}>
+              <div className="inv-field">
+                <label className="inv-label" htmlFor="field-gender">Gender</label>
+                <select id="field-gender" className="inv-input" value={form.Gender} onChange={e => setForm(f => ({ ...f, Gender: e.target.value }))}>
                   <option>Men</option><option>Women</option><option>Unisex</option>
                 </select>
               </div>
-              <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
-                <label style={{ fontSize:12, fontWeight:600, color:'var(--text-muted)',
-                  textTransform:'uppercase', letterSpacing:'0.5px' }}>Supplier</label>
-                <select value={form.SupplierId} onChange={e => setForm(f => ({ ...f, SupplierId: e.target.value }))}
-                  style={{ padding:'9px 12px', border:'1.5px solid var(--border)', borderRadius:8,
-                    fontSize:13, outline:'none', width:'100%', boxSizing:'border-box',
-                    fontFamily:'inherit', transition:'border-color 0.2s',
-                    background:'var(--bg-input)', color:'var(--text-primary)' }}>
-                  <option value="">Select supplier...</option>
+              <div className="inv-field">
+                <label className="inv-label" htmlFor="field-supplier">Supplier</label>
+                <select id="field-supplier" className="inv-input" value={form.SupplierId} onChange={e => setForm(f => ({ ...f, SupplierId: e.target.value }))}>
+                  <option value="">Select supplier…</option>
                   {suppliers.map(s => <option key={s.id} value={s.id}>{s.Name}</option>)}
                 </select>
               </div>
-              <div style={{ display:'flex', flexDirection:'column', gap:6, gridColumn:'1/-1' }}>
-                <label style={{ fontSize:12, fontWeight:600, color:'var(--text-muted)',
-                  textTransform:'uppercase', letterSpacing:'0.5px' }}>Image Path</label>
-                <input value={form.Image} onChange={e => setForm(f => ({ ...f, Image: e.target.value }))}
-                  placeholder="/images/PERFUME BOTTLES/Product Name.png"
-                  style={{ padding:'9px 12px', border:'1.5px solid var(--border)', borderRadius:8,
-                    fontSize:13, outline:'none', width:'100%', boxSizing:'border-box',
-                    fontFamily:'inherit', transition:'border-color 0.2s',
-                    background:'var(--bg-input)', color:'var(--text-primary)' }}
-                  onFocus={e => e.target.style.borderColor='var(--accent)'}
-                  onBlur={e => e.target.style.borderColor='var(--border)'} />
+              <div className="inv-field inv-field--full">
+                <label className="inv-label" htmlFor="field-image">Image path</label>
+                <input id="field-image" className="inv-input" value={form.Image} onChange={e => setForm(f => ({ ...f, Image: e.target.value }))}
+                  placeholder="/images/PERFUME BOTTLES/Product Name.png" />
               </div>
             </div>
           </Modal.Body>
           <Modal.Footer>
             <CancelButton onClick={closeModal} />
             <PrimaryButton loading={saving} onClick={() => {}}>
-              {editing ? 'Save Changes' : 'Add Product'}
+              {editing ? 'Save changes' : 'Add product'}
             </PrimaryButton>
           </Modal.Footer>
         </form>
@@ -941,9 +782,9 @@ export default function Inventory() {
         isOpen={!!confirmDelete}
         onClose={() => setConfirmDelete(null)}
         onConfirm={() => handleDelete(confirmDelete.id)}
-        title="Delete Product?"
+        title="Delete product?"
         message={<span>Are you sure you want to delete <strong>{confirmDelete?.Name}</strong>? This cannot be undone.</span>}
-        confirmLabel="Yes, Delete" loading={saving}
+        confirmLabel="Yes, delete" loading={deleting}
       />
 
       {/* Barcode Scanner */}
@@ -955,46 +796,41 @@ export default function Inventory() {
 
       {/* Import Modal */}
       <Modal isOpen={showImportModal} onClose={() => setShowImportModal(false)}
-        title={importType === 'products' ? 'Import Products' : 'Import Stock Adjustments'}
-        icon={<FaFileImport />}
+        title={importType === 'products' ? 'Import products' : 'Import stock adjustments'}
+        icon={<FaFileImport aria-hidden="true" />}
         maxWidth={600}>
         <Modal.Body>
-          <div style={{ marginBottom:16 }}>
-            <p style={{ fontSize:13, color:'var(--text-muted)', marginBottom:8 }}>
-              {importType === 'products' 
+          <div>
+            <p className="inv-import-note">
+              {importType === 'products'
                 ? `Ready to import ${importData.length} products. ${importErrors.length} validation errors found.`
                 : `Ready to apply ${importData.length} stock adjustments. ${importErrors.length} validation errors found.`
               }
             </p>
             {importErrors.length > 0 && (
-              <div style={{ background:'var(--danger-bg)', border:'1px solid var(--danger)', 
-                borderRadius:8, padding:12, marginBottom:16 }}>
-                <div style={{ fontSize:12, fontWeight:700, color:'var(--danger)', marginBottom:8 }}>
-                  Validation Errors:
-                </div>
+              <div className="inv-import-errors">
+                <div className="inv-import-errors__title">Validation errors</div>
                 {importErrors.map((err, i) => (
-                  <div key={i} style={{ fontSize:11, color:'var(--danger)', marginBottom:4 }}>
-                    Row {err.row}: {err.error}
-                  </div>
+                  <div key={i} className="inv-import-errors__row">Row {err.row}: {err.error}</div>
                 ))}
               </div>
             )}
-            <div style={{ maxHeight:300, overflowY:'auto' }}>
-              <table style={{ width:'100%', borderCollapse:'collapse', fontSize:12 }}>
+            <div className="inv-import-scroll">
+              <table className="inv-import-table">
                 <thead>
                   <tr>
                     {importType === 'products' ? (
                       <>
-                        <th style={{ padding:'8px', textAlign:'left', borderBottom:'1px solid var(--border)' }}>Name</th>
-                        <th style={{ padding:'8px', textAlign:'left', borderBottom:'1px solid var(--border)' }}>SKU</th>
-                        <th style={{ padding:'8px', textAlign:'right', borderBottom:'1px solid var(--border)' }}>Price</th>
-                        <th style={{ padding:'8px', textAlign:'right', borderBottom:'1px solid var(--border)' }}>Stock</th>
+                        <th>Name</th>
+                        <th>Batch</th>
+                        <th className="num">Price</th>
+                        <th className="num">Stock</th>
                       </>
                     ) : (
                       <>
-                        <th style={{ padding:'8px', textAlign:'left', borderBottom:'1px solid var(--border)' }}>SKU</th>
-                        <th style={{ padding:'8px', textAlign:'right', borderBottom:'1px solid var(--border)' }}>Adjustment</th>
-                        <th style={{ padding:'8px', textAlign:'left', borderBottom:'1px solid var(--border)' }}>Notes</th>
+                        <th>SKU</th>
+                        <th className="num">Adjustment</th>
+                        <th>Notes</th>
                       </>
                     )}
                   </tr>
@@ -1004,19 +840,18 @@ export default function Inventory() {
                     <tr key={i}>
                       {importType === 'products' ? (
                         <>
-                          <td style={{ padding:'8px', borderBottom:'1px solid var(--border)' }}>{row.Name}</td>
-                          <td style={{ padding:'8px', borderBottom:'1px solid var(--border)' }}>{row.BatchNumber}</td>
-                          <td style={{ padding:'8px', textAlign:'right', borderBottom:'1px solid var(--border)' }}>₱{row.SellingPrice}</td>
-                          <td style={{ padding:'8px', textAlign:'right', borderBottom:'1px solid var(--border)' }}>{row.Stock}</td>
+                          <td>{row.Name}</td>
+                          <td className="code">{row.BatchNumber}</td>
+                          <td className="num code">₱{row.SellingPrice}</td>
+                          <td className="num code">{row.Stock}</td>
                         </>
                       ) : (
                         <>
-                          <td style={{ padding:'8px', borderBottom:'1px solid var(--border)' }}>{row.SKU}</td>
-                          <td style={{ padding:'8px', textAlign:'right', borderBottom:'1px solid var(--border)', 
-                            color: row.Adjustment > 0 ? 'var(--accent)' : 'var(--danger)' }}>
+                          <td>{row.SKU}</td>
+                          <td className="num code" style={{ color: row.Adjustment > 0 ? 'var(--accent)' : 'var(--danger)' }}>
                             {row.Adjustment > 0 ? '+' : ''}{row.Adjustment}
                           </td>
-                          <td style={{ padding:'8px', borderBottom:'1px solid var(--border)' }}>{row.Notes}</td>
+                          <td>{row.Notes}</td>
                         </>
                       )}
                     </tr>
@@ -1024,9 +859,7 @@ export default function Inventory() {
                 </tbody>
               </table>
               {importData.length > 10 && (
-                <div style={{ textAlign:'center', padding:8, color:'var(--text-muted)', fontSize:12 }}>
-                  ...and {importData.length - 10} more rows
-                </div>
+                <div className="inv-import-more">…and {importData.length - 10} more rows</div>
               )}
             </div>
           </div>
@@ -1034,7 +867,7 @@ export default function Inventory() {
         <Modal.Footer>
           <CancelButton onClick={() => setShowImportModal(false)} />
           <PrimaryButton loading={importing} onClick={handleImportConfirm}>
-            {importType === 'products' ? 'Import Products' : 'Apply Adjustments'}
+            {importType === 'products' ? 'Import products' : 'Apply adjustments'}
           </PrimaryButton>
         </Modal.Footer>
       </Modal>

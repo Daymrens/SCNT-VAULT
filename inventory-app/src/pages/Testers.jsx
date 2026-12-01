@@ -1,16 +1,18 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useData } from '../contexts/DataContext';
-import { FaPlus, FaEdit, FaTrash, FaFlask, FaThLarge, FaList, FaSearch } from 'react-icons/fa';
+import { FaPlus, FaEdit, FaTrash, FaFlask, FaSearch } from 'react-icons/fa';
 import ConfirmDialog from '../components/shared/ConfirmDialog';
 import Pagination from '../components/shared/Pagination';
-import Modal from '../components/shared/Modal';
-import CancelButton, { PrimaryButton } from '../components/shared/Modal';
+import Modal, { CancelButton, PrimaryButton } from '../components/shared/Modal';
 import { useToast } from '../components/shared/Toast';
+import { productImage, onImageError } from '../ui';
+
+const ACCENT_INK = 'var(--inv-accent-ink, var(--accent-dark))';
 
 const STATUSES = ['Available', 'In Use', 'Empty', 'Damaged'];
 
 const STATUS_STYLE = {
-  Available: { background:'var(--success-bg)', color:'var(--accent)' },
+  Available: { background:'var(--success-bg)', color:'var(--success)' },
   'In Use':  { background:'var(--info-bg)',    color:'var(--info)' },
   Empty:     { background:'var(--warning-bg)', color:'var(--warning)' },
   Damaged:   { background:'var(--danger-bg)',  color:'var(--danger)' },
@@ -18,14 +20,13 @@ const STATUS_STYLE = {
 
 const statusStyle = (s) => STATUS_STYLE[s] || { background:'var(--border)', color:'var(--text-secondary)' };
 
-// Scent-family color system — maps the free-form Category field to a small
-// set of dark-friendly nose families so identical scents share one color.
+// Scent families reuse the semantic palette so they stay legible in both themes.
 const SCENT_STYLE = {
-  citrus: { background:'rgba(249,115,22,0.12)',  color:'#c2410c' },
-  floral: { background:'rgba(236,72,153,0.12)',  color:'#be185d' },
-  fresh:  { background:'rgba(45,212,191,0.12)',  color:'#0d9488' },
-  woody:  { background:'rgba(167,139,250,0.12)', color:'#6d28d9' },
-  amber:  { background:'rgba(245,158,11,0.12)',  color:'#b45309' },
+  citrus: { background:'var(--warning-bg)', color:'var(--warning)' },
+  floral: { background:'var(--accent-dim)', color:ACCENT_INK },
+  fresh:  { background:'var(--success-bg)', color:'var(--success)' },
+  woody:  { background:'var(--info-bg)', color:'var(--info)' },
+  amber:  { background:'var(--danger-bg)', color:'var(--danger)' },
 };
 
 const SCENT_FAMILIES = [
@@ -62,6 +63,7 @@ export default function Testers() {
   const [editing, setEditing]     = useState(null);
   const [form, setForm]           = useState(EMPTY_FORM);
   const [saving, setSaving]       = useState(false);
+  const [deleting, setDeleting]   = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [filterStatus, setFilterStatus]   = useState('all');
   const [viewMode, setViewMode]   = useState('grid');
@@ -134,6 +136,7 @@ export default function Testers() {
   };
 
   const handleDelete = async (id) => {
+    setDeleting(true);
     try {
       await deleteTester(id);
       showToast('Tester deleted', 'success');
@@ -141,7 +144,10 @@ export default function Testers() {
       console.error(e);
       showToast('Failed to delete tester', 'error');
     }
-    finally { setConfirmDelete(null); }
+    finally {
+      setDeleting(false);
+      setConfirmDelete(null);
+    }
   };
 
   if (loading) return (
@@ -159,12 +165,15 @@ export default function Testers() {
   return (
     <div className="inventory-page">
       {/* Header */}
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:24, flexWrap:'wrap', gap:16 }}>
-        <div>
-          <h1 style={{ fontSize:24, fontWeight:800, color:'var(--text-primary)', marginBottom:4 }}>Testers</h1>
-          <p style={{ color:'var(--text-muted)', fontSize:13 }}>{testers.length} tester{testers.length !== 1 ? 's' : ''} in collection</p>
+      <div className="inv-header">
+        <div className="inv-header__main">
+          <h1 className="inv-title">Tester kit tracker</h1>
+          <p className="inv-subtitle">
+            Requests, recipients and status.{' '}
+            <strong>{testers.length} tester{testers.length !== 1 ? 's' : ''} in collection</strong>
+          </p>
         </div>
-        <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+        <div className="inv-toolbar">
           <div className="header-tabs">
             {['Grid', 'Table'].map((tab, i) => (
               <button key={tab}
@@ -174,46 +183,44 @@ export default function Testers() {
               </button>
             ))}
           </div>
-          <div style={{ display:'flex', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:10, padding:'8px 12px', boxShadow:'0 2px 8px rgba(16,24,40,0.07)', alignItems:'center', gap:8, minWidth:200 }}>
-            <FaSearch style={{ color:'var(--text-muted)', fontSize:13 }} />
+          <div style={{ display:'flex', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', padding:'8px 12px', alignItems:'center', gap:8, minWidth:200 }}>
+            <FaSearch size={16} style={{ color:'var(--text-muted)' }} />
             <input ref={searchRef} value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Search testers... (press /)"
               style={{ border:'none', outline:'none', fontSize:13, flex:1, background:'transparent', color:'var(--text-primary)' }} />
           </div>
-          <button onClick={openAdd} style={{ display:'flex', alignItems:'center', gap:8, padding:'10px 18px', background:'var(--accent)', color:'#ffffff', border:'none', borderRadius:10, fontSize:13, fontWeight:700, cursor:'pointer', transition:'all 0.2s' }}
-            onMouseEnter={e => e.currentTarget.style.background='#5eead4'}
-            onMouseLeave={e => e.currentTarget.style.background='var(--accent)'}>
-            <FaPlus /> Add Tester
+          <button onClick={openAdd} className="inv-btn inv-btn--primary">
+            <FaPlus size={16} /> Add Tester
           </button>
         </div>
       </div>
 
       {/* Stat Cards - Cash Flow Style */}
       <div className="stat-cashflow-grid">
-        <div className="stat-cashflow stat-cashflow-green" style={{ border:'1px solid rgba(45,212,191,0.25)', borderRadius:12 }}>
-          <div className="stat-cashflow-icon" style={{ background:'rgba(255,255,255,0.2)' }}>
-            <FaFlask />
+        <div className="stat-cashflow stat-cashflow-green">
+          <div className="stat-cashflow-icon" style={{ background:'rgba(255,255,255,0.2)', color:'#ffffff' }}>
+            <FaFlask size={20} />
           </div>
           <div className="stat-cashflow-value">{testers.length}</div>
           <div className="stat-cashflow-label">Total Testers</div>
         </div>
-        <div className="stat-cashflow stat-cashflow-dark" style={{ border:'1px solid var(--border)', borderRadius:12 }}>
-          <div className="stat-cashflow-icon" style={{ background:'rgba(0,0,0,0.06)' }}>
-            <FaFlask />
+        <div className="stat-cashflow stat-cashflow-dark">
+          <div className="stat-cashflow-icon" style={{ background:'var(--border)', color:'var(--text-primary)' }}>
+            <FaFlask size={20} />
           </div>
           <div className="stat-cashflow-value">{statusCounts['Available'] || 0}</div>
           <div className="stat-cashflow-label">Available</div>
         </div>
-        <div className="stat-cashflow" style={{ border:'1px solid var(--border)', borderRadius:12 }}>
+        <div className="stat-cashflow">
           <div className="stat-cashflow-icon" style={{ background:'var(--info-bg)', color:'var(--info)' }}>
-            <FaFlask />
+            <FaFlask size={20} />
           </div>
           <div className="stat-cashflow-value" style={{ color:'var(--info)' }}>{statusCounts['In Use'] || 0}</div>
           <div className="stat-cashflow-label">In Use</div>
         </div>
-        <div className="stat-cashflow" style={{ border:'1px solid var(--border)', borderRadius:12 }}>
+        <div className="stat-cashflow">
           <div className="stat-cashflow-icon" style={{ background:'var(--warning-bg)', color:'var(--warning)' }}>
-            <FaFlask />
+            <FaFlask size={20} />
           </div>
           <div className="stat-cashflow-value" style={{ color:'var(--warning)' }}>{statusCounts['Empty'] || 0}</div>
           <div className="stat-cashflow-label">Empty</div>
@@ -221,13 +228,11 @@ export default function Testers() {
       </div>
 
       {/* Filter + View Toggle */}
-      <div style={{ display:'flex', gap:12, marginBottom:20, flexWrap:'wrap' }}>
-        <div style={{ display:'flex', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:10, overflow:'hidden', boxShadow:'0 1px 6px rgba(16,24,40,0.07)' }}>
+      <div className="inv-filters">
+        <div className="inv-segment">
           {[['all','All'], ...STATUSES.map(s => [s, s])].map(([val, label]) => (
-            <button key={val} onClick={() => setFilterStatus(val)} style={{
-              padding:'7px 14px', border:'none', fontSize:12, fontWeight:600, cursor:'pointer',
-              background: filterStatus === val ? 'var(--accent)' : 'transparent',
-              color: filterStatus === val ? '#ffffff' : 'var(--text-muted)', transition:'all 0.2s' }}>
+            <button key={val} onClick={() => setFilterStatus(val)}
+              className={filterStatus === val ? 'is-active' : ''}>
               {label}
             </button>
           ))}
@@ -236,95 +241,86 @@ export default function Testers() {
 
       {/* Content */}
       {filtered.length === 0 ? (
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:16, padding:'48px 20px', textAlign:'center',
-          boxShadow:'0 2px 16px rgba(16,24,40,0.07)' }}>
-          <div style={{ width:56, height:56, borderRadius:'50%', background:'var(--success-bg)', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 12px' }}>
-            <FaFlask style={{ fontSize:24, color:'var(--accent)' }} />
+        <div className="inv-empty">
+          <div className="inv-empty__icon">
+            <FaFlask size={24} />
           </div>
           <div style={{ fontSize:14, color:'var(--text-secondary)', fontWeight:600 }}>
             {search ? 'No testers match your search' : 'No testers yet'}
           </div>
           {!search && (
-            <button onClick={openAdd} style={{
-              marginTop:12, padding:'8px 18px', background:'var(--accent)',
-              color:'#ffffff', border:'none', borderRadius:8, fontSize:13, fontWeight:600, cursor:'pointer',
-              display:'inline-flex', alignItems:'center', gap:6 }}>
-              <FaPlus /> Add Tester
+            <button onClick={openAdd} className="inv-btn inv-btn--primary" style={{ marginTop:12 }}>
+              <FaPlus size={16} /> Add Tester
             </button>
           )}
         </div>
       ) : viewMode === 'grid' ? (
         /* Grid View */
         <>
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(180px, 1fr))', gap:16 }}>
+        <div className="inv-grid">
           {paginatedTesters.map(t => {
-            const scent = scentTagStyle(t.Category);
+            const linked = products.find(p => p.id === t.ProductId);
+            const imagePath = t.ImageUrl || linked?.ImagePath;
             return (
               <div key={t.id} style={{
-                background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:12,
-                boxShadow:'0 4px 20px rgba(16,24,40,0.07)',
-                overflow:'hidden', transition:'transform 0.2s, box-shadow 0.2s',
-                cursor:'default',
+                background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius-lg)',
+                overflow:'hidden', display:'flex', flexDirection:'column',
+                transition:'border-color var(--dur) var(--ease)',
               }}
-              onMouseEnter={e => { e.currentTarget.style.transform='translateY(-4px)'; e.currentTarget.style.boxShadow='0 8px 28px rgba(16,24,40,0.12)'; }}
-              onMouseLeave={e => { e.currentTarget.style.transform='none'; e.currentTarget.style.boxShadow='0 4px 20px rgba(16,24,40,0.07)'; }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor='var(--accent)'; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor='var(--border)'; }}
               >
-                {/* Image placeholder */}
+                {/* Product image (falls back to the linked product, then a flask) */}
                 <div style={{
                   width:'100%', aspectRatio:'1/1',
-                  background: scent.background,
+                  background:'var(--bg-secondary)',
                   display:'flex', alignItems:'center', justifyContent:'center',
                   position:'relative',
                 }}>
-                  {t.ImageUrl
-                    ? <img src={t.ImageUrl} alt={t.Name}
-                        style={{ width:'100%', height:'100%', objectFit:'cover', position:'absolute', inset:0 }} />
-                    : <FaFlask style={{ fontSize:48, color:'var(--border)' }} />
+                  {imagePath
+                    ? <img src={productImage(imagePath)} alt={t.Name || 'Tester'}
+                        style={{ width:'100%', height:'100%', objectFit:'contain', padding:12, boxSizing:'border-box' }}
+                        onError={onImageError} />
+                    : <FaFlask size={32} style={{ color:'var(--border)' }} />
                   }
-                  {/* Status badge */}
+                  {/* The only status indicator — scent lives in the table view */}
                   <span style={{
-                    position:'absolute', top:10, right:10,
-                    padding:'3px 9px', borderRadius:20, fontSize:10, fontWeight:700,
+                    position:'absolute', top:8, right:8,
+                    padding:'3px 9px', borderRadius:'var(--radius-pill)', fontSize:11, fontWeight:700,
+                    border:'1px solid var(--border)',
                     ...statusStyle(t.Status),
                   }}>{t.Status}</span>
                 </div>
 
                 {/* Info */}
-                <div style={{ padding:'12px 14px' }}>
+                <div style={{ padding:'12px 14px', flex:1 }}>
                   <div style={{ fontSize:13, fontWeight:700, color:'var(--text-primary)', marginBottom:2,
-                    overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                    display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden', lineHeight:1.3 }}>
                     {t.Name}
                   </div>
-                  <div style={{ fontSize:11, color:'var(--text-muted)', marginBottom:6,
-                    overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-                    {t.Brand}
+                  <div style={{ fontSize:11, color:'var(--text-muted)', marginBottom:12 }}>
+                    {t.Brand || '—'}
                   </div>
-                  <span style={{
-                    display:'inline-block',
-                    padding:'3px 9px', borderRadius:20, fontSize:10, fontWeight:700,
-                    maxWidth:'100%', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap',
-                    marginBottom:10, ...scent,
-                  }}>{t.Category || 'Other'}</span>
                   {/* Actions */}
                   <div style={{ display:'flex', gap:6 }}>
                     <button onClick={() => openEdit(t)} style={{
-                      flex:1, padding:'6px 0', background:'var(--success-bg)', color:'var(--accent)',
-                      border:'none', borderRadius:8, fontSize:11, fontWeight:600,
-                      cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:4,
-                      transition:'background 0.2s' }}
-                      onMouseEnter={e => e.currentTarget.style.background='rgba(45,212,191,0.2)'}
-                      onMouseLeave={e => e.currentTarget.style.background='var(--success-bg)'}
+                      flex:1, padding:'6px 0', background:'var(--accent-dim)', color:ACCENT_INK,
+                      border:'none', borderRadius:'var(--radius-sm)', fontSize:12, fontWeight:600,
+                      cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:6,
+                      transition:'background var(--dur) var(--ease)' }}
+                      onMouseEnter={e => e.currentTarget.style.background='var(--border)'}
+                      onMouseLeave={e => e.currentTarget.style.background='var(--accent-dim)'}
                     >
-                      <FaEdit style={{ fontSize:10 }} /> Edit
+                      <FaEdit size={12} /> Edit
                     </button>
                     <button onClick={() => setConfirmDelete(t)} style={{
                       padding:'6px 10px', background:'var(--danger-bg)', color:'var(--danger)',
-                      border:'none', borderRadius:8, fontSize:11, cursor:'pointer',
-                      display:'flex', alignItems:'center', transition:'background 0.2s' }}
-                      onMouseEnter={e => e.currentTarget.style.background='rgba(239,68,68,0.2)'}
+                      border:'none', borderRadius:'var(--radius-sm)', fontSize:12, cursor:'pointer',
+                      display:'flex', alignItems:'center', transition:'background var(--dur) var(--ease)' }}
+                      onMouseEnter={e => e.currentTarget.style.background='var(--border)'}
                       onMouseLeave={e => e.currentTarget.style.background='var(--danger-bg)'}
                     >
-                      <FaTrash style={{ fontSize:10 }} />
+                      <FaTrash size={14} />
                     </button>
                   </div>
                 </div>
@@ -343,14 +339,12 @@ export default function Testers() {
       ) : (
         /* Table View */
         <>
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:16, overflow:'hidden', boxShadow:'0 4px 20px rgba(16,24,40,0.07)' }}>
-          <table style={{ width:'100%', borderCollapse:'collapse' }}>
+        <div className="inv-table-wrap">
+          <table className="inv-table">
             <thead>
               <tr>
-                {['Name','Brand','Scent Family','Status',''].map(h => (
-                  <th key={h} style={{ padding:'12px 16px', textAlign:'left', fontSize:11,
-                    fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px',
-                    background:'var(--bg-secondary)', borderBottom:'2px solid var(--border)' }}>{h}</th>
+                {['Name','Brand','Scent Family','Status',''].map((h, i) => (
+                  <th key={h} style={i === 4 ? { textAlign:'right' } : undefined}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -358,36 +352,35 @@ export default function Testers() {
               {paginatedTesters.map((t) => {
                 const scent = scentTagStyle(t.Category);
                 return (
-                  <tr key={t.id}
-                    onMouseEnter={e => e.currentTarget.style.background='var(--bg-card-hover)'}
-                    onMouseLeave={e => e.currentTarget.style.background='transparent'}
-                  >
-                    <td style={{ padding:'12px 16px', borderBottom:'1px solid var(--border)', fontSize:13, fontWeight:600, color:'var(--text-primary)' }}>{t.Name}</td>
-                    <td style={{ padding:'12px 16px', borderBottom:'1px solid var(--border)', fontSize:12, color:'var(--text-secondary)' }}>{t.Brand || '—'}</td>
-                    <td style={{ padding:'12px 16px', borderBottom:'1px solid var(--border)', fontSize:12, color:'var(--text-secondary)' }}>
-                      <span style={{ padding:'3px 10px', borderRadius:20, fontSize:11, fontWeight:700, ...scent }}>
+                  <tr key={t.id}>
+                    <td style={{ fontWeight:600 }}>{t.Name}</td>
+                    <td style={{ color:'var(--text-secondary)' }}>{t.Brand || '—'}</td>
+                    <td>
+                      <span style={{ padding:'3px 10px', borderRadius:'var(--radius-pill)', fontSize:11, fontWeight:700, ...scent }}>
                         {t.Category || 'Other'}
                       </span>
                     </td>
-                    <td style={{ padding:'12px 16px', borderBottom:'1px solid var(--border)' }}>
-                      <span style={{ padding:'3px 10px', borderRadius:20, fontSize:11, fontWeight:700,
+                    <td>
+                      <span style={{ padding:'3px 10px', borderRadius:'var(--radius-pill)', fontSize:11, fontWeight:700,
                         ...statusStyle(t.Status) }}>{t.Status}</span>
                     </td>
-                    <td style={{ padding:'12px 16px', borderBottom:'1px solid var(--border)' }}>
-                      <div style={{ display:'flex', gap:6 }}>
+                    <td style={{ textAlign:'right' }}>
+                      <div style={{ display:'flex', gap:6, justifyContent:'flex-end' }}>
                         <button onClick={() => openEdit(t)} style={{
-                          padding:'5px 10px', background:'var(--success-bg)', color:'var(--accent)',
-                          border:'none', borderRadius:7, fontSize:11, fontWeight:700, cursor:'pointer' }}
-                          onMouseEnter={e => e.currentTarget.style.background='rgba(45,212,191,0.2)'}
-                          onMouseLeave={e => e.currentTarget.style.background='var(--success-bg)'}>
-                          <FaEdit />
+                          padding:'5px 10px', background:'var(--accent-dim)', color:ACCENT_INK,
+                          border:'none', borderRadius:'var(--radius-sm)', fontSize:12, fontWeight:700, cursor:'pointer',
+                          transition:'background var(--dur) var(--ease)' }}
+                          onMouseEnter={e => e.currentTarget.style.background='var(--border)'}
+                          onMouseLeave={e => e.currentTarget.style.background='var(--accent-dim)'}>
+                          <FaEdit size={14} />
                         </button>
                         <button onClick={() => setConfirmDelete(t)} style={{
                           padding:'5px 10px', background:'var(--danger-bg)', color:'var(--danger)',
-                          border:'none', borderRadius:7, fontSize:11, cursor:'pointer' }}
-                          onMouseEnter={e => e.currentTarget.style.background='rgba(239,68,68,0.2)'}
+                          border:'none', borderRadius:'var(--radius-sm)', fontSize:12, cursor:'pointer',
+                          transition:'background var(--dur) var(--ease)' }}
+                          onMouseEnter={e => e.currentTarget.style.background='var(--border)'}
                           onMouseLeave={e => e.currentTarget.style.background='var(--danger-bg)'}>
-                          <FaTrash />
+                          <FaTrash size={14} />
                         </button>
                       </div>
                     </td>
@@ -474,7 +467,7 @@ export default function Testers() {
         onConfirm={() => handleDelete(confirmDelete.id)}
         title="Delete Tester?"
         message={<span>Remove <strong>{confirmDelete?.Name}</strong> from your tester collection?</span>}
-        confirmLabel="Yes, Delete" loading={saving}
+        confirmLabel="Yes, Delete" loading={deleting}
       />
     </div>
   );

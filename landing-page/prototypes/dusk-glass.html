@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17101f">
+  <meta name="description" content="SCNT Vault — 85 ml oil-based perfumes for ₱220 each. Wear the golden hour.">
+  <title>SCNT Vault — Wear the golden hour</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #17101f;
+      --ink: #f1e9f6;
+      --ink-soft: rgba(241, 233, 246, .66);
+      --ink-faint: rgba(241, 233, 246, .45);
+      --peach: #f6c59f;
+      --lilac: #cbb4f0;
+      --line: rgba(241, 233, 246, .14);
+      --glass: linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .035) 46%, rgba(255, 255, 255, .07));
+      --radius: 22px;
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "Instrument Sans", "Segoe UI", sans-serif;
+      --wrap: min(100% - 48px, 1240px);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 15px/1.7 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; -webkit-tap-highlight-color: transparent; }
+    a:focus-visible, button:focus-visible, .shelf:focus-visible {
+      outline: 2px solid var(--peach);
+      outline-offset: 4px;
+    }
+    img { max-width: 100%; }
+
+    /* ---------- dusk sky + grainy gradients ---------- */
+    .sky {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .blob { position: absolute; border-radius: 50%; filter: blur(70px); }
+    .blob--violet {
+      top: -260px; left: -220px;
+      width: 62vw; height: 62vw; min-width: 560px; min-height: 560px;
+      background: radial-gradient(circle at 55% 55%, rgba(139, 92, 246, .38), rgba(139, 92, 246, .10) 55%, transparent 74%);
+    }
+    .blob--orchid {
+      top: -300px; right: -260px;
+      width: 58vw; height: 58vw; min-width: 520px; min-height: 520px;
+      background: radial-gradient(circle at 45% 50%, rgba(217, 110, 205, .30), rgba(217, 110, 205, .08) 52%, transparent 74%);
+    }
+    .blob--peach {
+      top: 52%; left: 50%;
+      width: 74vw; height: 60vw; min-width: 640px; min-height: 520px;
+      transform: translate(-50%, 0);
+      background: radial-gradient(circle at 50% 45%, rgba(255, 157, 106, .22), rgba(255, 157, 106, .06) 50%, transparent 72%);
+    }
+    .grain {
+      position: fixed;
+      z-index: 70;
+      inset: 0;
+      pointer-events: none;
+      opacity: .11;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px;
+    }
+
+    .site-header, main, .site-footer { position: relative; z-index: 1; }
+
+    /* ---------- shared ---------- */
+    .wrap { width: var(--wrap); margin-inline: auto; }
+    .eyebrow {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--peach);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--peach), transparent);
+    }
+    h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; }
+    h1 em, h2 em { font-style: italic; color: var(--peach); }
+    .button {
+      min-height: 50px;
+      padding: 0 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #221527;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .4px;
+      transition: transform .22s ease, background .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+    .button:hover {
+      transform: translateY(-2px);
+      background: #fff;
+      box-shadow: 0 14px 34px rgba(246, 197, 159, .18);
+    }
+    .button--ghost {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, .05);
+      color: var(--ink);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .button--ghost:hover { border-color: rgba(246, 197, 159, .5); background: rgba(255, 255, 255, .1); box-shadow: none; }
+    .text-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 11px;
+      letter-spacing: .5px;
+      transition: color .2s ease, border-color .2s ease;
+    }
+    .text-link:hover { color: var(--peach); border-color: rgba(246, 197, 159, .55); }
+
+    /* ---------- header ---------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--line);
+      background: rgba(23, 16, 31, .55);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+    }
+    .header-row {
+      width: var(--wrap);
+      height: 68px;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .wordmark {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      text-decoration: none;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -1px;
+    }
+    .wordmark span { color: var(--peach); font-family: var(--serif); font-style: italic; font-size: 13px; letter-spacing: 0; }
+    .main-nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 44px); }
+    .main-nav > a:not(.nav-cta) {
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: .3px;
+      transition: color .2s ease;
+    }
+    .main-nav > a:not(.nav-cta):hover { color: var(--peach); }
+    .nav-cta {
+      padding: 10px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .06);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 11px;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .nav-cta:hover { border-color: rgba(246, 197, 159, .5); background: rgba(255, 255, 255, .1); }
+    .menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .06);
+      cursor: pointer;
+    }
+    .menu-toggle span {
+      display: block;
+      width: 16px;
+      height: 1.5px;
+      margin: 2.5px auto;
+      background: var(--ink);
+      transition: transform .2s ease;
+    }
+    .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(2px) rotate(45deg); }
+    .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-2px) rotate(-45deg); }
+
+    /* ---------- hero ---------- */
+    .hero {
+      padding: clamp(56px, 9vh, 96px) 0 40px;
+      text-align: center;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(58px, 9.5vw, 128px);
+      line-height: .94;
+    }
+    .hero .line--top { display: block; position: relative; z-index: 1; }
+    .hero .line--bottom { display: block; position: relative; z-index: 1; }
+    .stage {
+      position: relative;
+      z-index: 2;
+      height: clamp(310px, 32vw, 404px);
+      margin: 4px 0 2px;
+      display: grid;
+      place-items: center;
+    }
+    .stage .halo {
+      position: absolute;
+      width: clamp(320px, 34vw, 470px);
+      height: clamp(290px, 30vw, 420px);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 46% 42%, rgba(255, 178, 128, .30), rgba(170, 96, 226, .20) 42%, transparent 70%);
+      filter: blur(26px);
+    }
+    .stage .ring {
+      position: absolute;
+      width: clamp(310px, 32vw, 446px);
+      height: clamp(286px, 30vw, 404px);
+      border: 1px solid rgba(241, 233, 246, .16);
+      border-radius: 50%;
+    }
+    .stage .ring--dashed {
+      width: clamp(292px, 30vw, 398px);
+      height: clamp(292px, 30vw, 398px);
+      border-style: dashed;
+      border-color: rgba(203, 180, 240, .2);
+      animation: slow-spin 70s linear infinite;
+    }
+    .hero-vitrine {
+      position: relative;
+      z-index: 2;
+      width: clamp(238px, 25vw, 318px);
+      aspect-ratio: 709 / 860;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 30px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05) 46%, rgba(255, 255, 255, .1));
+      box-shadow: 0 30px 70px rgba(5, 2, 10, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
+      rotate: -2.5deg;
+      animation: arrive .9s cubic-bezier(.2, .7, .2, 1) both, float 7.5s 1s ease-in-out infinite;
+    }
+    .vitrine-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 21px;
+      background: #efede3;
+    }
+    .vitrine-photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 46%;
+      transform: scale(1.42);
+      transform-origin: 50% 47%;
+    }
+    .chip {
+      position: absolute;
+      z-index: 3;
+      padding: 12px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      box-shadow: 0 16px 40px rgba(5, 2, 10, .3), inset 0 1px 0 rgba(255, 255, 255, .16);
+      font-size: 10.5px;
+      letter-spacing: .6px;
+      white-space: nowrap;
+    }
+    .chip b { font-weight: 600; color: var(--peach); }
+    .chip--left { left: -96px; bottom: 20%; transform: rotate(-6deg); }
+    .chip--right { right: -68px; top: 9%; transform: rotate(4deg); }
+    .chip--price { left: 50%; bottom: -18px; transform: translateX(-50%) rotate(1.5deg); }
+    .chip i { width: 5px; height: 5px; border-radius: 50%; background: var(--peach); box-shadow: 0 0 10px rgba(246, 197, 159, .8); }
+    .chip--dark {
+      border-color: rgba(255, 255, 255, .18);
+      background: rgba(23, 16, 31, .78);
+      color: var(--ink);
+    }
+    .hero-sub {
+      max-width: 430px;
+      margin: 26px auto 30px;
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .price-note { color: var(--ink-faint); font-size: 11px; letter-spacing: .4px; }
+    .price-note i {
+      display: inline-block;
+      width: 3px; height: 3px;
+      margin: 0 9px 2px;
+      border-radius: 50%;
+      background: var(--lilac);
+    }
+
+    /* ---------- ticker ---------- */
+    .ticker {
+      margin: clamp(36px, 6vh, 64px) auto 0;
+      width: var(--wrap);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      box-shadow: 0 18px 44px rgba(5, 2, 10, .28), inset 0 1px 0 rgba(255, 255, 255, .14);
+      mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker 30s linear infinite;
+    }
+    .ticker-set {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      padding: 15px 17px;
+      color: var(--ink-soft);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .ticker-set b { color: var(--peach); font-weight: 600; }
+    .ticker-set i { font-style: normal; color: var(--lilac); font-size: 9px; }
+
+    /* ---------- section scaffolding ---------- */
+    .section { padding: clamp(76px, 11vh, 120px) 0 0; }
+    .section-heading {
+      margin-bottom: 34px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .section-heading h2 {
+      margin: 14px 0 0;
+      font-size: clamp(36px, 5vw, 60px);
+      line-height: 1;
+    }
+    .section-heading .eyebrow::before { display: none; }
+    .section-heading .eyebrow { gap: 8px; color: var(--lilac); }
+    .section-heading .eyebrow::after { content: ""; width: 22px; height: 1px; background: linear-gradient(90deg, var(--lilac), transparent); }
+
+    /* ---------- glass shelf ---------- */
+    .shelf {
+      display: flex;
+      gap: 16px;
+      padding: 6px 4px 26px;
+      margin: 0 -4px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .shelf::-webkit-scrollbar { display: none; }
+    .scent-card {
+      position: relative;
+      flex: 0 0 clamp(236px, 23vw, 288px);
+      height: clamp(352px, 38vw, 424px);
+      isolation: isolate;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: var(--radius);
+      background: linear-gradient(165deg, var(--tint, rgba(255, 255, 255, .08)), rgba(23, 16, 31, .38) 64%);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      box-shadow: 0 22px 48px rgba(5, 2, 10, .32), inset 0 1px 0 rgba(255, 255, 255, .15);
+      text-decoration: none;
+      transition: transform .28s ease, border-color .28s ease;
+    }
+    .scent-card:hover { transform: translateY(-6px); border-color: rgba(246, 197, 159, .4); }
+    .scent-card::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -10% -8%;
+      border-radius: 44px;
+      background: radial-gradient(ellipse at 50% 32%, var(--tint-strong, transparent), transparent 72%);
+      filter: blur(38px);
+      opacity: .5;
+      transition: opacity .28s ease;
+    }
+    .scent-card:hover::before { opacity: .95; }
+    .tint--plum   { --tint: rgba(154, 74, 118, .34);  --tint-strong: rgba(154, 74, 118, .55); }
+    .tint--pear   { --tint: rgba(134, 168, 116, .32); --tint-strong: rgba(134, 168, 116, .52); }
+    .tint--marine { --tint: rgba(96, 148, 194, .32);  --tint-strong: rgba(96, 148, 194, .52); }
+    .tint--rose   { --tint: rgba(214, 132, 152, .32); --tint-strong: rgba(214, 132, 152, .52); }
+    .tint--honey  { --tint: rgba(219, 164, 94, .32);  --tint-strong: rgba(219, 164, 94, .52); }
+    .tint--amber  { --tint: rgba(184, 112, 70, .34);  --tint-strong: rgba(184, 112, 70, .55); }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ink-faint);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+    .card-top .spark { color: var(--peach); font-size: 10px; }
+    .card-photo {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      border-radius: 15px;
+      background: #efede3;
+    }
+    .card-photo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 44%;
+      transform: scale(1.38);
+      transform-origin: 50% 46%;
+      transition: transform .32s ease;
+    }
+    .scent-card:hover .card-photo img { transform: scale(1.44); }
+    .card-meta { display: flex; flex-direction: column; gap: 5px; }
+    .card-meta strong { font: italic 400 21px/1.1 var(--serif); letter-spacing: 0; }
+    .card-meta > span { display: flex; justify-content: space-between; align-items: center; color: var(--ink-soft); font-size: 9.5px; letter-spacing: .8px; text-transform: uppercase; }
+    .card-meta b { color: var(--peach); font-weight: 600; }
+    .shelf-hint {
+      margin-top: 4px;
+      color: var(--ink-faint);
+      font-size: 10px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      text-align: right;
+    }
+
+    /* ---------- bento ---------- */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .cell {
+      position: relative;
+      overflow: hidden;
+      padding: 30px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      min-height: 210px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: var(--radius);
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      box-shadow: 0 22px 48px rgba(5, 2, 10, .3), inset 0 1px 0 rgba(255, 255, 255, .15);
+    }
+    .cell--promise { grid-column: span 2; grid-row: span 2; min-height: 300px; }
+    .cell--promise h3 {
+      margin: 0;
+      font: 400 clamp(30px, 3.4vw, 44px)/1.06 var(--serif);
+      letter-spacing: -.015em;
+    }
+    .cell--promise h3 em { font-style: italic; color: var(--peach); }
+    .cell--promise p { margin: 0; max-width: 330px; color: var(--ink-soft); font-size: 13px; }
+    .cell--stat strong {
+      display: block;
+      font: 400 clamp(52px, 5.6vw, 76px)/1 var(--serif);
+      letter-spacing: -.02em;
+    }
+    .cell--stat strong small { font-size: .38em; color: var(--peach); font-style: italic; }
+    .cell--stat span { color: var(--ink-soft); font-size: 11.5px; letter-spacing: .4px; }
+    .cell--moods { grid-column: span 2; }
+    .mood-row { display: flex; flex-wrap: wrap; gap: 9px; }
+    .mood-pill {
+      padding: 9px 15px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .05);
+      color: var(--ink-soft);
+      font-size: 11px;
+      letter-spacing: .5px;
+      transition: border-color .2s ease, color .2s ease;
+    }
+    .mood-pill:hover { border-color: rgba(246, 197, 159, .5); color: var(--peach); }
+    .cell-eyebrow {
+      margin: 0;
+      color: var(--ink-faint);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .cell-glow {
+      position: absolute;
+      top: -30%;
+      right: -20%;
+      width: 65%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(203, 180, 240, .16), transparent 65%);
+      pointer-events: none;
+    }
+    .cell--promise .cell-glow { background: radial-gradient(circle, rgba(255, 178, 128, .18), transparent 65%); }
+
+    /* ---------- reseller ---------- */
+    .reseller-panel {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(40px, 6vw, 64px) clamp(28px, 6vw, 84px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 34px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: calc(var(--radius) + 6px);
+      background: linear-gradient(115deg, rgba(139, 92, 246, .2), rgba(23, 16, 31, .5) 42%, rgba(255, 157, 106, .16));
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      box-shadow: 0 26px 60px rgba(5, 2, 10, .36), inset 0 1px 0 rgba(255, 255, 255, .16);
+    }
+    .reseller-panel h2 {
+      margin: 12px 0 0;
+      font-size: clamp(34px, 4.6vw, 58px);
+      line-height: 1;
+    }
+    .reseller-copy p { margin: 16px 0 26px; max-width: 380px; color: var(--ink-soft); font-size: 13px; }
+    .reseller-stamp {
+      position: absolute;
+      top: -46px;
+      right: 17%;
+      width: 170px;
+      height: 170px;
+      display: grid;
+      place-content: center;
+      gap: 2px;
+      border: 1px dashed rgba(246, 197, 159, .3);
+      border-radius: 50%;
+      color: rgba(246, 197, 159, .34);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      line-height: 1.7;
+      text-align: center;
+      transform: rotate(14deg);
+      animation: slow-spin 90s linear infinite reverse;
+    }
+    .reseller-stamp small { font-size: 7px; letter-spacing: 2px; }
+
+    /* ---------- footer ---------- */
+    .site-footer {
+      margin-top: clamp(76px, 11vh, 120px);
+      padding: 34px 0 40px;
+      border-top: 1px solid var(--line);
+    }
+    .footer-row {
+      width: var(--wrap);
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .footer-row .wordmark { font-size: 17px; }
+    .footer-row p { margin: 0; color: var(--ink-faint); font-size: 10.5px; letter-spacing: .3px; }
+    .footer-row a:not(.wordmark) {
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 11px;
+      transition: color .2s ease;
+    }
+    .footer-row a:not(.wordmark):hover { color: var(--peach); }
+
+    /* ---------- motion ---------- */
+    @keyframes arrive { from { opacity: 0; transform: translateY(20px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+    @keyframes slow-spin { to { rotate: 360deg; } }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 34%;
+      }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(28px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero-vitrine { animation: none; }
+      .ticker-track, .stage .ring--dashed, .reseller-stamp { animation: none; }
+      .reveal { animation: none; }
+    }
+
+    /* ---------- responsive ---------- */
+    @media (max-height: 940px) {
+      .hero { padding-top: 36px; }
+      .hero h1 { font-size: clamp(52px, 8vw, 104px); }
+      .stage { height: clamp(270px, 27vw, 340px); }
+      .hero-vitrine { width: clamp(216px, 22vw, 280px); }
+      .hero-sub { margin: 18px auto 22px; }
+    }
+    @media (max-width: 960px) {
+      .bento { grid-template-columns: repeat(2, 1fr); }
+      .cell--promise { grid-column: span 2; grid-row: auto; }
+      .cell--moods { grid-column: span 2; }
+      .reseller-stamp { display: none; }
+    }
+    @media (max-width: 760px) {
+      :root { --wrap: min(100% - 40px, 1240px); }
+      .menu-toggle { display: block; }
+      .main-nav {
+        position: absolute;
+        top: 68px;
+        right: 20px;
+        left: 20px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(23, 16, 31, .85);
+        backdrop-filter: blur(24px) saturate(150%);
+        -webkit-backdrop-filter: blur(24px) saturate(150%);
+        box-shadow: 0 24px 50px rgba(5, 2, 10, .45);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity .2s ease, transform .2s ease, visibility .2s;
+      }
+      .main-nav.is-open { opacity: 1; visibility: visible; transform: translateY(0); }
+      .main-nav > a:not(.nav-cta) { padding: 11px 14px; border-radius: 12px; font-size: 13px; }
+      .main-nav > a:not(.nav-cta):hover { background: rgba(255, 255, 255, .06); }
+      .nav-cta { margin-top: 6px; justify-content: center; }
+      .section-heading { flex-direction: column; align-items: flex-start; }
+      .chip--left { left: -14px; bottom: 10%; }
+      .chip--right { right: -14px; top: 5%; }
+      .hero-vitrine { width: min(62vw, 252px); }
+      .scent-card { flex-basis: 74vw; }
+    }
+    @media (max-width: 540px) {
+      .bento { grid-template-columns: 1fr; }
+      .cell--promise, .cell--moods { grid-column: auto; }
+      .cell { padding: 26px 22px; }
+      .reseller-panel { flex-direction: column; align-items: flex-start; }
+      .ticker { border-radius: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div class="blob blob--violet"></div>
+    <div class="blob blob--orchid"></div>
+    <div class="blob blob--peach"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-row">
+      <a class="wordmark" href="#home" aria-label="SCNT Vault home">SCNT <span>vault</span></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="#collection">The shelf</a>
+        <a href="#moods">Why oil</a>
+        <a href="#resellers">Resellers</a>
+        <a class="nav-cta" href="../version-3.html#perfumes">Shop scents <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="home">
+    <!-- ================= HERO ================= -->
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <h1 id="hero-title">
+        <span class="line--top">Wear the</span>
+        <span class="stage">
+          <span class="halo" aria-hidden="true"></span>
+          <span class="ring" aria-hidden="true"></span>
+          <span class="ring ring--dashed" aria-hidden="true"></span>
+          <span class="hero-vitrine">
+            <span class="vitrine-photo"><img src="../images/PERFUME%20BOTTLES/DARK%20KISS.png" alt="Dark Kiss — an 85 ml SCNT Vault oil perfume" fetchpriority="high"></span>
+            <span class="chip chip--dark chip--left" aria-hidden="true"><i></i>Plum · orchid · musk</span>
+            <span class="chip chip--dark chip--right" aria-hidden="true">No <b>01</b> — Dark Kiss</span>
+            <span class="chip chip--dark chip--price" aria-hidden="true"><b>85 ml</b> — ₱220</span>
+          </span>
+        </span>
+        <span class="line--bottom"><em>golden hour.</em></span>
+      </h1>
+      <p class="hero-sub">Oil-based perfumes that sit close and stay through the day. One for every hour you keep — from first coffee to last song.</p>
+      <div class="hero-actions">
+        <a class="button" href="../version-3.html#perfumes">Explore the collection <span aria-hidden="true">↗</span></a>
+        <span class="price-note">85 ml <i></i> ₱220 each <i></i> oil-based</span>
+      </div>
+    </section>
+
+    <!-- ================= TICKER ================= -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-set">
+          <span><b>85 ml</b> every bottle</span><i>✦</i>
+          <span><b>₱220</b> one price</span><i>✦</i>
+          <span>oil-based <b>formula</b></span><i>✦</i>
+          <span>everyday <b>wear</b></span><i>✦</i>
+          <span><b>reseller</b> friendly</span><i>✦</i>
+        </div>
+        <div class="ticker-set">
+          <span><b>85 ml</b> every bottle</span><i>✦</i>
+          <span><b>₱220</b> one price</span><i>✦</i>
+          <span>oil-based <b>formula</b></span><i>✦</i>
+          <span>everyday <b>wear</b></span><i>✦</i>
+          <span><b>reseller</b> friendly</span><i>✦</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= GLASS SHELF ================= -->
+    <section class="section wrap" id="collection" aria-labelledby="collection-title">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">The shelf</p>
+          <h2 id="collection-title">Pick your <em>hour.</em></h2>
+        </div>
+        <a class="text-link" href="../version-3.html#perfumes">See all fragrances <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="shelf reveal" tabindex="0" aria-label="Fragrance shelf, scroll horizontally">
+        <a class="scent-card tint--plum" href="../version-3.html#perfumes">
+          <span class="card-top"><span>No 01 — After dark</span><span class="spark" aria-hidden="true">✦</span></span>
+          <span class="card-photo"><img src="../images/PERFUME%20BOTTLES/DARK%20KISS.png" alt="Dark Kiss perfume bottle" loading="lazy"></span>
+          <span class="card-meta"><strong>Dark Kiss</strong><span>Plum · orchid · musk <b>₱220</b></span></span>
+        </a>
+        <a class="scent-card tint--pear" href="../version-3.html#perfumes">
+          <span class="card-top"><span>No 02 — First light</span><span class="spark" aria-hidden="true">✦</span></span>
+          <span class="card-photo"><img src="../images/PERFUME%20BOTTLES/ENGLISH%20PEAR.png" alt="English Pear perfume bottle" loading="lazy"></span>
+          <span class="card-meta"><strong>English Pear</strong><span>Pear · freesia · amber <b>₱220</b></span></span>
+        </a>
+        <a class="scent-card tint--marine" href="../version-3.html#perfumes">
+          <span class="card-top"><span>No 03 — Open water</span><span class="spark" aria-hidden="true">✦</span></span>
+          <span class="card-photo"><img src="../images/PERFUME%20BOTTLES/AQUA%20DI%20GIO.png" alt="Aqua Di Gio perfume bottle" loading="lazy"></span>
+          <span class="card-meta"><strong>Aqua Di Gio</strong><span>Marine · salt · citrus <b>₱220</b></span></span>
+        </a>
+        <a class="scent-card tint--rose" href="../version-3.html#perfumes">
+          <span class="card-top"><span>No 04 — Soft hours</span><span class="spark" aria-hidden="true">✦</span></span>
+          <span class="card-photo"><img src="../images/PERFUME%20BOTTLES/LACOSTE%20PINK.png" alt="Lacoste Pink perfume bottle" loading="lazy"></span>
+          <span class="card-meta"><strong>Lacoste Pink</strong><span>Peony · rose · musk <b>₱220</b></span></span>
+        </a>
+        <a class="scent-card tint--honey" href="../version-3.html#perfumes">
+          <span class="card-top"><span>No 05 — Golden hour</span><span class="spark" aria-hidden="true">✦</span></span>
+          <span class="card-photo"><img src="../images/PERFUME%20BOTTLES/GOLDEN%20VANILLA.png" alt="Golden Vanilla perfume bottle" loading="lazy"></span>
+          <span class="card-meta"><strong>Golden Vanilla</strong><span>Vanilla · honey · tonka <b>₱220</b></span></span>
+        </a>
+        <a class="scent-card tint--amber" href="../version-3.html#perfumes">
+          <span class="card-top"><span>No 06 — Slow evening</span><span class="spark" aria-hidden="true">✦</span></span>
+          <span class="card-photo"><img src="../images/PERFUME%20BOTTLES/AMBER%20ROMANCE.png" alt="Amber Romance perfume bottle" loading="lazy"></span>
+          <span class="card-meta"><strong>Amber Romance</strong><span>Amber · vanilla · cedar <b>₱220</b></span></span>
+        </a>
+      </div>
+      <p class="shelf-hint" aria-hidden="true">Drag or scroll sideways →</p>
+    </section>
+
+    <!-- ================= BENTO ================= -->
+    <section class="section wrap" id="moods" aria-labelledby="moods-title">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">Why oil</p>
+          <h2 id="moods-title">Made for <em>everyday.</em></h2>
+        </div>
+      </div>
+
+      <div class="bento">
+        <article class="cell cell--promise reveal">
+          <span class="cell-glow" aria-hidden="true"></span>
+          <p class="cell-eyebrow">The everyday promise</p>
+          <h3>Spritz at nine.<br>Still there by <em>five.</em></h3>
+          <p>Oil-based perfume sits closer to the skin, so it wears softer and stays with you longer through the day — no over-spraying, no harsh alcohol cloud.</p>
+        </article>
+        <article class="cell cell--stat reveal">
+          <span class="cell-glow" aria-hidden="true"></span>
+          <p class="cell-eyebrow">Full size</p>
+          <strong>85 <small>ml</small></strong>
+          <span>Every bottle comes full size — no minis, no filler.</span>
+        </article>
+        <article class="cell cell--stat reveal">
+          <span class="cell-glow" aria-hidden="true"></span>
+          <p class="cell-eyebrow">One price</p>
+          <strong>₱220</strong>
+          <span>The same price across the whole shelf. Pick by mood, not budget.</span>
+        </article>
+        <article class="cell cell--moods reveal">
+          <span class="cell-glow" aria-hidden="true"></span>
+          <p class="cell-eyebrow">Find your atmosphere</p>
+          <div class="mood-row">
+            <span class="mood-pill">Fresh</span>
+            <span class="mood-pill">Floral</span>
+            <span class="mood-pill">Warm</span>
+            <span class="mood-pill">Noir</span>
+            <span class="mood-pill">Sweet</span>
+            <span class="mood-pill">Clean</span>
+          </div>
+          <a class="text-link" href="../version-3.html#perfumes">Browse by mood <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= RESELLERS ================= -->
+    <section class="section wrap" id="resellers" aria-labelledby="reseller-title">
+      <div class="reseller-panel reveal">
+        <span class="reseller-stamp" aria-hidden="true">SCNT<small>VAULT</small></span>
+        <div class="reseller-copy">
+          <p class="eyebrow">For the ones who share the good stuff</p>
+          <h2 id="reseller-title">Share the <em>golden hour.</em></h2>
+          <p>Reseller packages start small — sell the scents you already wear to the people who already ask what you're wearing.</p>
+          <a class="button button--ghost" href="../version-3.html#resellers">See reseller packages <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-row">
+      <a class="wordmark" href="#home" aria-label="SCNT Vault home">SCNT <span>vault</span></a>
+      <p>Wear the golden hour.</p>
+      <a href="../version-3.html#contact">Say hello <span aria-hidden="true">↗</span></a>
+      <small>© SCNT Vault</small>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector('.menu-toggle');
+    const navigation = document.querySelector('.main-nav');
+
+    menuButton.addEventListener('click', () => {
+      const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
+      menuButton.setAttribute('aria-expanded', String(!isOpen));
+      menuButton.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
+      navigation.classList.toggle('is-open', !isOpen);
+    });
+
+    navigation.addEventListener('click', (event) => {
+      if (!event.target.closest('a')) return;
+      menuButton.setAttribute('aria-expanded', 'false');
+      menuButton.setAttribute('aria-label', 'Open navigation');
+      navigation.classList.remove('is-open');
+    });
+  </script>
+</body>
+</html>

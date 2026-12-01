@@ -1,3 +1,8 @@
+/* SCNT Admin — design tokens.
+   Aligned with the public landing-page language: warm cream surfaces,
+   near-black ink, a muted bronze accent, Playfair display + Inter body,
+   quiet hairlines and restrained, purposeful motion. */
+
 * {
   margin: 0;
   padding: 0;
@@ -5,27 +10,81 @@
 }
 
 :root {
-  --canvas: #f3f5ef;
+  color-scheme: light;
+
+  /* Surfaces & ink */
+  --canvas: #f8f6f1;
   --panel: #ffffff;
-  --panel-2: #f6f6f1;
-  --line: #e4e5dc;
-  --line-soft: #eff1f4;
-  --text: #14181f;
-  --muted: #6b7280;
-  --dim: #9aa3af;
-  --brand: #b86646;
-  --brand-dark: #975238;
-  --brand-soft: #f7ece7;
+  --panel-2: #faf9f6;
+  --surface: #faf9f6;
+  --line: #e8e5de;
+  --line-soft: #f0ede6;
+  --text: #1a1a1a;
+  --muted: #6b6b6b;
+  --dim: #757575;
+  --faint: #6f6f6f;
+
+  /* Accent (bronze, from the landing page) */
+  --brand: #8b7355;
+  --brand-dark: #6f5b42;
+  --brand-ink: #6f5b42;
+  --brand-soft: #f3efe8;
+  --on-brand: #ffffff;
+
+  /* Semantic */
   --danger: #dc2626;
-  --success: #15803d;
+  --danger-ink: #b42318;
+  --danger-soft: #fdf1f0;
+  --success: #059669;
+  --success-ink: #047857;
+  --success-soft: #ecfdf5;
   --warning: #b45309;
+  --warning-soft: #fff7ed;
   --info: #2563eb;
-  --violet: #9333ea;
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --info-soft: #eff6ff;
+
+  /* Type */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+
+  /* Radii — concentric math: inner = outer - padding */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-pill: 9999px;
+
+  /* Elevation — used sparingly */
+  --sh-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --sh-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --sh-lg: 0 12px 32px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.04);
+  --shadow: var(--sh-sm);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Motion */
+  --dur-fast: 150ms;
+  --dur: 250ms;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html, body {
-  font-family: 'Urbanist', 'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+html,
+body {
+  min-height: 100%;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
   background: var(--canvas);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
@@ -36,9 +95,47 @@ html, body {
   min-height: 100vh;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
+}
+
+/* Numbers read as columns of data, not wandering glyphs. */
+table,
+.ops-metric strong,
+.ops-count,
+.ops-status,
+.numeric,
+[class*='mono'] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Headlines break into balanced lines instead of orphaned words. */
+h1, h2, h3 {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* Shared helpers used across screens. */
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  letter-spacing: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 ::-webkit-scrollbar {
@@ -49,7 +146,7 @@ button, input, select, textarea {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d3d8de;
+  background: #d8d3c8;
   border-radius: 9px;
   border: 2px solid transparent;
   background-clip: content-box;
@@ -73,6 +170,19 @@ button, input, select, textarea {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* Loading shimmer is functional feedback, but must respect reduced motion. */
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .spinner { animation-duration: 2s; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+  .spinner { animation-duration: 2s !important; animation-iteration-count: infinite !important; }
 }

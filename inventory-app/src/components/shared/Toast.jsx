@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, createContext, useContext, useRef } from 'react';
+import React, { useState, useCallback, useEffect, createContext, useContext } from 'react';
 import { FaCheck, FaExclamationTriangle, FaInfoCircle, FaTimes } from 'react-icons/fa';
 
 const ToastContext = createContext(null);
@@ -35,7 +35,6 @@ export function ToastProvider({ children }) {
     setToasts(prev => prev.filter(t => t.id !== id));
   }, []);
 
-  // Subscribe the module-level bus to our showToast
   useEffect(() => {
     return toastBus.subscribe((message, type) => {
       showToast(message, type);
@@ -52,7 +51,7 @@ export function ToastProvider({ children }) {
 
 function ToastContainer({ toasts, onRemove }) {
   return (
-    <div style={{ position:'fixed', top:80, right:24, zIndex:9999, display:'flex', flexDirection:'column', gap:8 }}>
+    <div style={{ position: 'fixed', top: 80, right: 24, zIndex: 9999, display: 'flex', flexDirection: 'column', gap: 8 }}>
       {toasts.map(toast => (
         <ToastItem key={toast.id} {...toast} onDone={() => onRemove(toast.id)} />
       ))}
@@ -61,13 +60,13 @@ function ToastContainer({ toasts, onRemove }) {
 }
 
 const TOAST_VARIANTS = {
-  success: { bg: 'var(--success-bg)', color: 'var(--accent)', border: 'var(--accent)', icon: <FaCheck /> },
+  success: { bg: 'var(--success-bg)', color: 'var(--success)', border: 'var(--success)', icon: <FaCheck /> },
   error:   { bg: 'var(--danger-bg)',  color: 'var(--danger)',  border: 'var(--danger)',  icon: <FaExclamationTriangle /> },
   info:    { bg: 'var(--info-bg)',    color: 'var(--info)',    border: 'var(--info)',    icon: <FaInfoCircle /> },
   warning: { bg: 'var(--warning-bg)', color: 'var(--warning)', border: 'var(--warning)', icon: <FaExclamationTriangle /> },
 };
 
-function ToastItem({ id, message, type, onDone }) {
+function ToastItem({ message, type, onDone }) {
   useEffect(() => {
     const t = setTimeout(onDone, 3000);
     return () => clearTimeout(t);
@@ -77,12 +76,17 @@ function ToastItem({ id, message, type, onDone }) {
   const { bg, color, border, icon } = variant;
 
   return (
-    <div onClick={onDone}
-      style={{ background:bg, color, borderLeft:`4px solid ${border}`, borderRadius:10,
-        padding:'12px 18px', display:'flex', alignItems:'center', gap:10, fontSize:13, fontWeight:600,
-        boxShadow:'0 8px 32px rgba(16,24,40,0.12)', cursor:'pointer', minWidth:200,
-        animation:'toastSlideIn 0.25s ease' }}>
-      {icon} <span style={{ flex:1 }}>{message}</span> <FaTimes style={{ fontSize:10, opacity:0.5 }} />
+    <div onClick={onDone} role="status" style={{
+      background: bg, color, borderLeft: `3px solid ${border}`,
+      borderRadius: 'var(--radius-sm)', padding: '12px 16px',
+      display: 'flex', alignItems: 'center', gap: 10,
+      fontSize: 13, fontWeight: 600, boxShadow: 'var(--sh-sm)',
+      cursor: 'pointer', minWidth: 200,
+      animation: 'toastSlideIn 0.25s var(--ease)',
+    }}>
+      {icon}
+      <span style={{ flex: 1 }}>{message}</span>
+      <FaTimes style={{ fontSize: 12 }} />
     </div>
   );
 }

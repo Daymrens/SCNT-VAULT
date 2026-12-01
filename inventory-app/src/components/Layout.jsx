@@ -6,11 +6,12 @@ import { useToast } from './shared/Toast';
 import { useData } from '../contexts/DataContext';
 import { useSettings } from '../contexts/SettingsContext';
 import {
-  FaBoxes, FaTruck, FaUsers, FaHandshake, FaShoppingCart, FaFileInvoice,
+  FaTruck, FaUsers, FaHandshake, FaShoppingCart, FaFileInvoice,
   FaFlask, FaChartBar, FaCashRegister, FaSignOutAlt, FaChevronLeft, FaBell,
   FaShieldAlt, FaSearch, FaCog, FaSun, FaMoon, FaPlus, FaQuestionCircle,
-  FaThLarge, FaTimes, FaCube, FaAddressBook
+  FaThLarge, FaTimes, FaCube, FaAddressBook, FaChevronDown
 } from 'react-icons/fa';
+import { logoUrl } from '../ui';
 
 const menuItems = [
   { path: '/', icon: <FaThLarge />, label: 'Overview' },
@@ -28,15 +29,15 @@ const menuItems = [
 
 const topTabs = [
   { path: '/', label: 'Overview' },
-  { path: '/sales', label: 'Activity' },
-  { path: '/pending-orders', label: 'Alerts' },
+  { path: '/sales', label: 'Sales' },
+  { path: '/pending-orders', label: 'Pending orders' },
 ];
 
 const pageLabels = {
   '/': 'Overview', '/inventory': 'Inventory', '/suppliers': 'Suppliers',
   '/customers': 'Customers', '/resellers': 'Resellers', '/sales': 'Sales',
   '/purchase-orders': 'Purchasing', '/testers': 'Testers',
-  '/reports': 'Reports', '/pos': 'Point of Sale', '/pending-orders': 'Alerts',
+  '/reports': 'Reports', '/pos': 'Point of Sale', '/pending-orders': 'Pending orders',
 };
 
 function useIsMobile(breakpoint = 768) {
@@ -146,8 +147,11 @@ export default function Layout() {
     <div className="inventory-app-shell">
       <header className="vessa-topbar">
         <Link className="vessa-brand" to="/" aria-label="SCNT Vault overview">
-          <span className="vessa-brand-mark"><FaBoxes /></span>
-          <span className="vessa-brand-copy"><strong>SCNT Vault</strong><small>Inventory &amp; Operations</small></span>
+          <img src={logoUrl} alt="SCNT Vault" style={{
+            width: 92, height: 52, objectFit: 'contain',
+            borderRadius: 'var(--radius-sm)', flexShrink: 0,
+          }} />
+          <span className="vessa-brand-copy"><strong>Inventory</strong><small>Operations</small></span>
         </Link>
 
         <nav className="vessa-top-tabs" aria-label="Primary sections">
@@ -162,7 +166,7 @@ export default function Layout() {
         <div className="vessa-top-actions">
           <div className="vessa-action-anchor">
             <button className={'vessa-search-trigger' + (searchOpen ? ' is-open' : '')} onClick={() => setSearchOpen(value => !value)} aria-expanded={searchOpen} aria-label="Search pages">
-              <FaSearch /><span>Search</span><kbd>⌘K</kbd>
+              <FaSearch /><kbd>⌘K</kbd>
             </button>
             {searchOpen && (
               <div className="vessa-popover vessa-search-popover">
@@ -202,7 +206,7 @@ export default function Layout() {
             <button className="vessa-profile-button" onClick={() => setProfileOpen(value => !value)} aria-expanded={profileOpen}>
               <span className="vessa-avatar">{userInitials || 'SC'}</span>
               <span className="vessa-profile-copy"><small>{greeting()}</small><strong>{getFirstName(currentUser)}</strong></span>
-              <span className="vessa-profile-chevron">⌄</span>
+              <span className="vessa-profile-chevron"><FaChevronDown /></span>
             </button>
             {profileOpen && (
               <div className="vessa-popover vessa-profile-popover">
@@ -252,7 +256,7 @@ export default function Layout() {
       </main>
 
       <nav className="vessa-mobile-nav" aria-label="Mobile navigation">
-        {[{ path: '/', icon: <FaThLarge />, label: 'Overview' }, { path: '/inventory', icon: <FaCube />, label: 'Stock' }, { path: '/sales', icon: <FaShoppingCart />, label: 'Sales' }, { path: '/pos', icon: <FaCashRegister />, label: 'POS' }, { path: '/pending-orders', icon: <FaBell />, label: 'Alerts' }].filter(item => canAccessPage(item.path)).map(item => (
+        {[{ path: '/', icon: <FaThLarge />, label: 'Overview' }, { path: '/inventory', icon: <FaCube />, label: 'Inventory' }, { path: '/sales', icon: <FaShoppingCart />, label: 'Sales' }, { path: '/pos', icon: <FaCashRegister />, label: 'POS' }, { path: '/pending-orders', icon: <FaBell />, label: 'Pending' }].filter(item => canAccessPage(item.path)).map(item => (
           <Link key={item.path} to={item.path} className={'vessa-mobile-link' + (isRouteActive(item.path) ? ' is-active' : '')} aria-label={item.label}>
             <span>{item.icon}</span><small>{item.label}</small>
             {item.path === '/pending-orders' && readyOrders.length > 0 && <i>{readyOrders.length}</i>}

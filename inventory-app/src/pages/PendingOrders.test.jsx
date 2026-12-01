@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { onSnapshot, where } from 'firebase/firestore';
+import { onSnapshot } from 'firebase/firestore';
 import PendingOrders from './PendingOrders';
 
 vi.mock('../firebase/firebase', () => ({ db: {} }));
@@ -16,24 +16,26 @@ const deliver = orders => act(() => onSnapshot.mock.calls[0][1]({
 }));
 
 describe('Pending Orders', () => {
-  it('subscribes to processing orders and links the selected order to POS', () => {
+  it('lists website orders, filters them, and offers fulfillment or reorder links', () => {
     mount();
-    expect(where).toHaveBeenCalledWith('status', '==', 'processing');
     deliver([
-      { id: 'online-1', orderNumber: 'SCNT-001', customerName: 'Reyah', items: [{ name: 'Eros', quantity: 2, price: 220 }] },
+      { id: 'online-1', orderNumber: 'SCNT-001', customerName: 'Reyah', status: 'processing', posReady: true, items: [{ name: 'Eros', quantity: 2, price: 220 }] },
       { id: 'done', orderNumber: 'SCNT-002', posHandled: true },
       { id: 'fulfilled', orderNumber: 'SCNT-003', fulfilled: true },
     ]);
     expect(screen.getByText('SCNT-001')).toBeInTheDocument();
-    expect(screen.queryByText('SCNT-002')).not.toBeInTheDocument();
-    expect(screen.queryByText('SCNT-003')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open in POS' })).toHaveAttribute('href', '/pos?posOrder=online-1');
+    expect(screen.getByText('SCNT-002')).toBeInTheDocument();
+    expect(screen.getByText('SCNT-003')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Complete in POS' })).toHaveAttribute('href', '/pos?posOrder=online-1');
+    expect(screen.getAllByRole('link', { name: 'Reorder in POS' })).toHaveLength(3);
     expect(screen.getByText('₱440.00')).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'missing' } });
+    fireEvent.change(screen.getByLabelText('Search website orders'), { target: { value: 'missing' } });
     expect(screen.getByText('No matching orders.')).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('Search website orders'), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('Filter website orders by status'), { target: { value: 'processing' } });
+    expect(screen.queryByText('SCNT-002')).not.toBeInTheDocument();
     deliver([]);
-    expect(screen.getByText('No processing orders awaiting POS completion.')).toBeInTheDocument();
+    expect(screen.getByText('No matching orders.')).toBeInTheDocument();
   });
 
   it('reports subscription failures instead of an empty successful result', () => {

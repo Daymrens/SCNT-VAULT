@@ -36,4 +36,13 @@
         window.trackPageView = () => {};
         window.trackProductView = () => {};
     }
+
+    // Keep the product catalog in sync with inventory (independent of other services).
+    try {
+        const catalogModule = await import('./catalog-sync.js');
+        catalogModule.initCatalogSync();
+        console.log('✅ Live catalog sync enabled');
+    } catch (error) {
+        console.warn('⚠️ Live catalog sync unavailable:', error.message);
+    }
 })();

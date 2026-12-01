@@ -22,7 +22,7 @@ vi.mock('firebase/firestore', () => {
     static fromDate(d) { return new MockTimestamp(Math.floor((d ? d.getTime() : Date.now()) / 1000), 0); }
   }
   return {
-    doc: vi.fn(),
+    doc: vi.fn((...args) => ({ id: args.length === 1 ? 'generated-sale-id' : args[args.length - 1] })),
     collection: vi.fn(),
     query: vi.fn(),
     where: vi.fn(),
@@ -151,22 +151,22 @@ describe('DataContext — POS writes survive quota outage', () => {
     data = ref.current;
   });
 
-  it('addSale returns a LOCAL sale id and enqueues a pending write', async () => {
+  it('addSale returns its generated sale id and enqueues a pending write', async () => {
     let id;
     await act(async () => {
       id = await data.addSale({ InvoiceNumber: 'X', Total: 1 });
     });
-    expect(id).toMatch(/^SCNT-LOCAL-SALE-/);
+    expect(id).toBe('generated-sale-id');
     const pending = readPendingWrites();
     expect(pending.some((w) => w.type === 'sale' && w.data._localId === id)).toBe(true);
   });
 
-  it('updateProduct swallows the quota error instead of throwing', async () => {
+  it('surfaces the quota error from updateProduct so the caller can keep the edit open', async () => {
     await expect(
       act(async () => {
         await data.updateProduct('p1', { Stock: 5 });
       })
-    ).resolves.not.toThrow();
+    ).rejects.toMatchObject({ code: 'resource-exhausted' });
   });
 });
 

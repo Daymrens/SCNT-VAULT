@@ -3,179 +3,173 @@ import { collection, getDocs, updateDoc, doc } from 'firebase/firestore';
 import { db } from '../firebase/firebase';
 import {
   FaSearch, FaTimes, FaChevronLeft, FaChevronRight,
-  FaExclamationTriangle, FaEnvelope, FaEye, FaCheck, FaReply
+  FaExclamationTriangle, FaEnvelope, FaEye, FaCheck, FaReply,
 } from 'react-icons/fa';
+import {
+  ITEMS_PER_PAGE, inputStyle, btnPrimary, btnGhost, btnGhostActive, disabled,
+  modalOverlay, modalBox, cardStyle, panelHeadStyle, labelStyle, numStyle,
+  formatDate, formatDateTime,
+} from '../ui';
 
-const ITEMS_PER_PAGE = 25;
-
-const STATUS_OPTIONS = ['All', 'unread', 'read', 'replied'];
-
-const STATUS_LABELS = { unread: 'Unread', read: 'Read', replied: 'Replied' };
-
-const STATUS_COLORS = {
-  unread: { bg: '#fdf2f2', color: '#dc2626', dot: '#dc2626' },
-  read: { bg: 'rgba(148,163,184,0.15)', color: '#6b7280', dot: '#6b7280' },
-  replied: { bg: '#e9f9ef', color: '#15803d', dot: '#15803d' },
+/* Message-queue states are page-specific; the shared STATUS_* values are order states. */
+const CONTACT_STATUS_OPTIONS = ['All', 'unread', 'read', 'replied'];
+const CONTACT_STATUS_LABELS = { unread: 'Unread', read: 'Read', replied: 'Replied' };
+const CONTACT_STATUS_COLORS = {
+  unread: { bg: 'var(--danger-soft)', color: 'var(--danger-ink)', dot: 'var(--danger)' },
+  read: { bg: 'var(--panel-2)', color: 'var(--muted)', dot: 'var(--muted)' },
+  replied: { bg: 'var(--success-soft)', color: 'var(--success-ink)', dot: 'var(--success)' },
 };
 
-const inputStyle = {
-  width: '100%', padding: '10px 12px', borderRadius: 8,
-  border: '1px solid #e4e5dc', background: '#f3f5ef', color: '#14181f',
-  fontSize: 13, outline: 'none', transition: 'border-color 0.2s',
+const clampStyle = {
+  display: '-webkit-box',
+  WebkitBoxOrient: 'vertical',
+  WebkitLineClamp: 2,
+  overflow: 'hidden',
 };
 
-const btnPrimary = {
-  display: 'inline-flex', alignItems: 'center', gap: 6,
-  background: 'rgba(184,102,70,0.12)', color: '#b86646',
-  border: '1px solid rgba(184,102,70,0.3)', borderRadius: 8,
-  padding: '8px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer',
-  transition: 'all 0.2s',
+const surfaceStyle = {
+  background: 'var(--panel-2)',
+  border: '1px solid var(--line)',
+  borderRadius: 'var(--r-md)',
+  padding: 16,
 };
 
-const btnGhost = {
-  background: 'transparent', border: '1px solid #e4e5dc', borderRadius: 8,
-  padding: '6px 10px', color: '#6b7280', cursor: 'pointer',
-  display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12,
-  fontWeight: 600, transition: 'all 0.2s',
+const cellStyle = { padding: '12px', fontSize: 12, color: 'var(--muted)' };
+const headCellStyle = {
+  padding: '12px',
+  borderBottom: '1px solid var(--line)',
+  color: 'var(--muted)',
+  fontSize: 10,
+  fontWeight: 700,
+  letterSpacing: 0.5,
+  textAlign: 'left',
+  textTransform: 'uppercase',
+  whiteSpace: 'nowrap',
 };
 
-const btnGhostActive = {
-  ...btnGhost, background: 'rgba(184,102,70,0.12)',
-  color: '#b86646', border: '1px solid rgba(184,102,70,0.3)',
+const skeletonBar = {
+  borderRadius: 'var(--r-xs)',
+  background: 'linear-gradient(90deg, var(--line-soft) 25%, var(--panel-2) 50%, var(--line-soft) 75%)',
+  backgroundSize: '200% 100%',
+  animation: 'shimmer 1.5s infinite',
 };
 
-const modalOverlay = {
-  position: 'fixed', inset: 0, background: 'rgba(16,24,40,0.35)',
-  display: 'flex', alignItems: 'center', justifyContent: 'center',
-  zIndex: 1000, backdropFilter: 'blur(4px)',
-};
-
-const modalBox = {
-  background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 16,
-  width: '90%', maxWidth: 720, maxHeight: '85vh', overflow: 'auto',
-  boxShadow: '0 24px 48px rgba(16,24,40,0.12)',
-};
-
-function formatDate(v) {
-  if (!v) return '\u2014';
-  const d = v?.toDate ? v.toDate() : new Date(v);
-  return isNaN(d) ? '\u2014' : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-}
-
-function formatDateTime(v) {
-  if (!v) return '\u2014';
-  const d = v?.toDate ? v.toDate() : new Date(v);
-  return isNaN(d) ? '\u2014' : d.toLocaleDateString('en-US', {
-    year: 'numeric', month: 'short', day: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  });
-}
-
-function ContactDetail({ contact, onClose, onMarkRead, onMarkReplied }) {
+function PageHeading() {
   return (
-    <div className="admin-modal-scrim" style={modalOverlay} onClick={onClose}>
-      <div className="admin-modal-panel" style={{ ...modalBox, maxWidth: 640 }} onClick={e => e.stopPropagation()}>
-        <div style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          padding: '16px 20px', borderBottom: '1px solid #e4e5dc',
-        }}>
-          <div>
-            <h2 style={{ color: '#14181f', fontSize: 16, fontWeight: 700 }}>
-              {contact.subject || 'Contact Message'}
-            </h2>
-            <p style={{ color: '#6b7280', fontSize: 12, marginTop: 2 }}>
-              From {contact.name || contact.Name || '\u2014'}
-            </p>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <StatusBadge status={contact.status || 'unread'} />
-            <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#6b7280', cursor: 'pointer', fontSize: 18 }}>
-              <FaTimes />
-            </button>
-          </div>
-        </div>
-
-        <div style={{ padding: 20 }}>
-          {/* Contact Info */}
-          <div style={{
-            background: '#f3f5ef', border: '1px solid #e4e5dc', borderRadius: 10,
-            padding: 16, marginBottom: 20,
-          }}>
-            <h3 style={{ color: '#6b7280', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12 }}>
-              Contact Information
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#6b7280', fontSize: 12 }}>Name</span>
-                <span style={{ color: '#14181f', fontSize: 12, fontWeight: 600 }}>{contact.name || contact.Name || '\u2014'}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#6b7280', fontSize: 12 }}>Email</span>
-                <span style={{ color: '#14181f', fontSize: 12 }}>{contact.email || contact.Email || '\u2014'}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#6b7280', fontSize: 12 }}>Phone</span>
-                <span style={{ color: '#14181f', fontSize: 12 }}>{contact.phone || contact.Phone || '\u2014'}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#6b7280', fontSize: 12 }}>Date</span>
-                <span style={{ color: '#14181f', fontSize: 12 }}>{formatDateTime(contact.createdAt || contact.date || contact.Date)}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Message */}
-          <div style={{
-            background: '#f3f5ef', border: '1px solid #e4e5dc', borderRadius: 10,
-            padding: 16, marginBottom: 20,
-          }}>
-            <h3 style={{ color: '#6b7280', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12 }}>
-              Message
-            </h3>
-            <p style={{ color: '#14181f', fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
-              {contact.message || contact.Message || '\u2014'}
-            </p>
-          </div>
-
-          {/* Actions */}
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-            <button onClick={onClose} style={btnGhost}>Close</button>
-            {(contact.status || 'unread') !== 'read' && (
-              <button onClick={() => onMarkRead(contact.id)} style={btnPrimary}>
-                <FaCheck /> Mark as Read
-              </button>
-            )}
-            {(contact.status || 'unread') !== 'replied' && (
-              <button onClick={() => onMarkReplied(contact.id)} style={{
-                ...btnPrimary, background: '#e9f9ef',
-                color: '#15803d', border: '1px solid #c8ecd8',
-              }}>
-                <FaReply /> Mark as Replied
-              </button>
-            )}
-          </div>
-        </div>
+    <header className="ops-page-head">
+      <div>
+        <p className="ops-eyebrow">INBOX</p>
+        <h1>Customer messages</h1>
+        <p className="ops-subtitle">Inquiries, replies and follow-ups in one queue.</p>
       </div>
+    </header>
+  );
+}
+
+function InfoRow({ label, value }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
+      <span style={{ color: 'var(--muted)', fontSize: 12, flexShrink: 0 }}>{label}</span>
+      <span style={{
+        color: 'var(--text)', fontSize: 12, textAlign: 'right',
+        fontVariantNumeric: 'tabular-nums',
+      }}>{value}</span>
     </div>
   );
 }
 
 function StatusBadge({ status }) {
   const s = status || 'unread';
-  const c = STATUS_COLORS[s] || STATUS_COLORS.unread;
+  const c = CONTACT_STATUS_COLORS[s] || CONTACT_STATUS_COLORS.unread;
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 6,
-      padding: '4px 10px', borderRadius: 20,
+      padding: '4px 10px', borderRadius: 'var(--r-pill)',
       fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
       background: c.bg, color: c.color,
     }}>
       <span style={{
-        width: 7, height: 7, borderRadius: '50%', background: c.dot,
-        display: 'inline-block', flexShrink: 0,
+        width: 7, height: 7, borderRadius: '50%',
+        background: c.dot, flexShrink: 0,
       }} />
-      {STATUS_LABELS[s] || s}
+      {CONTACT_STATUS_LABELS[s] || s}
     </span>
+  );
+}
+
+function ContactDetail({ contact, onClose, onMarkRead, onMarkReplied, updating }) {
+  const status = contact.status || 'unread';
+  const canRead = status !== 'read';
+  const canReply = status !== 'replied';
+  const name = contact.name || contact.Name || '\u2014';
+  const email = contact.email || contact.Email || '';
+  const subject = contact.subject || contact.Subject || 'Contact Message';
+
+  return (
+    <div className="admin-modal-scrim" style={modalOverlay} onClick={onClose}>
+      <div className="admin-modal-panel" style={{ ...modalBox, maxWidth: 640 }} onClick={e => e.stopPropagation()}>
+        <div style={panelHeadStyle}>
+          <div style={{ minWidth: 0 }}>
+            <h2 style={{ color: 'var(--text)', fontSize: 16, fontWeight: 600, lineHeight: 1.35 }} title={subject}>
+              {subject}
+            </h2>
+            <p style={{ color: 'var(--muted)', fontSize: 12, marginTop: 3 }}>
+              From {name}{email && <span> · {email}</span>}
+            </p>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            <StatusBadge status={status} />
+            <button type="button" onClick={onClose} aria-label="Close details" style={{
+              background: 'none', border: 'none', color: 'var(--muted)',
+              cursor: 'pointer', fontSize: 18, display: 'inline-flex', padding: 2,
+            }}>
+              <FaTimes />
+            </button>
+          </div>
+        </div>
+
+        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <section style={surfaceStyle}>
+            <h3 style={labelStyle}>Contact Information</h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+              <InfoRow label="Phone" value={contact.phone || contact.Phone || '\u2014'} />
+              <InfoRow label="Date" value={formatDateTime(contact.createdAt || contact.date || contact.Date)} />
+            </div>
+          </section>
+
+          <section style={surfaceStyle}>
+            <h3 style={labelStyle}>Message</h3>
+            <p style={{ color: 'var(--text)', fontSize: 13, lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
+              {contact.message || contact.Message || '\u2014'}
+            </p>
+          </section>
+
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+            <button type="button" onClick={onClose} style={btnGhost}>Close</button>
+            {canRead && (
+              <button
+                type="button"
+                onClick={() => onMarkRead(contact.id)}
+                disabled={updating}
+                style={disabled(btnPrimary, updating)}
+              >
+                <FaCheck /> {updating ? 'Updating…' : 'Mark as Read'}
+              </button>
+            )}
+            {canReply && (
+              <button
+                type="button"
+                onClick={() => onMarkReplied(contact.id)}
+                disabled={updating}
+                style={disabled(canRead ? btnGhost : btnPrimary, updating)}
+              >
+                <FaReply /> {updating ? 'Updating…' : 'Mark as Replied'}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -262,39 +256,36 @@ export default function Contacts() {
     }
   };
 
-  const truncate = (str, len = 60) => {
-    if (!str) return '\u2014';
-    return str.length > len ? str.slice(0, len) + '\u2026' : str;
-  };
+  const columns = [
+    { label: 'Name' },
+    { label: 'Email' },
+    { label: 'Subject' },
+    { label: 'Message' },
+    { label: 'Status' },
+    { label: 'Date', numeric: true },
+    { label: 'Actions' },
+  ];
 
   if (loading) {
     return (
       <>
-        <style>{`
-          @keyframes shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-          }
-        `}</style>
-        <h1 style={{ color: '#14181f', fontWeight: 800, fontSize: 24, marginBottom: 20 }}>Contacts</h1>
-        <div style={{
-          background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 12,
-          padding: 20, overflow: 'hidden',
-        }}>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} style={{
-              display: 'flex', gap: 16, padding: '12px 0',
-              borderBottom: i < 4 ? '1px solid #e4e5dc' : 'none',
-            }}>
-              {['120px', '140px', '100px', '180px', '60px', '80px', '60px'].map((w, j) => (
-                <div key={j} style={{
-                  width: w, height: 14, borderRadius: 4,
-                  background: 'linear-gradient(90deg, #eceff2 25%, #f4f6f8 50%, #eceff2 75%)',
-                  backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite',
-                }} />
-              ))}
-            </div>
-          ))}
+        <PageHeading />
+        <div style={cardStyle}>
+          <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--line-soft)' }}>
+            <div style={{ ...skeletonBar, width: 160, height: 16 }} />
+          </div>
+          <div style={{ padding: 20 }}>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} style={{
+                display: 'flex', gap: 16, padding: '12px 0',
+                borderBottom: i < 4 ? '1px solid var(--line-soft)' : 'none',
+              }}>
+                {['120px', '140px', '100px', '180px', '60px', '80px', '60px'].map((w, j) => (
+                  <div key={j} style={{ ...skeletonBar, width: w, height: 14, flexShrink: 0 }} />
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </>
     );
@@ -303,64 +294,57 @@ export default function Contacts() {
   if (error) {
     return (
       <>
-        <h1 style={{ color: '#14181f', fontWeight: 800, fontSize: 24, marginBottom: 20 }}>Contacts</h1>
-        <div style={{
-          background: '#ffffff', border: '1px solid #f3d6d6', borderRadius: 12,
-          padding: 32, textAlign: 'center',
-        }}>
-          <FaExclamationTriangle style={{ fontSize: 32, color: '#dc2626', marginBottom: 12 }} />
-          <p style={{ color: '#14181f', fontSize: 14, fontWeight: 600, marginBottom: 8 }}>{error}</p>
-          <button onClick={fetchContacts} style={btnPrimary}>Retry</button>
+        <PageHeading />
+        <div style={{ ...cardStyle, borderColor: 'var(--danger)', padding: 40, textAlign: 'center' }}>
+          <FaExclamationTriangle style={{ fontSize: 32, color: 'var(--danger)', marginBottom: 12 }} />
+          <p style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600, marginBottom: 16 }}>{error}</p>
+          <button type="button" onClick={fetchContacts} style={btnPrimary}>Retry</button>
         </div>
       </>
     );
   }
 
+  const prevDisabled = safePage <= 1;
+  const nextDisabled = safePage >= totalPages;
+
   return (
     <>
-      <style>{`
-        .contact-row:hover { background: rgba(13,148,136,0.04) !important; }
-        .contact-btn:hover { opacity: 0.8; }
-        .contact-input:focus { border-color: #b86646 !important; }
-        .contact-tab:hover { background: rgba(13,148,136,0.08) !important; }
-      `}</style>
+      <PageHeading />
 
-      <h1 style={{ color: '#14181f', fontWeight: 800, fontSize: 24, marginBottom: 20 }}>Contacts</h1>
-
-      <div style={{
-        display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 16, alignItems: 'center',
-      }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 16, alignItems: 'center' }}>
         <div style={{ flex: 1, minWidth: 200, position: 'relative' }}>
-          <FaSearch style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#6b7280', fontSize: 13 }} />
+          <FaSearch style={{
+            position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)',
+            color: 'var(--muted)', fontSize: 13,
+          }} />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search by name, email, subject..."
-            className="contact-input"
             style={{ ...inputStyle, paddingLeft: 36 }}
           />
         </div>
       </div>
 
-      {/* Status Tabs */}
-      <div style={{
-        display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap',
-      }}>
-        {STATUS_OPTIONS.map(s => {
+      {/* Status tabs */}
+      <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
+        {CONTACT_STATUS_OPTIONS.map(s => {
           const isActive = statusFilter === s;
-          const label = s === 'All' ? 'All' : STATUS_LABELS[s];
+          const label = s === 'All' ? 'All' : CONTACT_STATUS_LABELS[s];
           const count = s === 'All' ? contacts.length : contacts.filter(c => (c.status || 'unread') === s).length;
           return (
-            <button key={s} onClick={() => setStatusFilter(s)} className="contact-tab" style={{
-              ...btnGhost,
-              ...(isActive ? btnGhostActive : {}),
-              gap: 6,
-            }}>
+            <button
+              key={s}
+              type="button"
+              onClick={() => setStatusFilter(s)}
+              style={{ ...btnGhost, ...(isActive ? btnGhostActive : {}), gap: 6 }}
+            >
               {label}
               <span style={{
-                background: isActive ? 'rgba(13,148,136,0.2)' : 'rgba(148,163,184,0.15)',
-                color: isActive ? '#b86646' : '#6b7280',
-                padding: '2px 7px', borderRadius: 10, fontSize: 10, fontWeight: 700,
+                padding: '2px 7px', borderRadius: 'var(--r-pill)',
+                fontSize: 10, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
+                background: isActive ? 'var(--brand)' : 'var(--panel-2)',
+                color: isActive ? 'var(--on-brand)' : 'var(--muted)',
               }}>
                 {count}
               </span>
@@ -369,71 +353,66 @@ export default function Contacts() {
         })}
       </div>
 
-      <p style={{ color: '#6b7280', fontSize: 12, marginBottom: 12 }}>
+      <p style={{ color: 'var(--muted)', fontSize: 12, marginBottom: 12 }}>
         {filtered.length} contact{filtered.length !== 1 ? 's' : ''} found
         {filtered.length > ITEMS_PER_PAGE && ` \u2014 Page ${safePage} of ${totalPages}`}
       </p>
 
       {filtered.length === 0 ? (
-        <div style={{
-          background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 12,
-          padding: 48, textAlign: 'center',
-        }}>
-          <FaEnvelope style={{ fontSize: 40, color: '#e4e5dc', marginBottom: 12 }} />
-          <p style={{ color: '#6b7280', fontSize: 14 }}>No contacts found</p>
+        <div style={{ ...cardStyle, padding: 48, textAlign: 'center' }}>
+          <FaEnvelope style={{ fontSize: 40, color: 'var(--brand)', marginBottom: 12 }} />
+          <p style={{ color: 'var(--muted)', fontSize: 14 }}>No contacts found</p>
         </div>
       ) : (
-        <div style={{
-          background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 12,
-          overflow: 'hidden', marginBottom: 20,
-        }}>
+        <div style={{ ...cardStyle, overflow: 'hidden', marginBottom: 20 }}>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 900 }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid #e4e5dc' }}>
-                  {['Name', 'Email', 'Subject', 'Message', 'Status', 'Date', 'Actions'].map(h => (
-                    <th key={h} style={{
-                      color: '#6b7280', fontSize: 11, fontWeight: 600, textTransform: 'uppercase',
-                      padding: '12px', textAlign: 'left', whiteSpace: 'nowrap', letterSpacing: 0.5,
-                    }}>{h}</th>
+                <tr>
+                  {columns.map(col => (
+                    <th key={col.label} style={{
+                      ...headCellStyle,
+                      ...(col.numeric ? numStyle : {}),
+                      textAlign: col.numeric ? 'right' : 'left',
+                    }}>{col.label}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {paged.map(c => (
-                  <tr key={c.id} className="contact-row" style={{
-                    borderBottom: '1px solid #eff1f4',
-                    transition: 'background 0.15s',
-                  }}>
-                    <td style={{ padding: '12px', fontSize: 13, fontWeight: 600, color: '#14181f' }}>
-                      {c.name || c.Name || '\u2014'}
-                    </td>
-                    <td style={{ padding: '12px', fontSize: 12, color: '#6b7280' }}>
-                      {c.email || c.Email || '\u2014'}
-                    </td>
-                    <td style={{ padding: '12px', fontSize: 13, color: '#14181f', fontWeight: 500 }}>
-                      {truncate(c.subject || c.Subject || '\u2014', 30)}
-                    </td>
-                    <td style={{ padding: '12px', fontSize: 12, color: '#6b7280', maxWidth: 200 }}>
-                      {truncate(c.message || c.Message, 40)}
-                    </td>
-                    <td style={{ padding: '12px' }}>
-                      <StatusBadge status={c.status || 'unread'} />
-                    </td>
-                    <td style={{ padding: '12px', fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap' }}>
-                      {formatDate(c.createdAt || c.date || c.Date)}
-                    </td>
-                    <td style={{ padding: '12px' }}>
-                      <button onClick={() => setSelectedContact(c)} className="contact-btn" style={{
-                        background: 'rgba(13,148,136,0.1)', color: '#b86646',
-                        border: 'none', borderRadius: 6, padding: '5px 10px', cursor: 'pointer',
-                        fontSize: 12, transition: 'opacity 0.2s', display: 'inline-flex', alignItems: 'center', gap: 4,
-                      }} title="View Details">
-                        <FaEye /> View
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {paged.map(c => {
+                  const subject = c.subject || c.Subject || '\u2014';
+                  const message = c.message || c.Message || '\u2014';
+                  return (
+                    <tr key={c.id} style={{ borderBottom: '1px solid var(--line-soft)' }}>
+                      <td style={{ padding: '12px', fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
+                        {c.name || c.Name || '\u2014'}
+                      </td>
+                      <td style={cellStyle}>{c.email || c.Email || '\u2014'}</td>
+                      <td style={{ ...cellStyle, ...clampStyle, color: 'var(--text)', fontWeight: 500 }} title={subject}>
+                        {subject}
+                      </td>
+                      <td style={{ ...cellStyle, ...clampStyle, maxWidth: 200 }} title={message}>
+                        {message}
+                      </td>
+                      <td style={cellStyle}>
+                        <StatusBadge status={c.status || 'unread'} />
+                      </td>
+                      <td style={{ ...cellStyle, ...numStyle, whiteSpace: 'nowrap' }}>
+                        {formatDate(c.createdAt || c.date || c.Date)}
+                      </td>
+                      <td style={cellStyle}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedContact(c)}
+                          style={{ ...btnGhost, padding: '5px 10px' }}
+                          title="View details"
+                        >
+                          <FaEye /> View
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -444,9 +423,11 @@ export default function Contacts() {
       {totalPages > 1 && (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 8 }}>
           <button
+            type="button"
             onClick={() => setPage(p => Math.max(1, p - 1))}
-            disabled={safePage <= 1}
-            style={{ ...btnGhost, opacity: safePage <= 1 ? 0.4 : 1, cursor: safePage <= 1 ? 'default' : 'pointer' }}
+            disabled={prevDisabled}
+            style={disabled(btnGhost, prevDisabled)}
+            aria-label="Previous page"
           >
             <FaChevronLeft />
           </button>
@@ -459,16 +440,21 @@ export default function Contacts() {
             }, [])
             .map((n, i) => (
               n === '...' ? (
-                <span key={'e' + i} style={{ color: '#6b7280', fontSize: 13, padding: '0 4px' }}>{'\u2026'}</span>
+                <span key={'e' + i} style={{
+                  color: 'var(--muted)', fontSize: 13, padding: '0 4px',
+                  fontVariantNumeric: 'tabular-nums',
+                }}>{'\u2026'}</span>
               ) : (
                 <button
                   key={n}
+                  type="button"
                   onClick={() => setPage(n)}
                   style={{
                     ...btnGhost,
                     ...(n === safePage ? btnGhostActive : {}),
                     minWidth: 36, justifyContent: 'center',
                   }}
+                  aria-current={n === safePage ? 'page' : undefined}
                 >
                   {n}
                 </button>
@@ -476,9 +462,11 @@ export default function Contacts() {
             ))
           }
           <button
+            type="button"
             onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-            disabled={safePage >= totalPages}
-            style={{ ...btnGhost, opacity: safePage >= totalPages ? 0.4 : 1, cursor: safePage >= totalPages ? 'default' : 'pointer' }}
+            disabled={nextDisabled}
+            style={disabled(btnGhost, nextDisabled)}
+            aria-label="Next page"
           >
             <FaChevronRight />
           </button>
@@ -492,6 +480,7 @@ export default function Contacts() {
           onClose={() => setSelectedContact(null)}
           onMarkRead={handleMarkRead}
           onMarkReplied={handleMarkReplied}
+          updating={updating}
         />
       )}
     </>

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "migrate": "node migrate-simple.js",
-    "migrate-admin": "node migrate-winforms-data.js"
+    "migrate-admin": "node migrate-winforms-data.js",
+    "sync-catalog": "node scripts/sync-inventory-to-landing.cjs"
   },
   "dependencies": {
     "firebase": "^10.14.1",

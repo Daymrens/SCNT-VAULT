@@ -13,11 +13,11 @@ const STATUS_MAP = {
 };
 
 const VARIANT_STYLES = {
-  success: { background: 'var(--success-bg)', color: 'var(--accent)' },
+  success: { background: 'var(--success-bg)', color: 'var(--success)' },
   warning: { background: 'var(--warning-bg)', color: 'var(--warning)' },
   danger:  { background: 'var(--danger-bg)',  color: 'var(--danger)' },
   info:    { background: 'var(--info-bg)',    color: 'var(--info)' },
-  default: { background: 'var(--border)', color: 'var(--text-secondary)' },
+  default: { background: 'var(--bg-secondary)', color: 'var(--text-secondary)' },
 };
 
 export default function StatusBadge({ status, label }) {

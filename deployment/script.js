@@ -4,7 +4,7 @@ let createOrder, saveContactMessage, subscribeNewsletter, trackPageView, trackPr
 
 // Pagination variables
 let currentPage = 1;
-const itemsPerPage = 12; // Show 12 perfumes per page
+const itemsPerPage = document.body.dataset.catalogLayout === 'carousel' ? Number.MAX_SAFE_INTEGER : 12;
 let filteredPerfumes = [];
 let currentSearchTerm = '';
 let currentCategory = 'all';
@@ -275,6 +275,11 @@ window.addEventListener('DOMContentLoaded', function() {// Access perfumesData 
     // Sort alphabetically by name (A to Z) by default
     filteredPerfumes = [...perfumesData].sort((a, b) => a.Name.localeCompare(b.Name));displayPerfumes(filteredPerfumes, currentPage);
     updatePagination(filteredPerfumes.length, currentPage);});
+
+// Inventory catalog changed — re-apply current filters and re-render the grid.
+window.addEventListener('catalogUpdated', function() {
+    applyFilters();
+});
 
 // Modal event listeners
 document.querySelectorAll('.close-modal').forEach(closeBtn => {

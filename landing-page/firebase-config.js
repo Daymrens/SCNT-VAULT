@@ -7,6 +7,7 @@ import {
     addDoc, 
     getDocs, 
     getDoc,
+    onSnapshot,
     doc,
     query, 
     where,
@@ -16,6 +17,14 @@ import {
     runTransaction
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js';
+import {
+    getAuth,
+    isSignInWithEmailLink,
+    sendSignInLinkToEmail,
+    signInWithEmailLink,
+    signOut,
+    onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -32,6 +41,7 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
 const analytics = getAnalytics(app);
 
 console.log('✅ Firebase initialized successfully');
@@ -44,6 +54,7 @@ export {
     addDoc, 
     getDocs, 
     getDoc,
+    onSnapshot,
     doc,
     query, 
     where,
@@ -51,5 +62,11 @@ export {
     limit,
     serverTimestamp,
     runTransaction,
-    analytics 
+    analytics,
+    auth,
+    isSignInWithEmailLink,
+    sendSignInLinkToEmail,
+    signInWithEmailLink,
+    signOut,
+    onAuthStateChanged
 };

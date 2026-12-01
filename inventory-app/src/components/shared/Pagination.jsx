@@ -3,12 +3,22 @@ import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 
 const PAGE_SIZES = [25, 50, 100];
 
-export default function Pagination({ 
-  totalItems, 
-  currentPage, 
-  pageSize, 
-  onPageChange, 
-  onPageSizeChange 
+const pageButton = {
+  minWidth: 32,
+  height: 32,
+  padding: '0 8px',
+  borderRadius: 'var(--radius-sm)',
+  fontSize: 12,
+  fontVariantNumeric: 'tabular-nums',
+  cursor: 'pointer',
+};
+
+export default function Pagination({
+  totalItems,
+  currentPage,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
 }) {
   const totalPages = Math.ceil(totalItems / pageSize);
   if (totalPages <= 1) return null;
@@ -28,9 +38,7 @@ export default function Pagination({
 
     const start = Math.max(1, currentPage - 2);
     const end = Math.min(totalPages, currentPage + 2);
-    for (let i = start; i <= end; i++) {
-      pages.push(i);
-    }
+    for (let i = start; i <= end; i++) pages.push(i);
 
     if (showEllipsisEnd) {
       if (currentPage < totalPages - 3) pages.push('...');
@@ -40,57 +48,48 @@ export default function Pagination({
     return pages;
   };
 
+  const navButton = (disabled) => ({
+    ...pageButton,
+    padding: '6px 10px',
+    background: disabled ? 'var(--bg-secondary)' : 'var(--bg-card)',
+    color: disabled ? 'var(--text-muted)' : 'var(--text-primary)',
+    border: '1px solid var(--border)',
+    cursor: disabled ? 'not-allowed' : 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 4,
+  });
+
   return (
     <div style={{
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      padding: '12px 0',
-      flexWrap: 'wrap',
-      gap: 12,
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      padding: '12px 0', flexWrap: 'wrap', gap: 12,
     }}>
-      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-        Showing {startItem}-{endItem} of {totalItems}
+      <div style={{ fontSize: 12, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+        Showing {startItem}–{endItem} of {totalItems}
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          style={{
-            padding: '6px 10px',
-            background: 'var(--bg-card)',
-            border: '1px solid var(--border)',
-            borderRadius: 6,
-            cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
-            opacity: currentPage === 1 ? 0.4 : 1,
-            color: 'var(--text-primary)',
-            fontSize: 12,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 4,
-          }}
+          style={navButton(currentPage === 1)}
         >
-          <FaChevronLeft style={{ fontSize: 10 }} /> Prev
+          <FaChevronLeft style={{ fontSize: 12 }} /> Prev
         </button>
 
         {getPageNumbers().map((page, idx) => (
           page === '...' ? (
-            <span key={`ellipsis-${idx}`} style={{ padding: '0 6px', color: 'var(--text-muted)', fontSize: 12 }}>...</span>
+            <span key={`ellipsis-${idx}`} style={{ padding: '0 6px', color: 'var(--text-muted)', fontSize: 12 }}>…</span>
           ) : (
             <button
               key={page}
               onClick={() => onPageChange(page)}
               style={{
-                minWidth: 32,
-                height: 32,
-                padding: '0 8px',
+                ...pageButton,
                 background: currentPage === page ? 'var(--accent)' : 'var(--bg-card)',
                 color: currentPage === page ? '#ffffff' : 'var(--text-primary)',
                 border: `1px solid ${currentPage === page ? 'var(--accent)' : 'var(--border)'}`,
-                borderRadius: 6,
-                cursor: 'pointer',
-                fontSize: 12,
                 fontWeight: currentPage === page ? 700 : 400,
               }}
             >
@@ -102,21 +101,9 @@ export default function Pagination({
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          style={{
-            padding: '6px 10px',
-            background: 'var(--bg-card)',
-            border: '1px solid var(--border)',
-            borderRadius: 6,
-            cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
-            opacity: currentPage === totalPages ? 0.4 : 1,
-            color: 'var(--text-primary)',
-            fontSize: 12,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 4,
-          }}
+          style={navButton(currentPage === totalPages)}
         >
-          Next <FaChevronRight style={{ fontSize: 10 }} />
+          Next <FaChevronRight style={{ fontSize: 12 }} />
         </button>
       </div>
 
@@ -127,18 +114,12 @@ export default function Pagination({
             value={pageSize}
             onChange={e => onPageSizeChange(Number(e.target.value))}
             style={{
-              padding: '4px 8px',
-              background: 'var(--bg-card)',
-              border: '1px solid var(--border)',
-              borderRadius: 6,
-              fontSize: 12,
-              color: 'var(--text-primary)',
-              cursor: 'pointer',
+              padding: '5px 8px', background: 'var(--bg-card)',
+              border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
+              fontSize: 12, color: 'var(--text-primary)', cursor: 'pointer',
             }}
           >
-            {PAGE_SIZES.map(s => (
-              <option key={s} value={s}>{s}</option>
-            ))}
+            {PAGE_SIZES.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
       )}

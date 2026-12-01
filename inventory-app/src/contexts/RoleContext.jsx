@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../firebase/firebase';
-import { useAuth } from './AuthContext';
+import { useAuth, LoadingSplash } from './AuthContext';
 
-const OWNER_UID = '6aOu6pgtNuOWfxbKGMP4UMUCcb';
+const OWNER_UID = '6aOu6pgtNuOWfxbKGMP4UMUCcbf2';
 const MANAGER_UID = 'qS5tyNyVFehRVleY7Y4HHScqKPu1';
 
 const ROLE_PERMISSIONS = {
@@ -68,6 +68,9 @@ export function RoleProvider({ children }) {
         const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
         if (userDoc.exists()) {
           const data = userDoc.data();
+          if (isOwner && data.role !== 'owner') {
+            await setDoc(doc(db, 'users', currentUser.uid), { role: 'owner' }, { merge: true });
+          }
           setRole(isOwner ? 'owner' : isManager ? 'manager' : data.role || 'employee');
         } else if (isOwner || isManager) {
           const assignedRole = isOwner ? 'owner' : 'manager';
@@ -108,6 +111,7 @@ export function RoleProvider({ children }) {
   return (
     <RoleContext.Provider value={value}>
       {children}
+      {loading && <LoadingSplash label="Loading…" />}
     </RoleContext.Provider>
   );
 }

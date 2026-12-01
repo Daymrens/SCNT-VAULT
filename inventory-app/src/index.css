@@ -4,71 +4,105 @@
   box-sizing: border-box;
 }
 
+/* SCNT Inventory — one design language, shared with the public store and admin:
+   warm cream surfaces, near-black ink, a muted bronze accent, Playfair display
+   headings and Inter body copy. All other token blocks alias these values. */
 :root {
-  /* Backgrounds */
-  --bg-base: #f6f7f9;
-  --bg-secondary: #f3f4f6;
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-base: #f8f6f1;
+  --bg-page: #f8f6f1;
+  --bg-secondary: #faf9f6;
   --bg-card: #ffffff;
-  --bg-card-hover: #f5f6f8;
+  --bg-card-hover: #faf9f6;
   --bg-sidebar: #ffffff;
   --bg-input: #ffffff;
-  --bg-page: #f6f7f9;
-
-  /* Accent — teal, used for CTAs, active nav, primary metrics */
-  --accent: #0d9488;
-  --accent-dim: rgba(13, 148, 136, 0.10);
-  --accent-glow: rgba(13, 148, 136, 0.18);
-  --accent-gradient: linear-gradient(135deg, #0d9488, #0891b2);
-
-  /* Status */
-  --status-default: #6b7280;
-  --status-default-bg: rgba(107, 114, 128, 0.10);
-  --success: #15803d;
-  --success-bg: rgba(21, 128, 61, 0.10);
-  --danger: #dc2626;
-  --danger-bg: rgba(220, 38, 38, 0.10);
-  --warning: #b45309;
-  --warning-bg: rgba(180, 83, 9, 0.10);
-  --info: #2563eb;
-  --info-bg: rgba(37, 99, 235, 0.10);
-
-  /* Text */
-  --text-primary: #14181f;
-  --text-secondary: #4b5563;
-  --text-muted: #6b7280;
-
-  /* Legacy aliases for backward compat during migration */
-  --primary: #0d9488;
-  --primary-dark: #ffffff;
-  --secondary: #6b7280;
-  --accent-old: #0d9488;
-  --accent-dark: #0891b2;
-  --light: #ffffff;
-  --dark: #14181f;
-  --border: #e6e8ec;
-  --line-soft: #eff1f4;
   --card-bg: #ffffff;
 
-  /* Chart palette */
-  --chart-grid: rgba(16, 24, 40, 0.06);
-  --chart-text: #6b7280;
-  --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-text: #14181f;
-  --chart-tooltip-sub: #6b7280;
+  /* Accent — bronze */
+  --accent: #8b7355;
+  --accent-dim: #f3efe8;
+  --accent-glow: rgba(139, 115, 85, 0.16);
+  --accent-gradient: linear-gradient(135deg, #8b7355, #a38968);
+  --primary: #8b7355;
+  --primary-dark: #ffffff;
+  --secondary: #6b6b6b;
+  --accent-old: #8b7355;
+  --accent-dark: #6f5b42;
+  --light: #ffffff;
+  --dark: #1a1a1a;
 
-  /* Radius */
+  /* Semantic — text colors meet AA on their soft backgrounds */
+  --status-default: #6b6b6b;
+  --status-default-bg: #f0ede6;
+  --success: #047857;
+  --success-bg: #ecfdf5;
+  --danger: #b42318;
+  --danger-bg: #fdf1f0;
+  --warning: #b45309;
+  --warning-bg: #fff7ed;
+  --info: #2563eb;
+  --info-bg: #eff6ff;
+
+  /* Text */
+  --text-primary: #1a1a1a;
+  --text-secondary: #50504c;
+  --text-muted: #6b6b6b;
+
+  /* Lines */
+  --border: #e8e5de;
+  --line-soft: #f0ede6;
+
+  /* Charts */
+  --chart-grid: rgba(26, 26, 26, 0.08);
+  --chart-text: #6b6b6b;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-text: #1a1a1a;
+  --chart-tooltip-sub: #6b6b6b;
+
+  /* Radii — concentric: inner = outer - padding */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Elevation — restrained */
+  --sh-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --sh-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --sh-lg: 0 12px 32px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.04);
+
+  /* Type */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Motion */
+  --dur-fast: 150ms;
+  --dur: 250ms;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   background: var(--bg-base);
   min-height: 100vh;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+/* Headlines are specific, balanced and wrap naturally. */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+table, .numeric, .stat-value, .total-row, .total-final, .summary-row { font-variant-numeric: tabular-nums; }
 
 #root {
   min-height: 100vh;
@@ -184,6 +218,10 @@ body {
 .modal-overlay {
   position: fixed; inset: 0; background: rgba(15,23,42,0.32);
   display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 20px;
+}
+.shared-modal-panel { max-height: calc(100vh - 32px); }
+@supports (height: 100dvh) {
+  .shared-modal-panel { max-height: calc(100dvh - 32px); }
 }
 .modal {
   background: var(--bg-card); border-radius: var(--radius-lg); max-width: 600px; width: 100%;
@@ -382,7 +420,8 @@ body {
 .inventory-page {
   background: var(--bg-base);
   min-height: 100vh;
-  padding: 24px;
+  /* .vessa-main already supplies page padding — no nested padding here. */
+  padding: 0;
 }
 
 /* Header Tabs */
@@ -439,28 +478,26 @@ body {
 .stat-cashflow {
   background: var(--bg-card);
   border-radius: var(--radius-lg);
-  padding: 20px;
+  padding: 16px;
   border: 1px solid var(--border);
-  box-shadow: 0 1px 2px rgba(16,24,40,0.04);
   position: relative;
   overflow: hidden;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.stat-cashflow:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(16,24,40,0.08);
 }
 
 .stat-cashflow-dark {
   background: var(--bg-secondary);
   color: var(--text-primary);
 }
+/* These cards previously forced white text on a pale background (1.14:1). */
+.stat-cashflow-dark,
+.stat-cashflow-dark * { color: var(--text-primary) !important; }
 
 .stat-cashflow-green {
-  background: linear-gradient(135deg, #0d9488, #0891b2);
+  background: var(--accent-dark);
   color: #ffffff;
 }
+.stat-cashflow-green .stat-cashflow-label,
+.stat-cashflow-green .stat-cashflow-value { color: #ffffff; }
 
 .stat-cashflow-icon {
   width: 40px;
@@ -557,57 +594,47 @@ body {
   font-size: 20px;
 }
 /* Vessa-inspired SCNT inventory shell */
-:root {
-  --bg-base: #f4f5ef;
-  --bg-page: #f4f5ef;
-  --bg-secondary: #eff1eb;
-  --bg-sidebar: #fffefa;
-  --bg-card: #fffefa;
-  --bg-card-hover: #f7f8f2;
-  --bg-input: #fffefa;
-  --accent: #a94c20;
-  --accent-dim: #f6e7df;
-  --accent-glow: rgba(169, 76, 32, .14);
-  --accent-gradient: linear-gradient(135deg, #a94c20, #ca6030);
-  --primary: #a94c20;
-  --accent-old: #a94c20;
-  --accent-dark: #7c3416;
-  --text-primary: #1d2521;
-  --text-secondary: #58615c;
-  --text-muted: #747d77;
-  --border: #e3e6df;
-  --line-soft: #eceee8;
-  --chart-grid: rgba(29, 37, 33, .08);
-  --chart-text: #747d77;
-  --chart-tooltip-bg: #fffefa;
-  --chart-tooltip-text: #1d2521;
-  --chart-tooltip-sub: #747d77;
-}
 :root[data-inventory-theme='dark'] {
   color-scheme: dark;
-  --bg-base: #171b19;
-  --bg-page: #171b19;
-  --bg-secondary: #202522;
-  --bg-sidebar: #202522;
-  --bg-card: #222824;
-  --bg-card-hover: #2b332e;
-  --bg-input: #222824;
-  --accent: #e28a5c;
-  --accent-dim: rgba(226, 138, 92, .15);
-  --accent-glow: rgba(226, 138, 92, .18);
-  --primary: #e28a5c;
-  --accent-old: #e28a5c;
-  --accent-dark: #f0a77f;
-  --text-primary: #f2f3ee;
-  --text-secondary: #c7cdc7;
-  --text-muted: #a4ada6;
-  --border: #343d37;
-  --line-soft: #303833;
-  --chart-grid: rgba(235, 240, 234, .08);
-  --chart-text: #a4ada6;
-  --chart-tooltip-bg: #222824;
-  --chart-tooltip-text: #f2f3ee;
-  --chart-tooltip-sub: #a4ada6;
+  --bg-base: #1c1b18;
+  --bg-page: #1c1b18;
+  --bg-secondary: #262521;
+  --bg-sidebar: #24231f;
+  --bg-card: #24231f;
+  --bg-card-hover: #2b2a25;
+  --bg-input: #24231f;
+  --card-bg: #24231f;
+  --accent: #c19a72;
+  --accent-dim: rgba(193, 154, 114, 0.15);
+  --accent-glow: rgba(193, 154, 114, 0.18);
+  --accent-gradient: linear-gradient(135deg, #c19a72, #d9b591);
+  --primary: #c19a72;
+  --primary-dark: #1c1b18;
+  --secondary: #a6a398;
+  --accent-old: #c19a72;
+  --accent-dark: #d9b591;
+  --light: #24231f;
+  --dark: #f5f3ec;
+  --text-primary: #f5f3ec;
+  --text-secondary: #c9c5b8;
+  --text-muted: #b9b6aa;
+  --status-default: #b9b6aa;
+  --status-default-bg: #2b2a25;
+  --success: #6ee7b7;
+  --success-bg: rgba(110, 231, 183, 0.12);
+  --danger: #fca5a5;
+  --danger-bg: rgba(252, 165, 165, 0.12);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.12);
+  --info: #93c5fd;
+  --info-bg: rgba(147, 197, 253, 0.12);
+  --border: #3b3a34;
+  --line-soft: #33322c;
+  --chart-grid: rgba(235, 240, 234, 0.08);
+  --chart-text: #b9b6aa;
+  --chart-tooltip-bg: #24231f;
+  --chart-tooltip-text: #f5f3ec;
+  --chart-tooltip-sub: #b9b6aa;
 }
 :root[data-inventory-theme='dark'] body { background: var(--bg-base); color: var(--text-primary); }
 :root[data-inventory-theme='dark'] .modal,
@@ -628,13 +655,13 @@ body {
   position: fixed; z-index: 120; top: 9px; left: 10px; right: 10px; height: 70px;
   display: grid; grid-template-columns: minmax(220px, 1fr) auto minmax(420px, 1fr);
   align-items: center; gap: 20px; padding: 0 16px;
-  border: 1px solid rgba(223, 226, 219, .92); border-radius: 21px;
-  background: rgba(255, 255, 252, .94); box-shadow: 0 8px 28px rgba(35, 43, 37, .08);
-  backdrop-filter: blur(18px);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--bg-card);
 }
-:root[data-inventory-theme='dark'] .vessa-topbar { background: rgba(32, 37, 34, .94); border-color: var(--border); }
+:root[data-inventory-theme='dark'] .vessa-topbar { background: var(--bg-card); border-color: var(--border); }
 .vessa-brand { display: inline-flex; width: fit-content; align-items: center; gap: 11px; color: var(--text-primary); text-decoration: none; }
-.vessa-brand-mark { display: grid; width: 52px; height: 52px; flex: 0 0 52px; place-items: center; border: 5px solid #f2e5dc; border-radius: 50%; background: linear-gradient(145deg, #ca7049, #a94517); color: #fff; font-size: 19px; box-shadow: 0 4px 10px rgba(145, 65, 28, .18); }
+.vessa-brand-mark { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-secondary); overflow: hidden; }
+.vessa-brand-mark img { width: 100%; height: 100%; object-fit: contain; }
 .vessa-brand-copy { display: grid; gap: 1px; line-height: 1.1; }
 .vessa-brand-copy strong { font-size: 18px; font-weight: 760; letter-spacing: -.045em; }
 .vessa-brand-copy small { color: var(--text-muted); font-size: 10px; font-weight: 550; letter-spacing: .01em; }
@@ -642,9 +669,9 @@ body {
 :root[data-inventory-theme='dark'] .vessa-top-tabs { background: #262d29; }
 .vessa-top-tab { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 7px; padding: 0 16px; border-radius: 999px; color: var(--text-muted); font-size: 12px; font-weight: 640; text-decoration: none; transition: color 180ms ease, background 180ms ease, transform 180ms ease; }
 .vessa-top-tab:hover { color: var(--text-primary); }
-.vessa-top-tab.is-active { background: #18211d; color: #f8f8f4; box-shadow: 0 2px 7px rgba(24, 33, 29, .16); }
-:root[data-inventory-theme='dark'] .vessa-top-tab.is-active { background: #e9ece5; color: #1d2521; }
-.vessa-tab-count { display: grid; min-width: 17px; height: 17px; padding: 0 4px; place-items: center; border-radius: 999px; background: #cf3f55; color: white; font-size: 9px; line-height: 1; }
+.vessa-top-tab.is-active { background: var(--text-primary); color: var(--bg-card); }
+:root[data-inventory-theme='dark'] .vessa-top-tab.is-active { background: var(--text-primary); color: var(--bg-base); }
+.vessa-tab-count { display: grid; min-width: 17px; height: 17px; padding: 0 4px; place-items: center; border-radius: 999px; background: var(--danger); color: white; font-size: 9px; line-height: 1; }
 .vessa-top-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .vessa-action-anchor { position: relative; }
 .vessa-search-trigger, .vessa-icon-button, .vessa-profile-button { display: inline-flex; height: 44px; align-items: center; justify-content: center; border: 1px solid var(--border); background: rgba(246, 247, 242, .75); color: var(--text-secondary); cursor: pointer; transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease; }
@@ -653,13 +680,13 @@ body {
 :root[data-inventory-theme='dark'] .vessa-profile-button { background: #262d29; }
 .vessa-search-trigger:hover, .vessa-icon-button:hover, .vessa-profile-button:hover { border-color: #d2b7a7; background: var(--bg-card); color: var(--text-primary); }
 .vessa-search-trigger:active, .vessa-icon-button:active, .vessa-profile-button:active, .vessa-new-button:active { transform: scale(.97); }
-.vessa-search-trigger { gap: 10px; min-width: 164px; padding: 0 12px; border-radius: 999px; font-size: 12px; }
-.vessa-search-trigger kbd, .vessa-search-results kbd { margin-left: auto; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card); color: var(--text-muted); font: 10px ui-sans-serif, system-ui, sans-serif; }
+.vessa-search-trigger { gap: 10px; min-width: 112px; padding: 0 12px; border-radius: var(--radius-sm); font-size: 12px; }
+.vessa-search-trigger kbd, .vessa-search-results kbd { margin-left: auto; padding: 3px 6px; border: 1px solid var(--border); border-radius: var(--radius-key, 4px); background: var(--bg-card); color: var(--text-muted); font: 10px var(--font-mono); }
 .vessa-icon-button { position: relative; width: 44px; flex: 0 0 44px; border-radius: 50%; font-size: 14px; }
-.vessa-new-button { display: inline-flex; height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; border: 0; border-radius: 999px; background: #ad491c; color: #fff; box-shadow: 0 6px 16px rgba(168, 70, 25, .2); font-size: 12px; font-weight: 700; cursor: pointer; transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
-.vessa-new-button:hover { background: #913a15; box-shadow: 0 8px 20px rgba(168, 70, 25, .25); }
-.vessa-notification-count { position: absolute; top: -3px; right: -2px; display: grid; min-width: 18px; height: 18px; padding: 0 4px; place-items: center; border: 2px solid var(--bg-sidebar); border-radius: 999px; background: #d43c53; color: #fff; font-size: 9px; font-weight: 800; }
-.vessa-avatar { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 50%; background: #f1d3c4; color: #76442f; font-size: 11px; font-weight: 800; }
+.vessa-new-button { display: inline-flex; height: 42px; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; border: 0; border-radius: var(--radius-sm); background: var(--accent); color: var(--primary-dark); font-size: 12px; font-weight: 650; cursor: pointer; transition: background var(--dur-fast) ease; }
+.vessa-new-button:hover { background: var(--accent-dark); }
+.vessa-notification-count { position: absolute; top: -3px; right: -2px; display: grid; min-width: 18px; height: 18px; padding: 0 4px; place-items: center; border: 2px solid var(--bg-sidebar); border-radius: 999px; background: var(--danger); color: #fff; font-size: 9px; font-weight: 800; }
+.vessa-avatar { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 50%; background: var(--accent-dim); color: var(--accent-ink, var(--accent-dark)); font-size: 11px; font-weight: 800; }
 .vessa-profile-button { gap: 9px; max-width: 210px; padding: 0 10px 0 5px; border-radius: 999px; text-align: left; }
 .vessa-profile-copy { display: grid; min-width: 0; gap: 1px; line-height: 1.1; }
 .vessa-profile-copy small { overflow: hidden; color: var(--text-muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
@@ -667,25 +694,25 @@ body {
 .vessa-profile-chevron { color: var(--text-muted); font-size: 16px; }
 .vessa-rail { position: fixed; z-index: 105; top: 130px; bottom: 14px; left: 7px; display: flex; width: 76px; flex-direction: column; align-items: stretch; gap: 11px; transition: width 220ms cubic-bezier(.2,.8,.2,1); }
 .vessa-rail:not(.is-collapsed) { width: 220px; }
-.vessa-rail-theme, .vessa-rail-navigation, .vessa-rail-footer { border: 1px solid rgba(224, 227, 221, .86); border-radius: 37px; background: rgba(255, 255, 252, .94); box-shadow: 0 7px 22px rgba(35, 43, 37, .07); backdrop-filter: blur(14px); }
+.vessa-rail-theme, .vessa-rail-navigation, .vessa-rail-footer { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-card); }
 :root[data-inventory-theme='dark'] .vessa-rail-theme,
 :root[data-inventory-theme='dark'] .vessa-rail-navigation,
-:root[data-inventory-theme='dark'] .vessa-rail-footer { background: rgba(32, 37, 34, .95); border-color: var(--border); }
+:root[data-inventory-theme='dark'] .vessa-rail-footer { background: var(--bg-card); border-color: var(--border); }
 .vessa-rail-theme { display: grid; flex: 0 0 74px; grid-template-rows: 1fr 1fr; align-items: center; padding: 7px 10px; }
 .vessa-rail-theme button { display: grid; width: 52px; height: 28px; justify-self: center; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); font-size: 14px; cursor: pointer; transition: background 180ms ease, color 180ms ease, transform 180ms ease; }
 .vessa-rail-theme button:hover { color: var(--text-primary); }
-.vessa-rail-theme button.is-selected { height: 40px; background: #18211d; color: #f8f8f4; }
-:root[data-inventory-theme='dark'] .vessa-rail-theme button.is-selected { background: #e9ece5; color: #1d2521; }
+.vessa-rail-theme button.is-selected { height: 40px; background: var(--text-primary); color: var(--bg-card); }
+:root[data-inventory-theme='dark'] .vessa-rail-theme button.is-selected { background: var(--text-primary); color: var(--bg-base); }
 .vessa-rail-navigation { display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: center; gap: 2px; overflow: auto; padding: 10px 8px; scrollbar-width: none; }
 .vessa-rail-navigation::-webkit-scrollbar { display: none; }
 .vessa-rail-link { position: relative; display: flex; width: 52px; min-height: 42px; flex: 0 0 42px; align-items: center; justify-content: center; gap: 12px; border: 0; border-radius: 16px; background: transparent; color: #66716a; text-decoration: none; cursor: pointer; transition: color 160ms ease, background 160ms ease, transform 160ms ease; }
 .vessa-rail:not(.is-collapsed) .vessa-rail-link { width: 100%; justify-content: flex-start; padding: 0 14px; }
-.vessa-rail-link:hover { background: #f1f3ed; color: #26312b; transform: translateY(-1px); }
-:root[data-inventory-theme='dark'] .vessa-rail-link:hover { background: #2c342f; color: var(--text-primary); }
-.vessa-rail-link.is-active { background: #ae491d; color: #fff; box-shadow: 0 5px 12px rgba(169, 76, 32, .18); }
+.vessa-rail-link:hover { background: var(--bg-secondary); color: var(--text-primary); }
+:root[data-inventory-theme='dark'] .vessa-rail-link:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.vessa-rail-link.is-active { background: var(--accent-dim); color: var(--text-primary); }
 .vessa-rail-icon { display: grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; font-size: 16px; }
 .vessa-rail-label { overflow: hidden; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-.vessa-rail-badge { position: absolute; top: 0; right: 0; z-index: 1; display: grid; min-width: 17px; height: 17px; padding: 0 4px; place-items: center; border: 2px solid var(--bg-sidebar); border-radius: 999px; background: #d43c53; color: #fff; font-size: 9px; font-weight: 800; transform: translate(2px, -3px); }
+.vessa-rail-badge { position: absolute; top: 0; right: 0; z-index: 1; display: grid; min-width: 17px; height: 17px; padding: 0 4px; place-items: center; border: 2px solid var(--bg-sidebar); border-radius: 999px; background: var(--danger); color: #fff; font-size: 9px; font-weight: 800; transform: translate(2px, -3px); }
 .vessa-rail:not(.is-collapsed) .vessa-rail-badge { top: 5px; right: 10px; transform: none; }
 .vessa-rail-footer { position: relative; display: grid; flex: 0 0 auto; justify-items: center; gap: 2px; padding: 7px 8px; }
 .vessa-rail:not(.is-collapsed) .vessa-rail-footer { justify-items: stretch; }
@@ -696,14 +723,13 @@ body {
 .vessa-help-card button { position: absolute; top: 8px; right: 8px; display: grid; width: 25px; height: 25px; place-items: center; border: 0; border-radius: 50%; background: var(--bg-secondary); color: var(--text-muted); cursor: pointer; }
 .vessa-main { min-height: 100vh; padding: 108px 28px 42px 106px; transition: padding-left 220ms cubic-bezier(.2,.8,.2,1); }
 .inventory-app-shell:has(.vessa-rail:not(.is-collapsed)) .vessa-main { padding-left: 250px; }
-.vessa-route { min-width: 0; animation: vessa-page-in 280ms cubic-bezier(.2,.8,.2,1) both; }
-@keyframes vessa-page-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
-.vessa-ready-toast { position: fixed; z-index: 130; top: 88px; left: 50%; display: inline-flex; align-items: center; gap: 10px; max-width: min(520px, calc(100vw - 28px)); padding: 10px 16px; overflow: hidden; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: linear-gradient(135deg, #a94c20, #c56539); color: #fff; box-shadow: 0 9px 24px rgba(169,76,32,.25); font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; animation: vessa-toast-in 240ms cubic-bezier(.2,.8,.2,1) both; }
+.vessa-route { min-width: 0; }
+.vessa-ready-toast { position: fixed; z-index: 130; top: 88px; left: 50%; display: inline-flex; align-items: center; gap: 10px; max-width: min(520px, calc(100vw - 28px)); padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--accent-dark); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; animation: vessa-toast-in 240ms var(--ease) both; }
 .vessa-ready-toast span { overflow: hidden; text-overflow: ellipsis; }
 @keyframes vessa-toast-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .vessa-mobile-nav { display: none; }
 .vessa-action-anchor { position: relative; }
-.vessa-popover { position: absolute; z-index: 150; top: calc(100% + 11px); right: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-card); color: var(--text-primary); box-shadow: 0 18px 46px rgba(24, 33, 29, .15); animation: vessa-popover-in 160ms ease-out both; }
+.vessa-popover { position: absolute; z-index: 150; top: calc(100% + 11px); right: 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-primary); box-shadow: var(--sh-md); animation: vessa-popover-in 160ms var(--ease) both; }
 @keyframes vessa-popover-in { from { opacity: 0; transform: translateY(-5px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .vessa-search-popover { width: 320px; padding: 13px; }
 .vessa-search-popover > label { display: block; margin: 2px 3px 10px; color: var(--text-muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
@@ -729,7 +755,7 @@ body {
 .vessa-logout-button { display: flex; width: 100%; min-height: 36px; align-items: center; gap: 8px; padding: 0 10px; border: 0; border-radius: 9px; background: #fff1ed; color: #aa3a2e; font-size: 11px; font-weight: 700; cursor: pointer; }
 .vessa-logout-button:hover { background: #ffe2d8; }
 :root[data-inventory-theme='dark'] .vessa-logout-button { background: rgba(210, 76, 68, .16); color: #ffaaa0; }
-.vessa-topbar button:focus-visible, .vessa-rail button:focus-visible, .vessa-rail a:focus-visible, .vessa-mobile-nav a:focus-visible { outline: 3px solid rgba(169, 76, 32, .32); outline-offset: 2px; }
+.vessa-topbar button:focus-visible, .vessa-rail button:focus-visible, .vessa-rail a:focus-visible, .vessa-mobile-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 1100px) {
   .vessa-topbar { grid-template-columns: minmax(170px, 1fr) auto minmax(340px, 1fr); gap: 10px; padding: 0 10px; }
   .vessa-search-trigger { min-width: 112px; }
@@ -744,14 +770,14 @@ body {
   .vessa-top-tabs { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); box-shadow: 0 5px 18px rgba(35,43,37,.07); }
   .vessa-rail { display: none; }
   .vessa-main, .inventory-app-shell:has(.vessa-rail:not(.is-collapsed)) .vessa-main { padding: 122px 16px 92px; }
-  .vessa-mobile-nav { position: fixed; z-index: 115; right: 10px; bottom: 10px; left: 10px; display: flex; height: 66px; align-items: center; justify-content: space-around; gap: 3px; padding: 5px; border: 1px solid rgba(224,227,221,.9); border-radius: 23px; background: rgba(255,255,252,.94); box-shadow: 0 8px 28px rgba(35,43,37,.12); backdrop-filter: blur(18px); }
-  :root[data-inventory-theme='dark'] .vessa-mobile-nav { background: rgba(32,37,34,.96); border-color: var(--border); }
+  .vessa-mobile-nav { position: fixed; z-index: 115; right: 10px; bottom: 10px; left: 10px; display: flex; height: 62px; align-items: center; justify-content: space-around; gap: 3px; padding: 5px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-card); }
+  :root[data-inventory-theme='dark'] .vessa-mobile-nav { background: var(--bg-card); border-color: var(--border); }
   .vessa-mobile-link { position: relative; display: flex; min-width: 50px; height: 50px; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 16px; color: var(--text-muted); text-decoration: none; }
   .vessa-mobile-link span { font-size: 16px; }
   .vessa-mobile-link small { font-size: 9px; font-weight: 600; }
-  .vessa-mobile-link.is-active { background: #18211d; color: #fff; }
-  :root[data-inventory-theme='dark'] .vessa-mobile-link.is-active { background: #e9ece5; color: #1d2521; }
-  .vessa-mobile-link i { position: absolute; top: 0; right: calc(50% - 24px); display: grid; min-width: 16px; height: 16px; place-items: center; border-radius: 999px; background: #d43c53; color: #fff; font-size: 8px; font-style: normal; }
+  .vessa-mobile-link.is-active { background: var(--text-primary); color: var(--bg-card); }
+  :root[data-inventory-theme='dark'] .vessa-mobile-link.is-active { background: var(--text-primary); color: var(--bg-base); }
+  .vessa-mobile-link i { position: absolute; top: 0; right: calc(50% - 24px); display: grid; min-width: 16px; height: 16px; place-items: center; border-radius: 999px; background: var(--danger); color: #fff; font-size: 8px; font-style: normal; }
   .vessa-ready-toast { top: 138px; }
 }
 @media (max-width: 540px) {
@@ -776,6 +802,13 @@ body {
   .vessa-search-popover { position: fixed; top: 76px; right: 10px; width: min(320px, calc(100vw - 20px)); }
   .vessa-profile-popover { position: fixed; top: 76px; right: 10px; }
 }
+/* Functional motion only, and only when the user allows it. */
 @media (prefers-reduced-motion: reduce) {
-  .vessa-top-tab, .vessa-icon-button, .vessa-search-trigger, .vessa-profile-button, .vessa-rail, .vessa-rail-link, .vessa-route, .vessa-ready-toast, .vessa-popover { animation: none !important; transition-duration: .01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .spinner { animation-duration: 2s !important; animation-iteration-count: infinite !important; }
 }

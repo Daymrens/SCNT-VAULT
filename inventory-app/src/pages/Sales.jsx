@@ -1,10 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useData } from '../contexts/DataContext';
 import {
-  FaEye, FaTrash, FaFileExport,
+  FaEye, FaTrash, FaFileExport, FaFilePdf,
   FaShoppingCart,
   FaMoneyBillWave, FaUser, FaHandshake, FaWalking,
-  FaCreditCard, FaMobileAlt
+  FaCreditCard, FaMobileAlt, FaFlask
 } from 'react-icons/fa';
 import ConfirmDialog from '../components/shared/ConfirmDialog';
 import SearchBar from '../components/shared/SearchBar';
@@ -12,13 +12,19 @@ import Pagination from '../components/shared/Pagination';
 import Modal from '../components/shared/Modal';
 import { useToast } from '../components/shared/Toast';
 import { toCsv } from '../utils/csv';
+import { aggregateSalesByScent, getScentSales } from '../utils/salesByScent';
+import { generateInvoice } from '../utils/invoice';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { productImage, onImageError, formatMoney, numStyle } from '../ui';
+
+const ACCENT_INK = 'var(--inv-accent-ink, var(--accent-dark))';
 
 const TABS = [
   { key:'all',      label:'All Sales',  icon:<FaShoppingCart /> },
   { key:'retail',   label:'Retail',     icon:<FaUser /> },
   { key:'reseller', label:'Reseller',   icon:<FaHandshake /> },
   { key:'walkin',   label:'Walk-in',    icon:<FaWalking /> },
+  { key:'scent',    label:'By Scent',   icon:<FaFlask /> },
 ];
 
 const DATE_RANGES = [
@@ -36,15 +42,15 @@ function toDate(v) {
 const typeStyle = (type) => ({
   retail:   { bg:'var(--info-bg)',    color:'var(--info)',    label:'Retail' },
   reseller: { bg:'var(--warning-bg)', color:'var(--warning)', label:'Reseller' },
-  walkin:   { bg:'var(--border)', color:'var(--text-secondary)', label:'Walk-in' },
-}[type] || { bg:'var(--border)', color:'var(--text-secondary)', label:'Unknown' });
+  walkin:   { bg:'var(--bg-secondary)', color:'var(--text-secondary)', label:'Walk-in' },
+}[type] || { bg:'var(--bg-secondary)', color:'var(--text-secondary)', label:'Unknown' });
 
 const paymentIcon = (method) => {
-  if (!method) return <FaMoneyBillWave />;
+  if (!method) return <FaMoneyBillWave size={14} />;
   const m = method.toLowerCase();
-  if (m.includes('gcash') || m.includes('maya') || m.includes('mobile')) return <FaMobileAlt />;
-  if (m.includes('card') || m.includes('credit') || m.includes('debit')) return <FaCreditCard />;
-  return <FaMoneyBillWave />;
+  if (m.includes('gcash') || m.includes('maya') || m.includes('mobile')) return <FaMobileAlt size={14} />;
+  if (m.includes('card') || m.includes('credit') || m.includes('debit')) return <FaCreditCard size={14} />;
+  return <FaMoneyBillWave size={14} />;
 };
 
 export default function Sales() {
@@ -53,7 +59,10 @@ export default function Sales() {
   const [range, setRange]       = useState('30');
   const [search, setSearch]     = useState('');
   const [viewSale, setViewSale] = useState(null);
+  const [viewScent, setViewScent] = useState(null);
+  const [downloadingId, setDownloadingId] = useState(null);
   const [confirmDel, setConfirmDel] = useState(null);
+  const [deleting, setDeleting]   = useState(false);
   const searchRef = useRef(null);
   const { showToast } = useToast();
   const [page, setPage] = useState(1);
@@ -92,8 +101,8 @@ export default function Sales() {
       .filter(s => {
         const d = toDate(s.SaleDate);
         if (d < cutoff) return false;
-        if (tab !== 'all' && saleType(s) !== tab) return false;
-        if (q && !customerName(s).toLowerCase().includes(q)) return false;
+        if (tab !== 'all' && tab !== 'scent' && saleType(s) !== tab) return false;
+        if (q && tab !== 'scent' && !customerName(s).toLowerCase().includes(q)) return false;
         return true;
       })
       .sort((a, b) => toDate(b.SaleDate) - toDate(a.SaleDate));
@@ -103,6 +112,26 @@ export default function Sales() {
     const start = (page - 1) * pageSize;
     return filtered.slice(start, start + pageSize);
   }, [filtered, page, pageSize]);
+
+  // Per-bottle / per-scent aggregation (By Scent tab)
+  const scentStats = useMemo(() => {
+    const rows = aggregateSalesByScent(filtered, products);
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter(r =>
+      [r.name, r.brand, r.category].some(v => String(v || '').toLowerCase().includes(q))
+    );
+  }, [filtered, products, search]);
+
+  const paginatedScents = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return scentStats.slice(start, start + pageSize);
+  }, [scentStats, page, pageSize]);
+
+  const scentRevenue = useMemo(
+    () => scentStats.reduce((sum, r) => sum + r.revenue, 0),
+    [scentStats]
+  );
 
   useEffect(() => { setPage(1); }, [search, tab, range]);
 
@@ -117,7 +146,12 @@ export default function Sales() {
       const m = s.PaymentMethod || 'Cash';
       byPayment[m] = (byPayment[m]||0) + 1;
     });
-    return { count: filtered.length, revenue, discount, avg: filtered.length ? revenue/filtered.length : 0, bottles, byType, byPayment };
+    return {
+      count: filtered.length, revenue, discount,
+      avg: filtered.length ? revenue/filtered.length : 0,
+      avgBottle: bottles ? revenue/bottles : 0,
+      bottles, byType, byPayment,
+    };
   }, [filtered]);
 
   const chartData = useMemo(() => {
@@ -152,6 +186,7 @@ export default function Sales() {
   }, [filtered, range]);
 
   const handleDelete = async () => {
+    setDeleting(true);
     try {
       const productMap = Object.fromEntries(products.map(p => [p.id, p]));
       const quantities = new Map();
@@ -171,21 +206,59 @@ export default function Sales() {
       console.error(e);
       showToast('Failed to delete sale', 'error');
     }
-    finally { setConfirmDel(null); }
+    finally {
+      setDeleting(false);
+      setConfirmDel(null);
+    }
   };
 
   const handleExport = () => {
-    const rows = [['Date','Customer','Type','Items','Subtotal','Discount','Total','Payment']];
-    filtered.forEach(s => {
-      const d = toDate(s.SaleDate).toLocaleDateString('en-PH');
-      rows.push([d, customerName(s), saleType(s), s.Items?.length||0,
-        s.Subtotal||0, s.Discount||0, s.Total||0, s.PaymentMethod||'Cash']);
-    });
+    const today = new Date().toISOString().split('T')[0];
+    let rows, filename;
+
+    if (tab === 'scent') {
+      rows = [['Scent','Brand','Category','Bottles Sold','Revenue','Avg/Bottle']];
+      scentStats.forEach(r => rows.push([
+        r.name, r.brand, r.category, r.qty, r.revenue, Math.round(r.avgPerBottle),
+      ]));
+      filename = `sales-by-scent-${today}.csv`;
+    } else {
+      rows = [['Date','Customer','Type','Items','Subtotal','Discount','Total','Payment']];
+      filtered.forEach(s => {
+        const d = toDate(s.SaleDate).toLocaleDateString('en-PH');
+        rows.push([d, customerName(s), saleType(s), s.Items?.length||0,
+          s.Subtotal||0, s.Discount||0, s.Total||0, s.PaymentMethod||'Cash']);
+      });
+      filename = `sales-${today}.csv`;
+    }
+
     const csv = toCsv(rows);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' }));
-    a.download = `sales-${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = filename;
     a.click();
+  };
+
+  const handleDownloadInvoice = async (sale) => {
+    setDownloadingId(sale.id);
+    try {
+      const reseller = sale.ResellerId ? resellers.find(r => r.id === String(sale.ResellerId)) : null;
+      const customer = sale.CustomerId ? customers.find(c => c.id === String(sale.CustomerId)) : null;
+      await generateInvoice({
+        ...sale,
+        CustomerType: saleType(sale),
+        CustomerName: sale.CustomerName || customerName(sale),
+        CustomerPhone: sale.CustomerPhone || reseller?.Phone || customer?.Phone || '',
+        CustomerAddress: sale.CustomerAddress || reseller?.Address || customer?.Address || '',
+        CustomerNotes: sale.CustomerNotes || reseller?.Notes || customer?.Notes || '',
+      }, { orderId: sale.orderId || undefined, orderNumber: sale.orderNumber || undefined });
+      showToast('Invoice downloaded', 'success');
+    } catch (e) {
+      console.error(e);
+      showToast('Failed to download invoice', 'error');
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   if (loading) return (
@@ -201,23 +274,19 @@ export default function Sales() {
   return (
     <div className="inventory-page">
       {/* Header */}
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:24 }}>
-        <div>
-          <h1 style={{ fontSize:28, fontWeight:800, color:'var(--text-primary)', margin:'0 0 4px 0' }}>Sales</h1>
-          <p style={{ color:'var(--text-secondary)', fontSize:13, margin:0 }}>
-            {sales.length} total transaction{sales.length!==1?'s':''}
+      <div className="inv-header">
+        <div className="inv-header__main">
+          <h1 className="inv-title">Sales ledger</h1>
+          <p className="inv-subtitle">
+            Every transaction, refund and payout.{' '}
+            <strong>{sales.length} total transaction{sales.length!==1?'s':''}</strong>
           </p>
         </div>
-        <button onClick={handleExport} style={{
-          display:'flex', alignItems:'center', gap:8, padding:'10px 18px',
-          background:'var(--bg-card)', color:'var(--text-primary)', border:'1px solid var(--border)', borderRadius:10,
-          fontSize:13, fontWeight:700, cursor:'pointer',
-          boxShadow:'0 2px 12px rgba(0,0,0,0.12)', transition:'transform 0.15s' }}
-          onMouseEnter={e => e.currentTarget.style.transform='translateY(-1px)'}
-          onMouseLeave={e => e.currentTarget.style.transform='none'}
-        >
-          <FaFileExport /> Export CSV
-        </button>
+        <div className="inv-actions">
+          <button onClick={handleExport} className="inv-btn inv-btn--ghost">
+            <FaFileExport size={16} /> Export CSV
+          </button>
+        </div>
       </div>
 
       {/* Stats - Cash Flow Style */}
@@ -226,22 +295,24 @@ export default function Sales() {
           <div className="stat-cashflow-icon" style={{ background:'rgba(255,255,255,0.2)', color:'#ffffff' }}>
             <FaMoneyBillWave />
           </div>
-          <div className="stat-cashflow-value">?{stats.revenue.toLocaleString('en-PH')}</div>
+          <div className="stat-cashflow-value">{formatMoney(stats.revenue)}</div>
           <div className="stat-cashflow-label">Revenue</div>
         </div>
         <div className="stat-cashflow stat-cashflow-dark">
-          <div className="stat-cashflow-icon" style={{ background:'rgba(0,0,0,0.06)', color:'var(--text-primary)' }}>
+          <div className="stat-cashflow-icon" style={{ background:'var(--border)', color:'var(--text-primary)' }}>
             <FaShoppingCart />
           </div>
-          <div className="stat-cashflow-value">{stats.count}</div>
-          <div className="stat-cashflow-label">Total Sales</div>
+          <div className="stat-cashflow-value">{tab === 'scent' ? scentStats.length : stats.count}</div>
+          <div className="stat-cashflow-label">{tab === 'scent' ? 'Scents Sold' : 'Total Sales'}</div>
         </div>
         <div className="stat-cashflow">
           <div className="stat-cashflow-icon" style={{ background:'var(--accent-dim)', color:'var(--accent)' }}>
             <FaUser />
           </div>
-          <div className="stat-cashflow-value">?{Math.round(stats.avg).toLocaleString('en-PH')}</div>
-          <div className="stat-cashflow-label">Avg per Sale</div>
+          <div className="stat-cashflow-value">
+            {formatMoney(Math.round(tab === 'scent' ? stats.avgBottle : stats.avg))}
+          </div>
+          <div className="stat-cashflow-label">{tab === 'scent' ? 'Avg per Bottle' : 'Avg per Sale'}</div>
         </div>
         <div className="stat-cashflow">
           <div className="stat-cashflow-icon" style={{ background:'var(--info-bg)', color:'var(--info)' }}>
@@ -271,12 +342,12 @@ export default function Sales() {
               <YAxis
                 tick={{ fontSize:10, fill:'var(--chart-text)' }}
                 tickLine={false} axisLine={false}
-                tickFormatter={v => v >= 1000 ? `?${(v/1000).toFixed(0)}k` : `?${v}`}
+                tickFormatter={v => v >= 1000 ? `₱${(v/1000).toFixed(0)}k` : `₱${v}`}
                 width={48}
               />
               <Tooltip
-                formatter={(v) => [`?${v.toLocaleString('en-PH')}`, 'Revenue']}
-                contentStyle={{ borderRadius:10, border:'none', background:'var(--chart-tooltip-bg)', color:'var(--chart-tooltip-text)', boxShadow:'0 4px 20px rgba(16,24,40,0.10)', fontSize:12 }}
+                formatter={(v) => [formatMoney(v), 'Revenue']}
+                contentStyle={{ borderRadius:12, border:'1px solid var(--border)', background:'var(--chart-tooltip-bg)', color:'var(--chart-tooltip-text)', boxShadow:'var(--sh-sm)', fontSize:12 }}
                 cursor={{ fill:'var(--accent-dim)' }}
               />
               <Bar dataKey="revenue" radius={[5,5,0,0]} minPointSize={3}>
@@ -301,7 +372,7 @@ export default function Sales() {
               <div key={b.label}>
                 <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, marginBottom:4 }}>
                   <span style={{ color:'var(--text-muted)', fontWeight:600 }}>{b.label}</span>
-                  <span style={{ color:b.color, fontWeight:700 }}>?{b.value.toLocaleString('en-PH')}</span>
+                  <span style={{ ...numStyle, color:b.color, fontWeight:700 }}>{formatMoney(b.value)}</span>
                 </div>
                 <div style={{ height:6, borderRadius:3, background:'var(--bg-secondary)', overflow:'hidden' }}>
                   <div style={{ height:'100%', width:`${pct}%`, background:b.color, borderRadius:3, transition:'width 0.5s' }} />
@@ -343,10 +414,92 @@ export default function Sales() {
       </div>
 
       {/* Search */}
-      <SearchBar value={search} onChange={setSearch} placeholder="Search by customer or reseller name..." inputRef={searchRef} />
+      <SearchBar value={search} onChange={setSearch}
+        placeholder={tab === 'scent' ? 'Search by scent, brand or category...' : 'Search by customer or reseller name...'}
+        inputRef={searchRef} />
 
-      {/* Sales Table */}
-      {filtered.length === 0 ? (
+      {/* Sales Table / By Scent Table */}
+      {tab === 'scent' ? (
+        scentStats.length === 0 ? (
+          <div style={{ background:'var(--bg-card)', borderRadius:12, padding:'48px 20px', textAlign:'center',
+            color:'var(--text-muted)', fontSize:14, border:'1px solid var(--border)' }}>
+            {search ? 'No scents match your search' : 'No scents sold in this period'}
+          </div>
+        ) : (
+          <>
+          <div style={{ background:'var(--bg-card)', borderRadius:12, overflow:'hidden',
+            border:'1px solid var(--border)' }}>
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Scent</th>
+                  <th>Brand</th>
+                  <th style={numStyle}>Bottles Sold</th>
+                  <th style={numStyle}>Revenue</th>
+                  <th style={numStyle}>Avg/Bottle</th>
+                  <th style={{ minWidth:140 }}>Revenue Share</th>
+                  <th aria-label="View sales" />
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedScents.map(s => {
+                  const pct = scentRevenue > 0 ? (s.revenue / scentRevenue) * 100 : 0;
+                  return (
+                    <tr key={s.id}
+                      role="button" tabIndex={0}
+                      title={`View all sales of ${s.name}`}
+                      aria-label={`View all sales of ${s.name}`}
+                      onClick={() => setViewScent(s)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setViewScent(s);
+                        }
+                      }}
+                      style={{ cursor:'pointer' }}>
+                      <td>
+                        <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+                          <img src={productImage(s.imagePath)} alt={s.name}
+                            style={{ width:36, height:36, objectFit:'contain', borderRadius:8,
+                              background:'var(--bg-secondary)', padding:3, flexShrink:0 }}
+                            onError={onImageError} />
+                          <div style={{ minWidth:0 }}>
+                            <div style={{ fontWeight:600, color:'var(--text-primary)' }}>{s.name}</div>
+                            {s.category && <div style={{ fontSize:11, color:'var(--text-muted)' }}>{s.category}</div>}
+                          </div>
+                        </div>
+                      </td>
+                      <td style={{ fontSize:12, color:'var(--text-secondary)' }}>{s.brand || '—'}</td>
+                      <td style={numStyle}>{s.qty}</td>
+                      <td style={{ ...numStyle, fontWeight:700, color:ACCENT_INK }}>{formatMoney(s.revenue)}</td>
+                      <td style={numStyle}>{formatMoney(Math.round(s.avgPerBottle))}</td>
+                      <td>
+                        <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+                          <div style={{ flex:1, height:6, borderRadius:3, background:'var(--bg-secondary)', overflow:'hidden' }}>
+                            <div style={{ height:'100%', width:`${pct}%`, background:'var(--accent)', borderRadius:3 }} />
+                          </div>
+                          <span style={{ ...numStyle, fontSize:11, color:'var(--text-muted)', width:36 }}>{pct.toFixed(1)}%</span>
+                        </div>
+                      </td>
+                      <td style={{ ...numStyle, color:'var(--accent)' }}>
+                        <FaEye size={14} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Pagination
+            totalItems={scentStats.length}
+            currentPage={page}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+          />
+          </>
+        )
+      ) : filtered.length === 0 ? (
         <div style={{ background:'var(--bg-card)', borderRadius:12, padding:'48px 20px', textAlign:'center',
           color:'var(--text-muted)', fontSize:14, border:'1px solid var(--border)' }}>
           {search ? 'No sales match your search' : 'No sales in this period'}
@@ -358,8 +511,13 @@ export default function Sales() {
           <table className="data-table">
             <thead>
               <tr>
-                {['Date','Customer','Type','Items','Subtotal','Discount','Total','Payment',''].map(h => (
-                  <th key={h}>{h}</th>
+                {[
+                  { label:'Date' }, { label:'Customer' }, { label:'Type' },
+                  { label:'Items', numeric:true },
+                  { label:'Subtotal', numeric:true }, { label:'Discount', numeric:true }, { label:'Total', numeric:true },
+                  { label:'Payment' }, { label:'' },
+                ].map((h, i) => (
+                  <th key={i} style={h.numeric ? numStyle : undefined}>{h.label}</th>
                 ))}
               </tr>
             </thead>
@@ -369,7 +527,17 @@ export default function Sales() {
                 const ts   = typeStyle(saleType(sale));
                 const bottles = (sale.Items||[]).reduce((s,i) => s+(i.Quantity||0), 0);
                 return (
-                  <tr key={sale.id}>
+                  <tr key={sale.id}
+                    role="button" tabIndex={0}
+                    title="View sale details"
+                    onClick={() => setViewSale(sale)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setViewSale(sale);
+                      }
+                    }}
+                    style={{ cursor:'pointer' }}>
                     <td style={{ whiteSpace:'nowrap' }}>
                       {d.toLocaleDateString('en-PH', { month:'short', day:'numeric', year:'numeric' })}
                     </td>
@@ -380,17 +548,17 @@ export default function Sales() {
                       <span style={{ padding:'3px 10px', borderRadius:20, fontSize:11, fontWeight:700,
                         background:ts.bg, color:ts.color }}>{ts.label}</span>
                     </td>
-                    <td>
+                    <td style={numStyle}>
                       {bottles} bottle{bottles!==1?'s':''}
                     </td>
-                    <td>
-                      ?{(sale.Subtotal||0).toLocaleString('en-PH')}
+                    <td style={numStyle}>
+                      {formatMoney(sale.Subtotal)}
                     </td>
-                    <td style={{ color:'var(--danger)' }}>
-                      {sale.Discount > 0 ? `-?${sale.Discount.toLocaleString('en-PH')}` : '-'}
+                    <td style={{ ...numStyle, color:'var(--danger)' }}>
+                      {sale.Discount > 0 ? `-${formatMoney(sale.Discount)}` : '—'}
                     </td>
-                    <td style={{ fontWeight:800, color:'var(--accent)' }}>
-                      ?{(sale.Total||0).toLocaleString('en-PH')}
+                    <td style={{ ...numStyle, fontWeight:700, color:ACCENT_INK }}>
+                      {formatMoney(sale.Total)}
                     </td>
                     <td>
                       <span style={{ display:'inline-flex', alignItems:'center', gap:5,
@@ -400,11 +568,19 @@ export default function Sales() {
                       </span>
                     </td>
                     <td>
-                      <div className="action-buttons">
-                        <button className="btn-icon btn-info" onClick={() => setViewSale(sale)}>
+                      <div className="action-buttons" onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.stopPropagation()}>
+                        <button className="btn-icon btn-info" title="View sale details"
+                          onClick={() => setViewSale(sale)}>
                           <FaEye />
                         </button>
-                        <button className="btn-icon btn-delete" onClick={() => setConfirmDel(sale)}>
+                        <button className="btn-icon btn-info" title="Download invoice"
+                          disabled={downloadingId === sale.id}
+                          onClick={() => handleDownloadInvoice(sale)}>
+                          <FaFilePdf />
+                        </button>
+                        <button className="btn-icon btn-delete" title="Delete sale"
+                          onClick={() => setConfirmDel(sale)}>
                           <FaTrash />
                         </button>
                       </div>
@@ -425,6 +601,93 @@ export default function Sales() {
         </>
       )}
 
+      {/* Scent Sales Panel */}
+      <Modal isOpen={!!viewScent} onClose={() => setViewScent(null)}
+        title={`${viewScent?.name || 'Scent'} — Sales`} icon={<FaFlask />} maxWidth={820}>
+        {viewScent && (() => {
+          const entries = getScentSales(filtered, products, viewScent)
+            .slice()
+            .sort((a, b) => toDate(b.sale.SaleDate) - toDate(a.sale.SaleDate));
+          const bottles = entries.reduce((s, e) => s + e.qty, 0);
+          const revenue = entries.reduce((s, e) => s + e.revenue, 0);
+          const saleCount = new Set(entries.map(e => e.sale.id)).size;
+          return (
+            <Modal.Body padding={0}>
+              <div className="detail-grid" style={{ borderBottom:'1px solid var(--border)' }}>
+                {[
+                  { label:'Bottles Sold', value:bottles,                              color:ACCENT_INK },
+                  { label:'Revenue',      value:formatMoney(revenue),                color:ACCENT_INK },
+                  { label:'Transactions', value:saleCount,                          color:'var(--text-primary)' },
+                  { label:'Avg/Bottle',   value:formatMoney(bottles ? revenue/bottles : 0), color:'var(--text-secondary)' },
+                ].map(s => (
+                  <div key={s.label} className="detail-item" style={{ padding:'12px 16px', textAlign:'center', borderRight:'1px solid var(--border)' }}>
+                    <div className="detail-label">{s.label}</div>
+                    <div className="detail-value" style={{ color:s.color }}>{s.value}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ padding:'16px 24px' }}>
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:6, marginBottom:10 }}>
+                  <h3 style={{ margin:0, fontSize:15, color:'var(--text-primary)' }}>Sales with this scent</h3>
+                  <span style={{ fontSize:11, color:'var(--text-muted)' }}>
+                    {range === 'all' ? 'All time' : `Last ${range} days`} · click a sale for details
+                  </span>
+                </div>
+                {entries.length === 0 ? (
+                  <div style={{ textAlign:'center', padding:'32px 0', color:'var(--text-muted)', fontSize:13 }}>
+                    No sales found for this scent in the selected period
+                  </div>
+                ) : (
+                  <div style={{ borderRadius:10, overflow:'hidden', border:'1px solid var(--border)' }}>
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Customer</th>
+                          <th>Type</th>
+                          <th style={numStyle}>Qty</th>
+                          <th style={numStyle}>Unit Price</th>
+                          <th style={numStyle}>Subtotal</th>
+                          <th>Payment</th>
+                          <th aria-label="Details" />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {entries.map((e, i) => {
+                          const ts = typeStyle(saleType(e.sale));
+                          return (
+                            <tr key={`${e.sale.id}-${i}`}>
+                              <td style={{ whiteSpace:'nowrap' }}>
+                                {toDate(e.sale.SaleDate).toLocaleDateString('en-PH', { month:'short', day:'numeric', year:'numeric' })}
+                              </td>
+                              <td style={{ fontWeight:600 }}>{customerName(e.sale)}</td>
+                              <td>
+                                <span style={{ padding:'3px 10px', borderRadius:20, fontSize:11, fontWeight:700,
+                                  background:ts.bg, color:ts.color }}>{ts.label}</span>
+                              </td>
+                              <td style={numStyle}>{e.qty}</td>
+                              <td style={numStyle}>{formatMoney(e.unitPrice)}</td>
+                              <td style={{ ...numStyle, fontWeight:700, color:ACCENT_INK }}>{formatMoney(e.revenue)}</td>
+                              <td style={{ fontSize:12, color:'var(--text-secondary)' }}>{e.sale.PaymentMethod||'Cash'}</td>
+                              <td style={numStyle}>
+                                <button className="btn-icon btn-info" title="View sale details"
+                                  onClick={() => { setViewScent(null); setViewSale(e.sale); }}>
+                                  <FaEye />
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </Modal.Body>
+          );
+        })()}
+      </Modal>
+
       {/* View Sale Modal */}
       <Modal isOpen={!!viewSale} onClose={() => setViewSale(null)} title="Sale Details" icon={<FaEye />} maxWidth={640}>
         {viewSale && (() => {
@@ -439,7 +702,7 @@ export default function Sales() {
                 {[
                   { label:'Customer',  value: customerName(viewSale),                    color:'var(--text-primary)' },
                   { label:'Type',      value: ts.label,                                  color: ts.color },
-                  { label:'Bottles',   value: `${bottles} bottle${bottles!==1?'s':''}`,  color:'var(--accent)' },
+                  { label:'Bottles',   value: `${bottles} bottle${bottles!==1?'s':''}`,  color:ACCENT_INK },
                   { label:'Payment',   value: viewSale.PaymentMethod||'Cash',             color:'var(--text-secondary)' },
                 ].map(s => (
                   <div key={s.label} className="detail-item" style={{ padding:'12px 16px', textAlign:'center', borderRight:'1px solid var(--border)' }}>
@@ -455,25 +718,22 @@ export default function Sales() {
                   : items.map((item, i) => {
                     const pid = String(item.PerfumeId ?? item.ProductId ?? '');
                     const prod = products.find(p => p.id === pid);
-                    const imgSrc = prod?.ImagePath
-                      ? `https://scnt-vault.web.app/${prod.ImagePath}`
-                      : 'https://scnt-vault.web.app/images/scnt_default.png';
                     return (
                       <div key={i} style={{ display:'flex', alignItems:'center', gap:14,
-                        padding:'10px 0', borderBottom:'1px solid var(--border)' }}>
-                        <img src={imgSrc} alt={item.PerfumeName||item.ProductName}
-                          style={{ width:48, height:48, objectFit:'contain', borderRadius:8, background:'var(--bg-secondary)', padding:4, flexShrink:0 }}
-                          onError={e => { e.target.src='https://scnt-vault.web.app/images/scnt_default.png'; }} />
-                        <div style={{ flex:1 }}>
+                        padding:'10px 0', borderBottom:'1px solid var(--line-soft)' }}>
+                        <img src={productImage(prod?.ImagePath)} alt={item.PerfumeName||item.ProductName||'Product'}
+                          style={{ width:48, height:48, objectFit:'contain', borderRadius:12, background:'var(--bg-secondary)', padding:4, flexShrink:0 }}
+                          onError={onImageError} />
+                        <div style={{ flex:1, minWidth:0 }}>
                           <div style={{ fontSize:13, fontWeight:700, color:'var(--text-primary)' }}>
                             {item.PerfumeName||item.ProductName||`Product #${pid}`}
                           </div>
                           <div style={{ fontSize:11, color:'var(--text-muted)', marginTop:2 }}>
-                            ?{(item.UnitPrice||0).toLocaleString('en-PH')} × {item.Quantity}
+                            {formatMoney(item.UnitPrice)} × {item.Quantity}
                           </div>
                         </div>
-                        <div style={{ fontSize:14, fontWeight:800, color:'var(--text-primary)' }}>
-                          ?{(item.Subtotal||0).toLocaleString('en-PH')}
+                        <div style={{ ...numStyle, fontSize:14, fontWeight:700, color:'var(--text-primary)' }}>
+                          {formatMoney(item.Subtotal)}
                         </div>
                       </div>
                     );
@@ -483,14 +743,21 @@ export default function Sales() {
               {/* Totals footer */}
               <div className="payment-summary" style={{ display:'flex', flexDirection:'column', gap:6 }}>
                 {[
-                  { label:'Subtotal', value:`?${(viewSale.Subtotal||0).toLocaleString('en-PH')}`, color:'var(--text-secondary)' },
-                  { label:'Discount', value:`-?${(viewSale.Discount||0).toLocaleString('en-PH')}`, color:'var(--danger)' },
-                  { label:'Total',    value:`?${(viewSale.Total||0).toLocaleString('en-PH')}`,    color:'var(--accent)', bold:true },
+                  { label:'Subtotal', value:formatMoney(viewSale.Subtotal), color:'var(--text-secondary)' },
+                  { label:'Discount', value:viewSale.Discount > 0 ? `-${formatMoney(viewSale.Discount)}` : '—', color:'var(--danger)' },
+                  { label:'Total',    value:formatMoney(viewSale.Total),    color:ACCENT_INK, bold:true },
                 ].map(r => (
                   <div key={r.label} className={`summary-row ${r.bold ? 'total' : ''}`} style={{ color:r.color }}>
                     <span>{r.label}</span><span>{r.value}</span>
                   </div>
                 ))}
+              </div>
+              <div style={{ padding:'0 24px 20px', display:'flex', justifyContent:'flex-end' }}>
+                <button className="inv-btn inv-btn--primary"
+                  disabled={downloadingId === viewSale.id}
+                  onClick={() => handleDownloadInvoice(viewSale)}>
+                  <FaFilePdf /> {downloadingId === viewSale.id ? 'Preparing…' : 'Download Invoice'}
+                </button>
               </div>
             </Modal.Body>
           );
@@ -505,6 +772,7 @@ export default function Sales() {
         title="Delete Sale?"
         message="This will restore stock for all items in this sale. This cannot be undone."
         confirmLabel="Yes, Delete"
+        loading={deleting}
       />
     </div>
   );

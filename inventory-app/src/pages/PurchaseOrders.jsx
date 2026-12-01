@@ -5,25 +5,27 @@ import {
   FaPlus, FaTimes, FaFileInvoice,
   FaEdit, FaTrash, FaBoxes, FaTruck, FaCheckCircle,
   FaClock, FaTimesCircle, FaChevronDown, FaChevronUp,
-  FaMagic, FaStickyNote, FaExclamationTriangle, FaCartPlus
+  FaMagic, FaStickyNote, FaExclamationTriangle, FaCartPlus, FaCircle
 } from 'react-icons/fa';
 import ConfirmDialog from '../components/shared/ConfirmDialog';
 import StatCard from '../components/shared/StatCard';
 import SearchBar from '../components/shared/SearchBar';
 import Pagination from '../components/shared/Pagination';
-import Modal from '../components/shared/Modal';
-import CancelButton, { PrimaryButton } from '../components/shared/Modal';
+import Modal, { CancelButton, PrimaryButton } from '../components/shared/Modal';
 import StatusBadge from '../components/shared/StatusBadge';
 import { useToast } from '../components/shared/Toast';
+import { formatMoney, formatDate, monoStyle, numStyle } from '../ui';
+
+const ACCENT_INK = 'var(--inv-accent-ink, var(--accent-dark))';
 
 const STATUSES = ['Pending', 'Ordered', 'Received', 'Completed', 'Cancelled'];
 
 const STATUS_STYLE = {
-  Pending:   { bg:'var(--warning-bg)', color:'var(--warning)', dot:'var(--warning)', icon:<FaClock /> },
-  Ordered:   { bg:'var(--border)', color:'var(--text-secondary)', dot:'var(--text-muted)', icon:<FaTruck /> },
-  Received:  { bg:'var(--success-bg)', color:'var(--accent)', dot:'var(--accent)', icon:<FaBoxes /> },
-  Completed: { bg:'var(--success-bg)', color:'var(--accent)', dot:'var(--accent)', icon:<FaCheckCircle /> },
-  Cancelled: { bg:'var(--danger-bg)', color:'var(--danger)', dot:'var(--danger)', icon:<FaTimesCircle /> },
+  Pending:   { bg:'var(--warning-bg)', color:'var(--warning)', dot:'var(--warning)', icon:<FaClock size={14} /> },
+  Ordered:   { bg:'var(--bg-secondary)', color:'var(--text-secondary)', dot:'var(--text-muted)', icon:<FaTruck size={14} /> },
+  Received:  { bg:'var(--success-bg)', color:'var(--success)', dot:'var(--success)', icon:<FaBoxes size={14} /> },
+  Completed: { bg:'var(--success-bg)', color:'var(--success)', dot:'var(--success)', icon:<FaCheckCircle size={14} /> },
+  Cancelled: { bg:'var(--danger-bg)', color:'var(--danger)', dot:'var(--danger)', icon:<FaTimesCircle size={14} /> },
 };
 
 const EMPTY_FORM = {
@@ -32,10 +34,10 @@ const EMPTY_FORM = {
   Items: [{ PerfumeId: '', ProductName: '', OrderedQuantity: 1, UnitCost: 0 }]
 };
 
-const avatarColor = (name) => {
-  const colors = ['#6366f1','#10b981','#f59e0b','#ec4899','#3b82f6','#8b5cf6','#14b8a6','#ef4444'];
-  return colors[(name?.charCodeAt(0) || 0) % colors.length];
-};
+// Supplier avatars reuse semantic tokens instead of a hardcoded rainbow.
+const AVATAR_TOKENS = ['var(--accent)', 'var(--success)', 'var(--warning)', 'var(--info)',
+  'var(--danger)', 'var(--accent-dark)', 'var(--text-secondary)'];
+const avatarColor = (name) => AVATAR_TOKENS[(name?.charCodeAt(0) || 0) % AVATAR_TOKENS.length];
 
 export default function PurchaseOrders() {
   const { purchaseOrders, suppliers, products, sales, loading,
@@ -49,6 +51,7 @@ export default function PurchaseOrders() {
   const [editing, setEditing]           = useState(null);
   const [form, setForm]                 = useState(EMPTY_FORM);
   const [saving, setSaving]             = useState(false);
+  const [deleting, setDeleting]         = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [expandedId, setExpandedId]     = useState(null);
   const [generating, setGenerating]     = useState(false);
@@ -184,12 +187,6 @@ export default function PurchaseOrders() {
     });
     setActiveTab('orders');
     setShowModal(true);
-  };
-
-  const fmtDate = (val) => {
-    if (!val) return '—';
-    const d = val?.toDate ? val.toDate() : new Date(val);
-    return isNaN(d) ? '—' : d.toLocaleDateString('en-PH', { month:'short', day:'numeric', year:'numeric' });
   };
 
   const soldAfterPO = useMemo(() => {
@@ -346,6 +343,7 @@ export default function PurchaseOrders() {
   };
 
   const handleDelete = async (id) => {
+    setDeleting(true);
     try {
       await deletePurchaseOrder(id);
       showToast('Purchase order deleted', 'success');
@@ -353,7 +351,10 @@ export default function PurchaseOrders() {
       console.error(e);
       showToast('Failed to delete', 'error');
     }
-    finally { setConfirmDelete(null); }
+    finally {
+      setDeleting(false);
+      setConfirmDelete(null);
+    }
   };
 
   const handleGenerate = async () => {
@@ -424,48 +425,39 @@ export default function PurchaseOrders() {
     <div className="inventory-page">
       {/* Header */}
       <div style={{ marginBottom:24 }}>
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:16 }}>
-          <div>
-            <h1 style={{ fontSize:24, fontWeight:700, color:'var(--text-primary)', margin:0, letterSpacing:'-0.5px' }}>Purchase Orders</h1>
-            <p style={{ color:'var(--text-muted)', fontSize:13, marginTop:4 }}>
-              {purchaseOrders.length} order{purchaseOrders.length!==1?'s':''} · ₱{totalSpend.toLocaleString('en-PH')} total spend
+        <div className="inv-header" style={{ marginBottom:12 }}>
+          <div className="inv-header__main">
+            <h1 className="inv-title">Purchase orders</h1>
+            <p className="inv-subtitle">
+              Supplier orders, receipts and stock intake.{' '}
+              <strong>{purchaseOrders.length} order{purchaseOrders.length!==1?'s':''} · {formatMoney(totalSpend)} total spend</strong>
             </p>
           </div>
-          <div style={{ display:'flex', gap:10 }}>
-            <button onClick={handleGenerate} disabled={generating} style={{
-              display:'flex', alignItems:'center', gap:8, padding:'10px 18px',
-              background:'var(--bg-card)', color:'var(--text-primary)',
-              border:'1px solid var(--border)', borderRadius:8,
-              fontSize:13, fontWeight:600, cursor:generating?'not-allowed':'pointer',
-              transition:'all 0.15s', opacity:generating?0.7:1 }}
-              onMouseEnter={e => { if (!generating) { e.currentTarget.style.background='var(--bg-card-hover)'; e.currentTarget.style.borderColor='rgba(0,0,0,0.06)'; } }}
-              onMouseLeave={e => { e.currentTarget.style.background='var(--bg-card)'; e.currentTarget.style.borderColor='var(--border)'; }}
-            ><FaMagic /> {generating?'Generating...':'Generate from Sales'}</button>
-            <button onClick={openAdd} style={{
-              display:'flex', alignItems:'center', gap:8, padding:'10px 18px',
-              background:'var(--accent)', color:'#ffffff', border:'none', borderRadius:8,
-              fontSize:13, fontWeight:600, cursor:'pointer',
-              transition:'all 0.15s' }}
-              onMouseEnter={e => e.currentTarget.style.opacity='0.9'}
-              onMouseLeave={e => e.currentTarget.style.opacity='1'}
-            ><FaPlus /> New Order</button>
+          <div className="inv-actions">
+            <button onClick={handleGenerate} disabled={generating} className="inv-btn inv-btn--ghost">
+              <FaMagic size={16} /> {generating?'Generating...':'Generate from Sales'}
+            </button>
+            <button onClick={openAdd} className="inv-btn inv-btn--primary">
+              <FaPlus size={16} /> New Order
+            </button>
           </div>
         </div>
         {/* Tabs */}
         <div style={{ display:'flex', gap:4, borderBottom:'1px solid var(--border)' }}>
           {[
             { key:'orders', label:'Orders', count:purchaseOrders.length },
-            { key:'reorder', label:'Reorder Suggestions', count:reorderSuggestions.length, icon:<FaExclamationTriangle style={{ fontSize:10 }} /> },
+            { key:'reorder', label:'Reorder Suggestions', count:reorderSuggestions.length, icon:<FaExclamationTriangle size={14} /> },
           ].map(tab => (
             <button key={tab.key} onClick={() => setActiveTab(tab.key)} style={{
               padding:'10px 16px', border:'none', background:'none', cursor:'pointer',
-              fontSize:13, fontWeight:600, color:activeTab===tab.key?'var(--accent)':'var(--text-muted)',
+              fontSize:13, fontWeight:600, color:activeTab===tab.key?ACCENT_INK:'var(--text-muted)',
               borderBottom:activeTab===tab.key?'2px solid var(--accent)':'2px solid transparent',
-              marginBottom:-1, transition:'all 0.2s', display:'flex', alignItems:'center', gap:6 }}>
+              marginBottom:-1, transition:'color var(--dur) var(--ease), border-color var(--dur) var(--ease)',
+              display:'flex', alignItems:'center', gap:6 }}>
               {tab.icon} {tab.label}
-              <span style={{ padding:'2px 7px', borderRadius:10, fontSize:11, fontWeight:700,
+              <span style={{ padding:'2px 7px', borderRadius:'var(--radius-pill)', fontSize:11, fontWeight:700,
                 background:activeTab===tab.key?'var(--accent-dim)':'var(--bg-secondary)',
-                color:activeTab===tab.key?'var(--accent)':'var(--text-muted)' }}>
+                color:activeTab===tab.key?ACCENT_INK:'var(--text-muted)' }}>
                 {tab.count}
               </span>
             </button>
@@ -477,13 +469,13 @@ export default function PurchaseOrders() {
       {genResult && (
         <div style={{ marginBottom:16, padding:'12px 18px', borderRadius:8,
           background:genResult.error?'var(--danger-bg)':'var(--success-bg)',
-          border:genResult.error?'1px solid rgba(239,68,68,0.2)':'1px solid rgba(45,212,191,0.2)',
-          color:genResult.error?'var(--danger)':'var(--accent)',
+          border:'1px solid var(--border)',
+          color:genResult.error?'var(--danger)':ACCENT_INK,
           display:'flex', justifyContent:'space-between', alignItems:'center', fontSize:13, fontWeight:600 }}>
           <span>{genResult.error ? `Error: ${genResult.error}`
             : `Generated ${genResult.created} order${genResult.created!==1?'s':''}${genResult.skipped>0?` · ${genResult.skipped} already existed`:''}`}
           </span>
-          <button onClick={() => setGenResult(null)} style={{ background:'none', border:'none', cursor:'pointer', fontSize:16, color:'inherit' }}><FaTimes /></button>
+          <button onClick={() => setGenResult(null)} style={{ background:'none', border:'none', cursor:'pointer', color:'inherit' }}><FaTimes size={16} /></button>
         </div>
       )}
 
@@ -504,61 +496,56 @@ export default function PurchaseOrders() {
                 <div style={{ fontSize:13, color:'var(--text-muted)' }}>
                   {reorderSuggestions.length} product{reorderSuggestions.length!==1?'s':''} below threshold
                 </div>
-                <button onClick={handlePrefillPO} style={{
-                  display:'flex', alignItems:'center', gap:8, padding:'10px 18px',
-                  background:'var(--accent)', color:'#ffffff', border:'none', borderRadius:8,
-                  fontSize:13, fontWeight:600, cursor:'pointer', transition:'all 0.15s' }}
-                  onMouseEnter={e => e.currentTarget.style.opacity='0.9'}
-                  onMouseLeave={e => e.currentTarget.style.opacity='1'}>
-                  <FaCartPlus /> Generate PO
+                <button onClick={handlePrefillPO} className="inv-btn inv-btn--primary">
+                  <FaCartPlus size={16} /> Generate PO
                 </button>
               </div>
-              <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:12, overflow:'hidden' }}>
-                <div style={{ overflowX:'auto' }}>
-                  <table style={{ width:'100%', borderCollapse:'collapse' }}>
-                    <thead>
-                      <tr style={{ background:'var(--bg-secondary)' }}>
-                        {['Product','SKU','Current Stock','Avg Weekly Usage','Suggested Qty','Supplier'].map(h => (
-                          <th key={h} style={{ padding:'12px 16px', textAlign:'left', fontSize:11,
-                            fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px',
-                            borderBottom:'1px solid var(--border)', whiteSpace:'nowrap' }}>{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {reorderSuggestions.map(s => (
-                        <tr key={s.product.id}
-                          onMouseEnter={e => e.currentTarget.style.background='var(--bg-card-hover)'}
-                          onMouseLeave={e => e.currentTarget.style.background='transparent'}>
-                          <td style={{ padding:'12px 16px', fontSize:13, fontWeight:600, color:'var(--text-primary)' }}>
-                            <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                              <div style={{ width:6, height:6, borderRadius:'50%', background:'var(--danger)' }} />
-                              {s.product.Name}
-                            </div>
-                          </td>
-                          <td style={{ padding:'12px 16px', fontSize:12, color:'var(--text-muted)', fontFamily:'monospace' }}>
-                            {s.product.BatchNumber || s.product.id.slice(0,8)}
-                          </td>
-                          <td style={{ padding:'12px 16px', fontSize:13, color:'var(--danger)', fontWeight:700 }}>
-                            {s.currentStock}
-                          </td>
-                          <td style={{ padding:'12px 16px', fontSize:13, color:'var(--text-secondary)' }}>
-                            {s.avgWeekly}/wk
-                          </td>
-                          <td style={{ padding:'12px 16px' }}>
-                            <span style={{ padding:'3px 10px', borderRadius:20, fontSize:12, fontWeight:700,
-                              background:'var(--warning-bg)', color:'var(--warning)' }}>
-                              {s.suggestedQty}
-                            </span>
-                          </td>
-                          <td style={{ padding:'12px 16px', fontSize:12, color:'var(--text-secondary)' }}>
-                            {s.supplierName}
-                          </td>
-                        </tr>
+              <div className="inv-table-wrap">
+                <table className="inv-table">
+                  <thead>
+                    <tr>
+                      {[
+                        { label:'Product' }, { label:'SKU' },
+                        { label:'Current Stock', numeric:true },
+                        { label:'Avg Weekly Usage', numeric:true },
+                        { label:'Suggested Qty', numeric:true },
+                        { label:'Supplier' },
+                      ].map((h, i) => (
+                        <th key={i} style={h.numeric ? numStyle : undefined}>{h.label}</th>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {reorderSuggestions.map(s => (
+                      <tr key={s.product.id}>
+                        <td style={{ fontWeight:600 }}>
+                          <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+                            <FaCircle size={12} style={{ color:'var(--danger)' }} />
+                            {s.product.Name}
+                          </div>
+                        </td>
+                        <td style={{ ...monoStyle, color:'var(--text-muted)' }}>
+                          {s.product.BatchNumber || s.product.id.slice(0,8)}
+                        </td>
+                        <td style={{ ...numStyle, color:'var(--danger)', fontWeight:700 }}>
+                          {s.currentStock}
+                        </td>
+                        <td style={{ ...numStyle, color:'var(--text-secondary)' }}>
+                          {s.avgWeekly}/wk
+                        </td>
+                        <td style={numStyle}>
+                          <span style={{ padding:'3px 10px', borderRadius:'var(--radius-pill)', fontSize:12, fontWeight:700,
+                            background:'var(--warning-bg)', color:'var(--warning)' }}>
+                            {s.suggestedQty}
+                          </span>
+                        </td>
+                        <td style={{ fontSize:12, color:'var(--text-secondary)' }}>
+                          {s.supplierName}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </>
           )}
@@ -569,38 +556,38 @@ export default function PurchaseOrders() {
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', gap:14, marginBottom:20 }}>
         <StatCard
           color="var(--info)"
-          icon={<FaFileInvoice />}
+          icon={<FaFileInvoice size={18} />}
           label="Total Orders"
           value={purchaseOrders.length}
           sub="all time"
         />
         <StatCard
           color="var(--warning)"
-          icon={<FaClock />}
+          icon={<FaClock size={18} />}
           label="Pending"
           value={statusCounts['Pending']||0}
           sub="awaiting order"
         />
         <StatCard
           color="var(--info)"
-          icon={<FaTruck />}
+          icon={<FaTruck size={18} />}
           label="Ordered"
           value={statusCounts['Ordered']||0}
           sub="in transit"
         />
         <StatCard
-          color="var(--accent)"
-          icon={<FaCheckCircle />}
+          color="var(--success)"
+          icon={<FaCheckCircle size={18} />}
           label="Completed"
           value={statusCounts['Completed']||0}
           sub="stock added"
         />
         <StatCard
-          color="var(--info)"
-          icon={<FaFileInvoice />}
+          color="var(--accent)"
+          icon={<FaFileInvoice size={18} />}
           label="Total Spend"
-          value={`₱${totalSpend.toLocaleString('en-PH')}`}
-          sub={purchaseOrders.length > 0 ? `₱${Math.round(totalSpend/purchaseOrders.length).toLocaleString('en-PH')} avg/order` : 'no orders yet'}
+          value={formatMoney(totalSpend)}
+          sub={purchaseOrders.length > 0 ? `${formatMoney(Math.round(totalSpend/purchaseOrders.length))} avg/order` : 'no orders yet'}
         />
       </div>
 
@@ -609,12 +596,14 @@ export default function PurchaseOrders() {
         <div style={{ flex:1 }}>
           <SearchBar value={search} onChange={setSearch} placeholder="Search by supplier, invoice number or status..." inputRef={searchRef} />
         </div>
-        <div style={{ display:'flex', background:'var(--bg-card)', borderRadius:8, overflow:'hidden', border:'1px solid var(--border)' }}>
+        <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
           {STATUSES.map(s => (
             <button key={s} onClick={() => setFilterStatus(filterStatus===s?'all':s)} style={{
-              padding:'10px 14px', border:'none', borderRight:'1px solid var(--border)', fontSize:12, fontWeight:600, cursor:'pointer',
+              padding:'8px 14px', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)',
+              fontSize:12, fontWeight:600, cursor:'pointer',
               background:filterStatus===s?'var(--accent)':'var(--bg-card)',
-              color:filterStatus===s?'#ffffff':'var(--text-muted)', transition:'all 0.2s' }}>
+              color:filterStatus===s?'#ffffff':'var(--text-muted)',
+              transition:'background var(--dur) var(--ease), color var(--dur) var(--ease)' }}>
               {s}
             </button>
           ))}
@@ -622,15 +611,17 @@ export default function PurchaseOrders() {
       </div>
 
       {/* Table */}
-      <div style={{ background:'var(--bg-card)', borderRadius:12, border:'1px solid var(--border)', overflow:'hidden' }}>
+      <div className="inv-table-wrap">
         <div style={{ overflowX:'auto' }}>
-          <table style={{ width:'100%', borderCollapse:'collapse' }}>
+          <table className="inv-table">
             <thead>
-              <tr style={{ background:'var(--bg-secondary)', position:'sticky', top:0, zIndex:2 }}>
-                {['','Order Date','Supplier','Invoice #','Items','Total','Delivery','Status','Actions'].map(h => (
-                  <th key={h} style={{ padding:'12px 16px', textAlign:'left', fontSize:11,
-                    fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px',
-                    borderBottom:'1px solid var(--border)', whiteSpace:'nowrap' }}>{h}</th>
+              <tr>
+                {[
+                  { label:'' }, { label:'Order Date' }, { label:'Supplier' }, { label:'Invoice #' },
+                  { label:'Items', numeric:true }, { label:'Total', numeric:true },
+                  { label:'Delivery' }, { label:'Status' }, { label:'Actions' },
+                ].map((h, i) => (
+                  <th key={i} style={h.numeric ? numStyle : undefined}>{h.label}</th>
                 ))}
               </tr>
             </thead>
@@ -666,28 +657,28 @@ export default function PurchaseOrders() {
                       <td style={{ padding:'14px 8px 14px 16px', width:32 }}>
                         <button onClick={() => setExpandedId(isExpanded?null:po.id)}
                           style={{ background:isExpanded?'var(--accent-dim)':'var(--bg-secondary)', border:'none', cursor:'pointer',
-                            color:isExpanded?'var(--accent)':'var(--text-muted)', fontSize:11, width:26, height:26,
-                            borderRadius:6, display:'flex', alignItems:'center', justifyContent:'center',
-                            transition:'all 0.15s' }}>
-                          {isExpanded ? <FaChevronUp /> : <FaChevronDown />}
+                            color:isExpanded?ACCENT_INK:'var(--text-muted)', fontSize:12, width:26, height:26,
+                            borderRadius:'var(--radius-sm)', display:'flex', alignItems:'center', justifyContent:'center',
+                            transition:'background var(--dur) var(--ease), color var(--dur) var(--ease)' }}>
+                          {isExpanded ? <FaChevronUp size={14} /> : <FaChevronDown size={14} />}
                         </button>
                       </td>
 
                       {/* Order Date */}
-                      <td style={{ padding:'14px 16px', whiteSpace:'nowrap' }}>
-                        <div style={{ fontSize:13, fontWeight:600, color:'var(--text-primary)' }}>{fmtDate(po.OrderDate)}</div>
+                      <td style={{ whiteSpace:'nowrap' }}>
+                        <div style={{ fontSize:13, fontWeight:600, color:'var(--text-primary)' }}>{formatDate(po.OrderDate)}</div>
                         {po.InvoiceNumber && (
-                          <div style={{ fontSize:10, color:'var(--text-muted)', marginTop:2, fontFamily:'monospace' }}>{po.InvoiceNumber}</div>
+                          <div style={{ ...monoStyle, fontSize:11, color:'var(--text-muted)', marginTop:2 }}>{po.InvoiceNumber}</div>
                         )}
                       </td>
 
                       {/* Supplier */}
-                      <td style={{ padding:'14px 16px' }}>
+                      <td>
                         <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                          <div style={{ width:34, height:34, borderRadius:10, flexShrink:0,
-                            background:`linear-gradient(135deg,${supColor},${supColor}cc)`,
+                          <div style={{ width:34, height:34, borderRadius:'var(--radius-sm)', flexShrink:0,
+                            background:supColor,
                             display:'flex', alignItems:'center', justifyContent:'center',
-                            color:'white', fontSize:13, fontWeight:800 }}>
+                            color:'var(--inv-on-accent, #ffffff)', fontSize:14, fontWeight:700 }}>
                             {(sup?.Name||'S')[0].toUpperCase()}
                           </div>
                           <div>
@@ -697,16 +688,16 @@ export default function PurchaseOrders() {
                         </div>
                       </td>
 
-                      {/* Invoice — merged into date cell above, show dash here */}
-                      <td style={{ padding:'14px 16px', fontSize:12, color:'var(--text-muted)', fontFamily:'monospace' }}>
-                        {po.InvoiceNumber || <span style={{ color:'var(--text-muted)' }}>—</span>}
+                      {/* Invoice number */}
+                      <td style={{ ...monoStyle, fontSize:12, color:'var(--text-muted)' }}>
+                        {po.InvoiceNumber || '—'}
                       </td>
 
                       {/* Items */}
-                      <td style={{ padding:'14px 16px' }}>
-                        <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
-                          <span style={{ padding:'3px 10px', borderRadius:20, fontSize:12, fontWeight:700,
-                            background:'var(--accent-dim)', color:'var(--accent)', display:'inline-block', width:'fit-content' }}>
+                      <td style={numStyle}>
+                        <div style={{ display:'flex', flexDirection:'column', gap:4, alignItems:'flex-end' }}>
+                          <span style={{ padding:'3px 10px', borderRadius:'var(--radius-pill)', fontSize:12, fontWeight:700,
+                            background:'var(--accent-dim)', color:ACCENT_INK }}>
                             {itemCount} bottle{itemCount!==1?'s':''}
                           </span>
                           {po._stockAdded && itemCount > 0 && (
@@ -716,22 +707,20 @@ export default function PurchaseOrders() {
                                   background: soldPct===100?'var(--danger)':soldPct>0?'var(--warning)':'var(--accent)',
                                   transition:'width 0.4s' }} />
                               </div>
-                              <span style={{ fontSize:10, color:'var(--text-muted)', whiteSpace:'nowrap' }}>{soldPct}% sold</span>
+                              <span style={{ fontSize:11, color:'var(--text-muted)', whiteSpace:'nowrap' }}>{soldPct}% sold</span>
                             </div>
                           )}
                         </div>
                       </td>
 
                       {/* Total */}
-                      <td style={{ padding:'14px 16px' }}>
-                        <div style={{ fontSize:14, fontWeight:700, color:'var(--text-primary)' }}>
-                          ₱{(po.TotalAmount||0).toLocaleString('en-PH')}
-                        </div>
+                      <td style={{ ...numStyle, fontSize:14, fontWeight:700, color:ACCENT_INK }}>
+                        {formatMoney(po.TotalAmount)}
                       </td>
 
                       {/* Delivery */}
-                      <td style={{ padding:'14px 16px', fontSize:13, color:'var(--text-secondary)', whiteSpace:'nowrap' }}>
-                        {fmtDate(po.DeliveryDate)}
+                      <td style={{ color:'var(--text-secondary)', whiteSpace:'nowrap' }}>
+                        {formatDate(po.DeliveryDate)}
                       </td>
 
                       {/* Status */}
@@ -740,25 +729,26 @@ export default function PurchaseOrders() {
                       </td>
 
                       {/* Actions */}
-                      <td style={{ padding:'14px 16px' }}>
-                        <div style={{ display:'flex', gap:5, flexWrap:'wrap', alignItems:'center' }}>
+                      <td>
+                        <div style={{ display:'flex', gap:6, flexWrap:'wrap', alignItems:'center', justifyContent:'flex-end' }}>
                           {/* Stock action */}
                           {!po._stockAdded && po.Status==='Completed' ? (
                             <span title="Historical — stock already in system"
                               style={{ padding:'5px 10px', background:'var(--bg-secondary)', color:'var(--text-muted)',
-                                borderRadius:8, fontSize:11, fontWeight:600, display:'inline-flex', alignItems:'center', gap:4 }}>
-                              <FaCheckCircle style={{ fontSize:9 }} /> Historical
+                                borderRadius:'var(--radius-sm)', fontSize:11, fontWeight:600, display:'inline-flex', alignItems:'center', gap:6 }}>
+                              <FaCheckCircle size={12} /> Historical
                             </span>
                           ) : !po._stockAdded && po.Status!=='Cancelled' ? (
                             <button onClick={() => handleAddStock(po)} disabled={processingAction !== null}
                               title="Add stock to inventory"
                               style={{ padding:'5px 10px', background:stockingId===po.id?'var(--bg-secondary)':'var(--accent-dim)',
-                                color:stockingId===po.id?'var(--text-muted)':'var(--accent)', border:'none', borderRadius:6,
+                                color:stockingId===po.id?'var(--text-muted)':ACCENT_INK, border:'none', borderRadius:'var(--radius-sm)',
                                 fontSize:11, fontWeight:600, cursor:stockingId===po.id?'not-allowed':'pointer',
-                                display:'inline-flex', alignItems:'center', gap:4 }}
-                              onMouseEnter={e => { if (stockingId!==po.id) e.currentTarget.style.background='rgba(45,212,191,0.2)'; }}
+                                display:'inline-flex', alignItems:'center', gap:6,
+                                transition:'background var(--dur) var(--ease)' }}
+                              onMouseEnter={e => { if (stockingId!==po.id) e.currentTarget.style.background='var(--border)'; }}
                               onMouseLeave={e => e.currentTarget.style.background=stockingId===po.id?'var(--bg-secondary)':'var(--accent-dim)'}
-                            ><FaBoxes style={{ fontSize:9 }} /> {stockingId===po.id?'Adding...':'Add Stock'}</button>
+                            ><FaBoxes size={12} /> {stockingId===po.id?'Adding...':'Add Stock'}</button>
                           ) : po._stockAdded ? (() => {
                             const anySold = hasAnySold(po);
                             const busy    = releasingId===po.id;
@@ -767,12 +757,13 @@ export default function PurchaseOrders() {
                               <button onClick={() => !dis && handleReleaseStock(po)} disabled={dis}
                                 title={anySold?`${totalSold}/${itemCount} sold — cannot release`:'Reverse stock'}
                                 style={{ padding:'5px 10px', background:dis?'var(--bg-secondary)':'var(--warning-bg)',
-                                  color:dis?'var(--text-muted)':'var(--warning)', border:'none', borderRadius:8,
+                                  color:dis?'var(--text-muted)':'var(--warning)', border:'none', borderRadius:'var(--radius-sm)',
                                   fontSize:11, fontWeight:700, cursor:dis?'not-allowed':'pointer',
-                                  display:'inline-flex', alignItems:'center', gap:4 }}
-                                onMouseEnter={e => { if (!dis) e.currentTarget.style.background='rgba(245,158,11,0.2)'; }}
+                                  display:'inline-flex', alignItems:'center', gap:6,
+                                  transition:'background var(--dur) var(--ease)' }}
+                                onMouseEnter={e => { if (!dis) e.currentTarget.style.background='var(--border)'; }}
                                 onMouseLeave={e => e.currentTarget.style.background=dis?'var(--bg-secondary)':'var(--warning-bg)'}
-                              ><FaTimesCircle style={{ fontSize:9 }} />
+                              ><FaTimesCircle size={12} />
                                 {busy?'Releasing...':anySold?`${totalSold}/${itemCount} Sold`:'Release'}
                               </button>
                             );
@@ -780,19 +771,21 @@ export default function PurchaseOrders() {
 
                           <button onClick={() => openEdit(po)} title="Edit"
                             style={{ padding:'5px 10px', background:'var(--bg-secondary)', color:'var(--text-secondary)',
-                              border:'none', borderRadius:6, fontSize:11, fontWeight:600, cursor:'pointer',
-                              display:'inline-flex', alignItems:'center', gap:4 }}
+                              border:'none', borderRadius:'var(--radius-sm)', fontSize:11, fontWeight:600, cursor:'pointer',
+                              display:'inline-flex', alignItems:'center', gap:6,
+                              transition:'background var(--dur) var(--ease)' }}
                             onMouseEnter={e => e.currentTarget.style.background='var(--bg-card-hover)'}
                             onMouseLeave={e => e.currentTarget.style.background='var(--bg-secondary)'}
-                          ><FaEdit /> Edit</button>
+                          ><FaEdit size={14} /> Edit</button>
 
                           <button onClick={() => setConfirmDelete(po)} title="Delete"
                             style={{ padding:'5px 9px', background:'var(--danger-bg)', color:'var(--danger)',
-                              border:'none', borderRadius:6, fontSize:11, cursor:'pointer',
-                              display:'inline-flex', alignItems:'center' }}
-                            onMouseEnter={e => e.currentTarget.style.background='rgba(239,68,68,0.2)'}
+                              border:'none', borderRadius:'var(--radius-sm)', fontSize:11, cursor:'pointer',
+                              display:'inline-flex', alignItems:'center',
+                              transition:'background var(--dur) var(--ease)' }}
+                            onMouseEnter={e => e.currentTarget.style.background='var(--border)'}
                             onMouseLeave={e => e.currentTarget.style.background='var(--danger-bg)'}
-                          ><FaTrash /></button>
+                          ><FaTrash size={14} /></button>
                         </div>
                       </td>
                     </tr>
@@ -803,20 +796,23 @@ export default function PurchaseOrders() {
                         <td colSpan={9} style={{ padding:'0 16px 20px 56px', background:'var(--bg-secondary)' }}>
                           <div style={{ display:'grid', gridTemplateColumns: po.Notes ? '1fr 260px' : '1fr', gap:12 }}>
                             {/* Items table */}
-                            <div style={{ background:'var(--bg-card)', borderRadius:8, overflow:'hidden', border:'1px solid var(--border)' }}>
-                              <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                            <div className="inv-table-wrap">
+                              <table className="inv-table">
                                 <thead>
-                                  <tr style={{ background:'var(--bg-secondary)' }}>
-                                    {['Product','Ordered','Received','Unit Cost','Subtotal', ...(po._stockAdded?['Sold / Left']:[])].map(h => (
-                                      <th key={h} style={{ padding:'9px 14px', textAlign:'left', fontSize:10,
-                                        fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px',
-                                        borderBottom:'1px solid var(--border)' }}>{h}</th>
+                                  <tr>
+                                    {[
+                                      { label:'Product' }, { label:'Ordered', numeric:true },
+                                      { label:'Received', numeric:true }, { label:'Unit Cost', numeric:true },
+                                      { label:'Subtotal', numeric:true },
+                                      ...(po._stockAdded ? [{ label:'Sold / Left', numeric:true }] : []),
+                                    ].map((h, i) => (
+                                      <th key={i} style={h.numeric ? numStyle : undefined}>{h.label}</th>
                                     ))}
                                   </tr>
                                 </thead>
                                 <tbody>
                                   {(po.Items||[]).length===0
-                                    ? <tr><td colSpan={6} style={{ padding:'16px', textAlign:'center', color:'var(--text-muted)', fontSize:12 }}>No items</td></tr>
+                                    ? <tr><td colSpan={6} style={{ textAlign:'center', color:'var(--text-muted)' }}>No items</td></tr>
                                     : (po.Items||[]).map((item,i) => {
                                       const pid      = normalizeProductId(item.PerfumeId);
                                       const soldQty  = po._stockAdded ? (soldAfterPO[po.id]?.[pid]||0) : null;
@@ -824,26 +820,24 @@ export default function PurchaseOrders() {
                                       const remaining = soldQty!==null ? ordered-soldQty : null;
                                       const pct      = soldQty!==null && ordered>0 ? Math.min(100,Math.round((soldQty/ordered)*100)) : 0;
                                       return (
-                                        <tr key={i} style={{ borderBottom:'1px solid var(--border)' }}>
-                                          <td style={{ padding:'9px 14px', fontSize:12, fontWeight:600, color:'var(--text-primary)' }}>
+                                        <tr key={i}>
+                                          <td style={{ fontSize:12, fontWeight:600 }}>
                                             {resolveItemName(item)}
                                           </td>
-                                          <td style={{ padding:'9px 14px', fontSize:12, color:'var(--text-secondary)' }}>{ordered}</td>
-                          <td style={{ padding:'9px 14px', fontSize:12, color:'var(--text-secondary)' }}>{item.ReceivedQuantity??'—'}</td>
-                                          <td style={{ padding:'9px 14px', fontSize:12, color:'var(--text-secondary)' }}>₱{(item.UnitCost||0).toLocaleString()}</td>
-                          <td style={{ padding:'9px 14px', fontSize:12, fontWeight:700, color:'var(--text-primary)' }}>
-                            ₱{(ordered*(item.UnitCost||0)).toLocaleString()}
-                          </td>
+                                          <td style={{ ...numStyle, color:'var(--text-secondary)' }}>{ordered}</td>
+                                          <td style={{ ...numStyle, color:'var(--text-secondary)' }}>{item.ReceivedQuantity??'—'}</td>
+                                          <td style={{ ...numStyle, color:'var(--text-secondary)' }}>{formatMoney(item.UnitCost)}</td>
+                                          <td style={{ ...numStyle, fontWeight:700 }}>{formatMoney(ordered*(item.UnitCost||0))}</td>
                                           {po._stockAdded && (
-                                            <td style={{ padding:'9px 14px' }}>
-                                              <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+                                            <td style={numStyle}>
+                                              <div style={{ display:'flex', alignItems:'center', gap:8, justifyContent:'flex-end' }}>
                                                 <div style={{ width:60, height:5, borderRadius:3, background:'var(--bg-secondary)', overflow:'hidden' }}>
                                                   <div style={{ height:'100%', width:`${pct}%`, borderRadius:3,
                                                     background:pct===100?'var(--danger)':pct>0?'var(--warning)':'var(--accent)' }} />
                                                 </div>
                                                 <span style={{ fontSize:11, color:'var(--text-secondary)', whiteSpace:'nowrap' }}>
                                                   <span style={{ color:'var(--danger)', fontWeight:700 }}>{soldQty}</span> sold
-                                                  {remaining>0 && <span style={{ color:'var(--accent)' }}> · {remaining} left</span>}
+                                                  {remaining>0 && <span style={{ color:ACCENT_INK }}> · {remaining} left</span>}
                                                 </span>
                                               </div>
                                             </td>
@@ -861,7 +855,7 @@ export default function PurchaseOrders() {
                               <div style={{ background:'var(--bg-card)', borderRadius:8, border:'1px solid var(--border)', padding:'14px 16px' }}>
                                 <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:8,
                                   fontSize:11, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.5px' }}>
-                                  <FaStickyNote style={{ color:'var(--warning)' }} /> Notes
+                                  <FaStickyNote size={14} style={{ color:'var(--warning)' }} /> Notes
                                 </div>
                                 <div style={{ fontSize:12, color:'var(--text-secondary)', lineHeight:1.6 }}>{po.Notes}</div>
                               </div>
@@ -880,17 +874,21 @@ export default function PurchaseOrders() {
                                 <div style={{ display:'flex', flexWrap:'wrap', gap:5 }}>
                                   {bottles.map(b => (
                                     <span key={b.serial} title={b.name} style={{
-                                      padding:'3px 9px', borderRadius:6, fontSize:10, fontWeight:600, fontFamily:'monospace',
+                                      ...monoStyle, padding:'3px 9px', borderRadius:'var(--radius-sm)', fontSize:11, fontWeight:600,
                                       background:b.status==='sold'?'var(--danger-bg)':'var(--success-bg)',
-                                      color:b.status==='sold'?'var(--danger)':'var(--accent)',
+                                      color:b.status==='sold'?'var(--danger)':'var(--success)',
                                       textDecoration:b.status==='sold'?'line-through':'none' }}>
                                       {b.serial}
                                     </span>
                                   ))}
                                 </div>
-                                <div style={{ marginTop:8, fontSize:11, color:'var(--text-muted)' }}>
-                                  <span style={{ color:'var(--accent)', fontWeight:700 }}>●</span> In stock &nbsp;
-                                  <span style={{ color:'var(--danger)', fontWeight:700 }}>●</span> Sold
+                                <div style={{ display:'flex', gap:16, marginTop:8, fontSize:11, color:'var(--text-muted)' }}>
+                                  <span style={{ display:'inline-flex', alignItems:'center', gap:6 }}>
+                                    <FaCircle size={12} style={{ color:'var(--success)' }} /> In stock
+                                  </span>
+                                  <span style={{ display:'inline-flex', alignItems:'center', gap:6 }}>
+                                    <FaCircle size={12} style={{ color:'var(--danger)' }} /> Sold
+                                  </span>
                                 </div>
                               </div>
                             );
@@ -984,7 +982,7 @@ export default function PurchaseOrders() {
             <div style={{ display:'flex', justifyContent:'flex-end', marginTop:10,
               padding:'10px 14px', background:'var(--bg-secondary)', borderRadius:8, border:'1px solid var(--border)' }}>
               <span style={{ fontSize:14, fontWeight:700, color:'var(--text-primary)' }}>
-                Total: ₱{itemTotal(form.Items).toLocaleString('en-PH')}
+                Total: {formatMoney(itemTotal(form.Items))}
               </span>
             </div>
           </div>
@@ -1004,7 +1002,7 @@ export default function PurchaseOrders() {
         onConfirm={() => handleDelete(confirmDelete.id)}
         title="Delete Purchase Order?"
         message="This order will be permanently removed. This cannot be undone."
-        confirmLabel="Yes, Delete" loading={saving}
+        confirmLabel="Yes, Delete" loading={deleting}
       />
     </div>
   );

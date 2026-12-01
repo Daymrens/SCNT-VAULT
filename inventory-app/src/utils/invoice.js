@@ -75,15 +75,20 @@ function metaField(doc, y, label, value) {
 }
 
 function drawFooter(doc) {
-  const y = 279;
-  doc.setDrawColor(229, 231, 235);
-  doc.line(M, y, W - M, y);
-  doc.setFontSize(9.5);
-  doc.setTextColor(107, 114, 128);
-  doc.text('Thank you for shopping with SCNT VAULT!', W / 2, y + 6, { align: 'center' });
-  doc.setFontSize(8);
-  doc.setTextColor(156, 163, 175);
-  doc.text('SCNT VAULT — scnt-vault.web.app', W / 2, y + 11, { align: 'center' });
+  const pages = doc.internal.getNumberOfPages();
+  for (let page = 1; page <= pages; page++) {
+    doc.setPage(page);
+    const y = 279;
+    doc.setDrawColor(229, 231, 235);
+    doc.line(M, y, W - M, y);
+    doc.setFontSize(9.5);
+    doc.setTextColor(107, 114, 128);
+    doc.text('Thank you for shopping with SCNT VAULT!', W / 2, y + 6, { align: 'center' });
+    doc.setFontSize(8);
+    doc.setTextColor(156, 163, 175);
+    doc.text(`SCNT VAULT — scnt-vault.web.app   •   Page ${page} of ${pages}`,
+      W / 2, y + 11, { align: 'center' });
+  }
 }
 
 export async function generateInvoice(sale, { orderId, orderNumber } = {}) {
@@ -182,13 +187,22 @@ export async function generateInvoice(sale, { orderId, orderNumber } = {}) {
     y += rowH + 4;
   });
 
-  if (y > 235) { doc.addPage(); y = 20; }
+  // Leave room for the summary panel; otherwise it can collide with the footer.
+  if (y > 215) { doc.addPage(); y = 20; }
 
   y += 8;
   const rightX = W - M;
-  const totalW = 72;
+  const totalW = 86;
   const labelX = rightX - totalW;
+  const totalQty = items.reduce((sum, it) => sum + itemQty(it), 0);
+  const hasDiscount = Number(sale.Discount) > 0;
+  const hasShipping = Number(sale.ShippingFee) > 0;
+  const detailRows = 2 + (hasDiscount ? 1 : 0) + (hasShipping ? 1 : 0);
 
+  doc.setFillColor(249, 250, 251);
+  doc.roundedRect(labelX - 7, y - 4, totalW + 14, detailRows * 6.5 + 15, 2, 2, 'F');
+
+  y += 1;
   doc.setFontSize(9.5);
   const row = (label, value, color, bold) => {
     doc.setFont('DejaVu', bold ? 'bold' : 'normal');
@@ -198,17 +212,18 @@ export async function generateInvoice(sale, { orderId, orderNumber } = {}) {
     y += 6.5;
   };
 
+  row('Total Quantity', `${totalQty} bottle${totalQty === 1 ? '' : 's'}`, [99, 102, 241], true);
   row('Subtotal', peso(sale.Subtotal), [107, 114, 128], false);
-  if (sale.Discount && sale.Discount > 0) row('Discount', `-${peso(sale.Discount)}`, [239, 68, 68], false);
-  if (sale.ShippingFee && sale.ShippingFee > 0) row('Shipping Fee', peso(sale.ShippingFee), [107, 114, 128], false);
+  if (hasDiscount) row('Discount', `-${peso(sale.Discount)}`, [239, 68, 68], false);
+  if (hasShipping) row('Shipping Fee', peso(sale.ShippingFee), [107, 114, 128], false);
 
   doc.setDrawColor(209, 213, 219);
   doc.line(labelX, y - 2, rightX, y - 2);
   doc.setFontSize(13);
   doc.setFont('DejaVu', 'bold');
   doc.setTextColor(99, 102, 241);
-  doc.text('Grand Total', labelX, y + 3);
-  doc.text(peso(sale.Total ?? (Number(sale.Subtotal || 0) - Number(sale.Discount || 0))), rightX, y + 3, { align: 'right' });
+  doc.text('Grand Total', labelX, y + 3.5);
+  doc.text(peso(sale.Total ?? (Number(sale.Subtotal || 0) - Number(sale.Discount || 0))), rightX, y + 3.5, { align: 'right' });
 
   drawFooter(doc);
 

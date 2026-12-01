@@ -8,22 +8,32 @@ service cloud.firestore {
       return request.auth != null;
     }
     
-    // Helper: check if user is owner
+    // Helper: check if user is owner (role stored in users/{uid})
     function isOwner() {
-      return isAuth() && request.auth.uid == '6aOu6pgtNuOWfxbKGMP4UMUCcb';
+      return isAuth() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'owner';
     }
     
     // Helper: check if user is manager or above
     function isManager() {
-      return isAuth() && 
+      return isOwner() || (isAuth() &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'owner' ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager');
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager'));
     }
 
     // Products Collection — authenticated read, manager+ write
     match /products/{productId} {
       allow read: if isAuth();
+      allow create, update: if isManager();
+      allow delete: if isOwner();
+    }
+
+    // Public landing-page catalog — curated copy of inventory bottles.
+    // Only safe display fields are mirrored here (no costs, suppliers or stock).
+    match /landingCatalog/{itemId} {
+      allow read: if true;
       allow create, update: if isManager();
       allow delete: if isOwner();
     }
@@ -55,16 +65,21 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
     
-    // Resellers Collection
+    // Resellers Collection — staff manage all; a signed-in reseller may read only their own record.
     match /resellers/{resellerId} {
-      allow read: if isAuth();
+      allow read: if isManager() || (isAuth() && resource.data.Email == request.auth.token.email);
       allow create, update: if isManager();
       allow delete: if isOwner();
     }
     
-    // Sales Collection
+    // Sales Collection — staff see all; a reseller sees only sales linked to their record.
     match /sales/{saleId} {
-      allow read: if isAuth();
+      allow read: if isManager() || (
+        isAuth()
+        && (resource.data.ResellerId is string || resource.data.ResellerId is int)
+        && exists(/databases/$(database)/documents/resellers/$(resource.data.ResellerId))
+        && get(/databases/$(database)/documents/resellers/$(resource.data.ResellerId)).data.Email == request.auth.token.email
+      );
       allow create: if isManager();
       allow update, delete: if isOwner();
     }
@@ -110,6 +125,8 @@ service cloud.firestore {
     match /settings/{settingId} {
       allow read: if isAuth();
       allow write: if isOwner();
+      // Public read-only docs for the landing page (maintenance, tags, delivery photos, reseller price).
+      allow get: if settingId in ['landingMaintenance', 'landingTags', 'landingDeliveries', 'resellerPricing'];
     }
     
     // Roles can only be self-provisioned at the least-privileged level, except
@@ -119,7 +136,7 @@ service cloud.firestore {
       allow create: if isAuth()
         && request.auth.uid == userId
         && request.resource.data.keys().hasOnly(['role', 'email', 'createdAt', 'name', 'displayName'])
-        && ((request.auth.uid == '6aOu6pgtNuOWfxbKGMP4UMUCcb' && request.resource.data.role == 'owner')
+        && ((request.auth.uid == '6aOu6pgtNuOWfxbKGMP4UMUCcbf2' && request.resource.data.role == 'owner')
           || (request.auth.uid == 'qS5tyNyVFehRVleY7Y4HHScqKPu1' && request.resource.data.role == 'manager')
           || request.resource.data.role == 'employee');
       allow update: if (isAuth() && request.auth.uid == userId
@@ -135,7 +152,7 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(['timestamp', 'page'])
                     && request.resource.data.page is string
                     && request.resource.data.page.size() <= 100;
-      allow update, delete: if isAuth();
+      allow update, delete: if isManager();
     }
 
     // Analytics sub-collection (real path: analytics/pageViews/{id})
@@ -144,7 +161,7 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(['timestamp', 'page'])
                     && request.resource.data.page is string
                     && request.resource.data.page.size() <= 100;
-      allow update, delete: if isAuth();
+      allow update, delete: if isManager();
     }
     
     // Newsletter Collection
@@ -154,9 +171,15 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(['email', 'timestamp', 'source'])
                     && request.resource.data.email is string
                     && request.resource.data.email.size() <= 120;
-      allow update, delete: if isAuth();
+      allow update, delete: if isManager();
     }
     
+    // Landing page delivery / packing / transaction photos (admin-managed, public gallery).
+    match /deliverySlides/{slideId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
     // Test Collection (connection checks)
     match /test/{docId} {
       allow read: if true;
@@ -172,13 +195,15 @@ service cloud.firestore {
 
     // Orders Collection (website orders)
     match /orders/{orderId} {
-      allow read: if isAuth();
-      // Staff may create an order directly; website guests must match the strict shape below.
+      // Staff see every order; a signed-in reseller sees only orders placed with their email.
+      allow read: if isManager() || (isAuth() && resource.data.resellerEmail == request.auth.token.email);
+      // Staff may create an order directly; website guests and resellers must match the strict shape below.
       allow create: if isManager();
       allow create: if request.resource.data.keys().hasOnly([
           'customerName', 'email', 'phone', 'address', 'city', 'province', 'zipCode',
           'notes', 'items', 'subtotal', 'total', 'OrderNumber', 'counterId',
-          'orderSequence', 'status', 'createdAt', 'updatedAt'
+          'orderSequence', 'status', 'createdAt', 'updatedAt',
+          'resellerEmail', 'isReseller', 'unitPrice'
         ])
         && request.resource.data.status == 'pending'
         && request.resource.data.customerName is string
@@ -193,7 +218,12 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && request.resource.data.counterId.matches('order-[0-9]{4}')
         && getAfter(/databases/$(database)/documents/counters/$(request.resource.data.counterId)).data.orderId == orderId
-        && getAfter(/databases/$(database)/documents/counters/$(request.resource.data.counterId)).data.seq == request.resource.data.orderSequence;
+        && getAfter(/databases/$(database)/documents/counters/$(request.resource.data.counterId)).data.seq == request.resource.data.orderSequence
+        && (!('isReseller' in request.resource.data)
+            || request.resource.data.isReseller == false
+            || (isAuth()
+                && request.resource.data.resellerEmail is string
+                && request.resource.data.resellerEmail == request.auth.token.email));
       allow update: if isManager();
       allow delete: if isOwner();
     }
@@ -201,7 +231,12 @@ service cloud.firestore {
     // Audit Log Collection
     match /auditLog/{logId} {
       allow read: if isManager();
-      allow create: if isAuth();
+      allow create: if isAuth()
+        && request.resource.data.keys().hasOnly([
+          'action', 'actorUid', 'actorName', 'saleId', 'invoiceNumber', 'total', 'createdAt'
+        ])
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.action is string;
       allow update, delete: if false;
     }
   }

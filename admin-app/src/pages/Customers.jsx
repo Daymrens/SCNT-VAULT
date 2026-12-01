@@ -3,76 +3,85 @@ import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase/firebase';
 import {
   FaSearch, FaTimes, FaChevronLeft, FaChevronRight,
-  FaExclamationTriangle, FaUsers, FaEye
+  FaExclamationTriangle, FaUsers, FaEye,
 } from 'react-icons/fa';
+import {
+  ITEMS_PER_PAGE, inputStyle, btnPrimary, btnGhost, btnGhostActive, disabled,
+  modalOverlay, modalBox, cardStyle, panelHeadStyle, labelStyle, monoStyle, numStyle,
+  formatDate, formatPrice, STATUS_LABELS, STATUS_COLORS,
+} from '../ui';
 
-const ITEMS_PER_PAGE = 25;
-
-const inputStyle = {
-  width: '100%', padding: '10px 12px', borderRadius: 8,
-  border: '1px solid #e4e5dc', background: '#f3f5ef', color: '#14181f',
-  fontSize: 13, outline: 'none', transition: 'border-color 0.2s',
+const surfaceStyle = {
+  background: 'var(--panel-2)',
+  border: '1px solid var(--line)',
+  borderRadius: 'var(--r-md)',
+  padding: 16,
 };
 
-const btnPrimary = {
-  display: 'inline-flex', alignItems: 'center', gap: 6,
-  background: 'rgba(184,102,70,0.12)', color: '#b86646',
-  border: '1px solid rgba(184,102,70,0.3)', borderRadius: 8,
-  padding: '8px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer',
-  transition: 'all 0.2s',
+const cellStyle = { padding: '12px', fontSize: 12, color: 'var(--muted)' };
+const headCellStyle = {
+  padding: '12px',
+  borderBottom: '1px solid var(--line)',
+  color: 'var(--muted)',
+  fontSize: 10,
+  fontWeight: 700,
+  letterSpacing: 0.5,
+  textAlign: 'left',
+  textTransform: 'uppercase',
+  whiteSpace: 'nowrap',
 };
 
-const btnGhost = {
-  background: 'transparent', border: '1px solid #e4e5dc', borderRadius: 8,
-  padding: '6px 10px', color: '#6b7280', cursor: 'pointer',
-  display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12,
-  fontWeight: 600, transition: 'all 0.2s',
+const skeletonBar = {
+  borderRadius: 'var(--r-xs)',
+  background: 'linear-gradient(90deg, var(--line-soft) 25%, var(--panel-2) 50%, var(--line-soft) 75%)',
+  backgroundSize: '200% 100%',
+  animation: 'shimmer 1.5s infinite',
 };
 
-const btnGhostActive = {
-  ...btnGhost, background: 'rgba(184,102,70,0.12)',
-  color: '#b86646', border: '1px solid rgba(184,102,70,0.3)',
-};
-
-const modalOverlay = {
-  position: 'fixed', inset: 0, background: 'rgba(16,24,40,0.35)',
-  display: 'flex', alignItems: 'center', justifyContent: 'center',
-  zIndex: 1000, backdropFilter: 'blur(4px)',
-};
-
-const modalBox = {
-  background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 16,
-  width: '90%', maxWidth: 780, maxHeight: '85vh', overflow: 'auto',
-  boxShadow: '0 24px 48px rgba(16,24,40,0.12)',
-};
-
-const ORDER_STATUS_COLORS = {
-  pending: { bg: '#fff7e6', color: '#b45309' },
-  confirmed: { bg: '#eef4ff', color: '#2563eb' },
-  processing: { bg: 'rgba(148,163,184,0.15)', color: '#6b7280' },
-  shipped: { bg: '#eef4ff', color: '#2563eb' },
-  delivered: { bg: '#e9f9ef', color: '#15803d' },
-  cancelled: { bg: '#fdf2f2', color: '#dc2626' },
-};
-
-const ORDER_STATUS_LABELS = {
-  pending: 'Pending',
-  confirmed: 'Confirmed',
-  processing: 'Processing',
-  shipped: 'Shipped',
-  delivered: 'Delivered',
-  cancelled: 'Cancelled',
-};
-
-function formatDate(v) {
-  if (!v) return '\u2014';
-  const d = v?.toDate ? v.toDate() : new Date(v);
-  return isNaN(d) ? '\u2014' : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+function PageHeading() {
+  return (
+    <header className="ops-page-head">
+      <div>
+        <p className="ops-eyebrow">CUSTOMERS</p>
+        <h1>Customer records</h1>
+        <p className="ops-subtitle">Profiles, order history and lifetime spend.</p>
+      </div>
+    </header>
+  );
 }
 
-function formatPrice(v) {
-  const n = Number(v);
-  return isNaN(n) ? '$0.00' : `$${n.toFixed(2)}`;
+function InfoRow({ label, value, numeric, strong }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
+      <span style={{ color: 'var(--muted)', fontSize: 12, flexShrink: 0 }}>{label}</span>
+      <span style={{
+        color: strong ? 'var(--brand-ink)' : 'var(--text)',
+        fontSize: strong ? 14 : 12,
+        fontWeight: strong ? 700 : 500,
+        textAlign: 'right',
+        ...(numeric ? numStyle : {}),
+      }}>{value}</span>
+    </div>
+  );
+}
+
+function StatusBadge({ status }) {
+  const s = status || 'pending';
+  const c = STATUS_COLORS[s] || STATUS_COLORS.pending;
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', gap: 6,
+      padding: '4px 10px', borderRadius: 'var(--r-pill)',
+      fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
+      background: c.bg, color: c.color,
+    }}>
+      <span style={{
+        width: 7, height: 7, borderRadius: '50%',
+        background: c.color, flexShrink: 0,
+      }} />
+      {STATUS_LABELS[s] || s}
+    </span>
+  );
 }
 
 function getOrderTotal(o) {
@@ -132,115 +141,86 @@ function CustomerDetail({ customer, onClose }) {
     return db - da;
   });
 
+  const historyColumns = [
+    { label: 'Order No' },
+    { label: 'Date' },
+    { label: 'Total', numeric: true },
+    { label: 'Status' },
+  ];
+
   return (
     <div className="admin-modal-scrim" style={modalOverlay} onClick={onClose}>
       <div className="admin-modal-panel" style={{ ...modalBox, maxWidth: 780 }} onClick={e => e.stopPropagation()}>
-        <div style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          padding: '16px 20px', borderBottom: '1px solid #e4e5dc',
-        }}>
-          <div>
-            <h2 style={{ color: '#14181f', fontSize: 16, fontWeight: 700 }}>
-              {customer.name}
-            </h2>
-            <p style={{ color: '#6b7280', fontSize: 12, marginTop: 2 }}>
-              {customer.email}
-            </p>
+        <div style={panelHeadStyle}>
+          <div style={{ minWidth: 0 }}>
+            <h2 style={{ color: 'var(--text)', fontSize: 16, fontWeight: 600 }}>{customer.name}</h2>
+            <p style={{ color: 'var(--muted)', fontSize: 12, marginTop: 3 }}>{customer.email}</p>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#6b7280', cursor: 'pointer', fontSize: 18 }}>
+          <button type="button" onClick={onClose} aria-label="Close details" style={{
+            background: 'none', border: 'none', color: 'var(--muted)',
+            cursor: 'pointer', fontSize: 18, display: 'inline-flex', padding: 2,
+          }}>
             <FaTimes />
           </button>
         </div>
 
-        <div style={{ padding: 20 }}>
-          {/* Customer Info + Stats */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
-            <div style={{ background: '#f3f5ef', border: '1px solid #e4e5dc', borderRadius: 10, padding: 16 }}>
-              <h3 style={{ color: '#6b7280', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12 }}>
-                Customer Information
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#6b7280', fontSize: 12 }}>Name</span>
-                  <span style={{ color: '#14181f', fontSize: 12, fontWeight: 600 }}>{customer.name}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#6b7280', fontSize: 12 }}>Email</span>
-                  <span style={{ color: '#14181f', fontSize: 12 }}>{customer.email}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#6b7280', fontSize: 12 }}>Phone</span>
-                  <span style={{ color: '#14181f', fontSize: 12 }}>{customer.phone || '\u2014'}</span>
-                </div>
+        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <section style={surfaceStyle}>
+              <h3 style={{ ...labelStyle, marginBottom: 12 }}>Contact details</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+                <InfoRow label="Phone" value={customer.phone || '\u2014'} />
               </div>
-            </div>
+            </section>
 
-            <div style={{ background: '#f3f5ef', border: '1px solid #e4e5dc', borderRadius: 10, padding: 16 }}>
-              <h3 style={{ color: '#6b7280', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12 }}>
-                Purchase Summary
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#6b7280', fontSize: 12 }}>Total Orders</span>
-                  <span style={{ color: '#14181f', fontSize: 12, fontWeight: 600 }}>{customer.orders.length}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#6b7280', fontSize: 12 }}>Total Spent</span>
-                  <span style={{ color: '#b86646', fontSize: 14, fontWeight: 800 }}>{formatPrice(customer.totalSpent)}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#6b7280', fontSize: 12 }}>Last Order</span>
-                  <span style={{ color: '#14181f', fontSize: 12 }}>{formatDate(customer.lastOrder)}</span>
-                </div>
+            <section style={surfaceStyle}>
+              <h3 style={{ ...labelStyle, marginBottom: 12 }}>Purchase Summary</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+                <InfoRow label="Total Orders" value={customer.orders.length} numeric />
+                <InfoRow label="Total Spent" value={formatPrice(customer.totalSpent)} numeric strong />
+                <InfoRow label="Last Order" value={formatDate(customer.lastOrder)} numeric />
               </div>
-            </div>
+            </section>
           </div>
 
           {/* Order History */}
-          <div style={{ marginBottom: 20 }}>
-            <h3 style={{ color: '#6b7280', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12 }}>
-              Order History
-            </h3>
+          <section>
+            <h3 style={{ ...labelStyle, marginBottom: 12 }}>Order History</h3>
             <div style={{
-              background: '#f3f5ef', border: '1px solid #e4e5dc', borderRadius: 10,
-              overflow: 'hidden',
+              background: 'var(--panel-2)', border: '1px solid var(--line)',
+              borderRadius: 'var(--r-md)', overflow: 'hidden',
             }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #e4e5dc' }}>
-                    {['Order No', 'Date', 'Total', 'Status'].map(h => (
-                      <th key={h} style={{
-                        color: '#6b7280', fontSize: 11, fontWeight: 600, textTransform: 'uppercase',
-                        padding: '10px 14px', textAlign: 'left', letterSpacing: 0.5,
-                      }}>{h}</th>
+                  <tr>
+                    {historyColumns.map(col => (
+                      <th key={col.label} style={{
+                        ...headCellStyle,
+                        ...(col.numeric ? numStyle : {}),
+                        textAlign: col.numeric ? 'right' : 'left',
+                        padding: '10px 14px',
+                      }}>{col.label}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {orders.map((o, idx) => {
                     const status = o.status || 'pending';
-                    const c = ORDER_STATUS_COLORS[status] || ORDER_STATUS_COLORS.pending;
                     return (
                       <tr key={o.id || idx} style={{
-                        borderBottom: idx < orders.length - 1 ? '1px solid #eff1f4' : 'none',
+                        borderBottom: idx < orders.length - 1 ? '1px solid var(--line-soft)' : 'none',
                       }}>
-                        <td style={{ padding: '10px 14px', fontSize: 13, color: '#14181f', fontWeight: 600, fontFamily: 'monospace' }}>
+                        <td style={{ ...cellStyle, ...monoStyle, color: 'var(--text)', fontWeight: 600, padding: '10px 14px' }}>
                           {o.orderNumber || o.OrderNumber || o.id?.slice(0, 8) || '\u2014'}
                         </td>
-                        <td style={{ padding: '10px 14px', fontSize: 12, color: '#6b7280' }}>
+                        <td style={{ ...cellStyle, padding: '10px 14px' }}>
                           {formatDate(o.createdAt || o.date || o.Date)}
                         </td>
-                        <td style={{ padding: '10px 14px', fontSize: 13, color: '#14181f', fontWeight: 700 }}>
+                        <td style={{ ...cellStyle, ...numStyle, color: 'var(--text)', fontWeight: 700, padding: '10px 14px' }}>
                           {formatPrice(getOrderTotal(o))}
                         </td>
-                        <td style={{ padding: '10px 14px' }}>
-                          <span style={{
-                            display: 'inline-block', padding: '4px 10px', borderRadius: 20,
-                            fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
-                            background: c.bg, color: c.color,
-                          }}>
-                            {ORDER_STATUS_LABELS[status] || status}
-                          </span>
+                        <td style={{ ...cellStyle, padding: '10px 14px' }}>
+                          <StatusBadge status={status} />
                         </td>
                       </tr>
                     );
@@ -248,10 +228,10 @@ function CustomerDetail({ customer, onClose }) {
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <button onClick={onClose} style={btnGhost}>Close</button>
+            <button type="button" onClick={onClose} style={btnGhost}>Close</button>
           </div>
         </div>
       </div>
@@ -302,34 +282,36 @@ export default function Customers() {
 
   useEffect(() => { setPage(1); }, [search]);
 
+  const columns = [
+    { label: 'Name' },
+    { label: 'Email' },
+    { label: 'Phone' },
+    { label: 'Orders', numeric: true },
+    { label: 'Total Spent', numeric: true },
+    { label: 'Last Order' },
+    { label: 'Actions' },
+  ];
+
   if (loading) {
     return (
       <>
-        <style>{`
-          @keyframes shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-          }
-        `}</style>
-        <h1 style={{ color: '#14181f', fontWeight: 800, fontSize: 24, marginBottom: 20 }}>Customers</h1>
-        <div style={{
-          background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 12,
-          padding: 20, overflow: 'hidden',
-        }}>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} style={{
-              display: 'flex', gap: 16, padding: '12px 0',
-              borderBottom: i < 4 ? '1px solid #e4e5dc' : 'none',
-            }}>
-              {['120px', '140px', '80px', '60px', '100px', '80px', '60px'].map((w, j) => (
-                <div key={j} style={{
-                  width: w, height: 14, borderRadius: 4,
-                  background: 'linear-gradient(90deg, #eceff2 25%, #f4f6f8 50%, #eceff2 75%)',
-                  backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite',
-                }} />
-              ))}
-            </div>
-          ))}
+        <PageHeading />
+        <div style={cardStyle}>
+          <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--line-soft)' }}>
+            <div style={{ ...skeletonBar, width: 160, height: 16 }} />
+          </div>
+          <div style={{ padding: 20 }}>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} style={{
+                display: 'flex', gap: 16, padding: '12px 0',
+                borderBottom: i < 4 ? '1px solid var(--line-soft)' : 'none',
+              }}>
+                {['120px', '140px', '80px', '60px', '100px', '80px', '60px'].map((w, j) => (
+                  <div key={j} style={{ ...skeletonBar, width: w, height: 14, flexShrink: 0 }} />
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </>
     );
@@ -338,104 +320,90 @@ export default function Customers() {
   if (error) {
     return (
       <>
-        <h1 style={{ color: '#14181f', fontWeight: 800, fontSize: 24, marginBottom: 20 }}>Customers</h1>
-        <div style={{
-          background: '#ffffff', border: '1px solid #f3d6d6', borderRadius: 12,
-          padding: 32, textAlign: 'center',
-        }}>
-          <FaExclamationTriangle style={{ fontSize: 32, color: '#dc2626', marginBottom: 12 }} />
-          <p style={{ color: '#14181f', fontSize: 14, fontWeight: 600, marginBottom: 8 }}>{error}</p>
-          <button onClick={fetchOrders} style={btnPrimary}>Retry</button>
+        <PageHeading />
+        <div style={{ ...cardStyle, borderColor: 'var(--danger)', padding: 40, textAlign: 'center' }}>
+          <FaExclamationTriangle style={{ fontSize: 32, color: 'var(--danger)', marginBottom: 12 }} />
+          <p style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600, marginBottom: 16 }}>{error}</p>
+          <button type="button" onClick={fetchOrders} style={btnPrimary}>Retry</button>
         </div>
       </>
     );
   }
 
+  const prevDisabled = safePage <= 1;
+  const nextDisabled = safePage >= totalPages;
+
   return (
     <>
-      <style>{`
-        .cust-row:hover { background: rgba(13,148,136,0.04) !important; }
-        .cust-btn:hover { opacity: 0.8; }
-        .cust-input:focus { border-color: #b86646 !important; }
-      `}</style>
+      <PageHeading />
 
-      <h1 style={{ color: '#14181f', fontWeight: 800, fontSize: 24, marginBottom: 20 }}>Customers</h1>
-
-      <div style={{
-        display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 16, alignItems: 'center',
-      }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 16, alignItems: 'center' }}>
         <div style={{ flex: 1, minWidth: 200, position: 'relative' }}>
-          <FaSearch style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#6b7280', fontSize: 13 }} />
+          <FaSearch style={{
+            position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)',
+            color: 'var(--muted)', fontSize: 13,
+          }} />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search by name, email..."
-            className="cust-input"
             style={{ ...inputStyle, paddingLeft: 36 }}
           />
         </div>
       </div>
 
-      <p style={{ color: '#6b7280', fontSize: 12, marginBottom: 12 }}>
+      <p style={{ color: 'var(--muted)', fontSize: 12, marginBottom: 12 }}>
         {filtered.length} customer{filtered.length !== 1 ? 's' : ''} found
         {filtered.length > ITEMS_PER_PAGE && ` \u2014 Page ${safePage} of ${totalPages}`}
       </p>
 
       {filtered.length === 0 ? (
-        <div style={{
-          background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 12,
-          padding: 48, textAlign: 'center',
-        }}>
-          <FaUsers style={{ fontSize: 40, color: '#e4e5dc', marginBottom: 12 }} />
-          <p style={{ color: '#6b7280', fontSize: 14 }}>No customers found</p>
+        <div style={{ ...cardStyle, padding: 48, textAlign: 'center' }}>
+          <FaUsers style={{ fontSize: 40, color: 'var(--brand)', marginBottom: 12 }} />
+          <p style={{ color: 'var(--muted)', fontSize: 14 }}>No customers found</p>
         </div>
       ) : (
-        <div style={{
-          background: '#ffffff', border: '1px solid #e4e5dc', borderRadius: 12,
-          overflow: 'hidden', marginBottom: 20,
-        }}>
+        <div style={{ ...cardStyle, overflow: 'hidden', marginBottom: 20 }}>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 900 }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid #e4e5dc' }}>
-                  {['Name', 'Email', 'Phone', 'Orders', 'Total Spent', 'Last Order', 'Actions'].map(h => (
-                    <th key={h} style={{
-                      color: '#6b7280', fontSize: 11, fontWeight: 600, textTransform: 'uppercase',
-                      padding: '12px', textAlign: 'left', whiteSpace: 'nowrap', letterSpacing: 0.5,
-                    }}>{h}</th>
+                <tr>
+                  {columns.map(col => (
+                    <th key={col.label} style={{
+                      ...headCellStyle,
+                      ...(col.numeric ? numStyle : {}),
+                      textAlign: col.numeric ? 'right' : 'left',
+                    }}>{col.label}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {paged.map(c => (
-                  <tr key={c.key} className="cust-row" style={{
-                    borderBottom: '1px solid #eff1f4',
-                    transition: 'background 0.15s',
-                  }}>
-                    <td style={{ padding: '12px', fontSize: 13, fontWeight: 600, color: '#14181f' }}>
+                  <tr key={c.key} style={{ borderBottom: '1px solid var(--line-soft)' }}>
+                    <td style={{ padding: '12px', fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
                       {c.name}
                     </td>
-                    <td style={{ padding: '12px', fontSize: 12, color: '#6b7280' }}>
-                      {c.email}
-                    </td>
-                    <td style={{ padding: '12px', fontSize: 12, color: '#6b7280' }}>
-                      {c.phone || '\u2014'}
-                    </td>
-                    <td style={{ padding: '12px', fontSize: 13, color: '#14181f', fontWeight: 700, textAlign: 'center' }}>
+                    <td style={cellStyle}>{c.email}</td>
+                    <td style={cellStyle}>{c.phone || '\u2014'}</td>
+                    <td style={{ ...cellStyle, ...numStyle, color: 'var(--text)', fontWeight: 700 }}>
                       {c.orders.length}
                     </td>
-                    <td style={{ padding: '12px', fontSize: 13, color: '#b86646', fontWeight: 800 }}>
+                    <td style={{
+                      ...cellStyle, ...numStyle,
+                      color: 'var(--brand-ink)', fontWeight: 700,
+                    }}>
                       {formatPrice(c.totalSpent)}
                     </td>
-                    <td style={{ padding: '12px', fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap' }}>
+                    <td style={{ ...cellStyle, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                       {formatDate(c.lastOrder)}
                     </td>
-                    <td style={{ padding: '12px' }}>
-                      <button onClick={() => setSelectedCustomer(c)} className="cust-btn" style={{
-                        background: 'rgba(13,148,136,0.1)', color: '#b86646',
-                        border: 'none', borderRadius: 6, padding: '5px 10px', cursor: 'pointer',
-                        fontSize: 12, transition: 'opacity 0.2s', display: 'inline-flex', alignItems: 'center', gap: 4,
-                      }} title="View Details">
+                    <td style={cellStyle}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCustomer(c)}
+                        style={{ ...btnGhost, padding: '5px 10px' }}
+                        title="View details"
+                      >
                         <FaEye /> View
                       </button>
                     </td>
@@ -451,9 +419,11 @@ export default function Customers() {
       {totalPages > 1 && (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 8 }}>
           <button
+            type="button"
             onClick={() => setPage(p => Math.max(1, p - 1))}
-            disabled={safePage <= 1}
-            style={{ ...btnGhost, opacity: safePage <= 1 ? 0.4 : 1, cursor: safePage <= 1 ? 'default' : 'pointer' }}
+            disabled={prevDisabled}
+            style={disabled(btnGhost, prevDisabled)}
+            aria-label="Previous page"
           >
             <FaChevronLeft />
           </button>
@@ -466,16 +436,21 @@ export default function Customers() {
             }, [])
             .map((n, i) => (
               n === '...' ? (
-                <span key={'e' + i} style={{ color: '#6b7280', fontSize: 13, padding: '0 4px' }}>{'\u2026'}</span>
+                <span key={'e' + i} style={{
+                  color: 'var(--muted)', fontSize: 13, padding: '0 4px',
+                  fontVariantNumeric: 'tabular-nums',
+                }}>{'\u2026'}</span>
               ) : (
                 <button
                   key={n}
+                  type="button"
                   onClick={() => setPage(n)}
                   style={{
                     ...btnGhost,
                     ...(n === safePage ? btnGhostActive : {}),
                     minWidth: 36, justifyContent: 'center',
                   }}
+                  aria-current={n === safePage ? 'page' : undefined}
                 >
                   {n}
                 </button>
@@ -483,9 +458,11 @@ export default function Customers() {
             ))
           }
           <button
+            type="button"
             onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-            disabled={safePage >= totalPages}
-            style={{ ...btnGhost, opacity: safePage >= totalPages ? 0.4 : 1, cursor: safePage >= totalPages ? 'default' : 'pointer' }}
+            disabled={nextDisabled}
+            style={disabled(btnGhost, nextDisabled)}
+            aria-label="Next page"
           >
             <FaChevronRight />
           </button>

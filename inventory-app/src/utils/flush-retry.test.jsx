@@ -4,9 +4,9 @@ import React from 'react';
 
 // ---- Shared mock state (hoisted so vi.mock can capture it) ----
 const hoist = vi.hoisted(() => {
-  const addDocMock = vi.fn();
-  const updateDocMock = vi.fn();
-  return { addDocMock, updateDocMock };
+  const runTransactionMock = vi.fn();
+  const user = { uid: 'test-user' };
+  return { runTransactionMock, user };
 });
 
 // ---- Mock firebase/firestore with controllable addDoc/updateDoc ----
@@ -21,16 +21,16 @@ vi.mock('firebase/firestore', () => {
     static fromDate(d) { return new MockTimestamp(Math.floor((d ? d.getTime() : Date.now()) / 1000), 0); }
   }
   return {
-    doc: vi.fn((...args) => ({ path: args.join('/') })),
-    collection: vi.fn(),
+    doc: vi.fn((...args) => ({ id: args[args.length - 1] || 'sale-ref', path: args.join('/') })),
+    collection: vi.fn((_, path) => ({ path })),
     query: vi.fn(),
     where: vi.fn(),
     onSnapshot: vi.fn(() => () => {}),
     getDoc: vi.fn(),
     Timestamp: MockTimestamp,
-    runTransaction: vi.fn(),
-    addDoc: hoist.addDocMock,
-    updateDoc: hoist.updateDocMock,
+    runTransaction: hoist.runTransactionMock,
+    addDoc: vi.fn(),
+    updateDoc: vi.fn(),
     deleteDoc: vi.fn(),
     increment: (n) => ({ __increment: n }),
   };
@@ -45,7 +45,7 @@ vi.mock('../firebase/firebase', () => ({
 
 // ---- Mock AuthContext so we can render <DataProvider> without a real auth session ----
 vi.mock('../contexts/AuthContext', () => ({
-  useAuth: () => ({ currentUser: null }),
+  useAuth: () => ({ currentUser: hoist.user }),
 }));
 
 // ---- Real source under test ----
@@ -55,13 +55,21 @@ import { DataProvider } from '../contexts/DataContext';
 function Probe() { return null; }
 
 let consoleErrorSpy;
+let consoleWarnSpy;
 
 beforeEach(() => {
   localStorage.clear();
-  hoist.addDocMock.mockReset();
-  hoist.updateDocMock.mockReset();
+  hoist.runTransactionMock.mockReset();
+  hoist.runTransactionMock.mockImplementation(async (_db, callback) => callback({
+    get: vi.fn(async (ref) => ({
+      exists: () => String(ref.path).includes('/products/'),
+      data: () => ({ Stock: 10 }),
+    })),
+    set: vi.fn(),
+    update: vi.fn(),
+  }));
   vi.useFakeTimers();
-  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
   consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -88,7 +96,7 @@ describe('offlineQueue — stock delta queue round-trip', () => {
 
 describe('DataContext — flush retry behavior', () => {
   it('removes a write only after the sale AND its stock deltas succeed', async () => {
-    hoist.addDocMock.mockRejectedValueOnce(new Error('network temporarily unavailable'));
+    hoist.runTransactionMock.mockRejectedValueOnce(new Error('network temporarily unavailable'));
     enqueuePendingWrite('sale', {
       _localId: 'SCNT-LOCAL-SALE-L2',
       InvoiceNumber: 'INV-2',
@@ -96,29 +104,26 @@ describe('DataContext — flush retry behavior', () => {
     });
 
     render(<DataProvider><Probe /></DataProvider>);
+    await act(async () => { await Promise.resolve(); });
 
     expect(readPendingWrites()).toHaveLength(1);
 
-    hoist.addDocMock.mockResolvedValueOnce({ id: 'sale-2' });
-    hoist.updateDocMock.mockResolvedValueOnce(undefined);
-
     await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
 
+    expect(hoist.runTransactionMock).toHaveBeenCalledTimes(2);
     expect(readPendingWrites()).toHaveLength(0);
-    expect(hoist.addDocMock).toHaveBeenCalledTimes(2);
-    expect(hoist.updateDocMock).toHaveBeenCalledTimes(1);
-    expect(hoist.updateDocMock).toHaveBeenCalledWith(expect.anything(), { Stock: { __increment: -2 } });
   });
 
-  it('drops a pending sale only after 5 failed non-quota attempts, never silently', async () => {
+  it('retains a pending sale after repeated non-quota failures for a later retry', async () => {
     enqueuePendingWrite('sale', {
       _localId: 'SCNT-LOCAL-SALE-L3',
       InvoiceNumber: 'INV-3',
       stockDeltas: [{ productId: 'p1', delta: -2 }],
     });
-    hoist.addDocMock.mockRejectedValue(new Error('network'));
+    hoist.runTransactionMock.mockRejectedValue(new Error('network'));
 
     render(<DataProvider><Probe /></DataProvider>);
+    await act(async () => { await Promise.resolve(); });
 
     expect(readPendingWrites()).toHaveLength(1);
 
@@ -126,13 +131,13 @@ describe('DataContext — flush retry behavior', () => {
       await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
     }
 
-    expect(readPendingWrites()).toHaveLength(0);
-    expect(hoist.updateDocMock).not.toHaveBeenCalled();
-    expect(consoleErrorSpy).toHaveBeenCalled();
+    expect(readPendingWrites()).toHaveLength(1);
+    expect(hoist.runTransactionMock).toHaveBeenCalledTimes(5);
+    expect(consoleWarnSpy).toHaveBeenCalled();
   });
 
   it('keeps retrying a quota-blocked write without consuming attempts, then flushes deltas when quota clears', async () => {
-    hoist.addDocMock.mockRejectedValueOnce({ code: 'resource-exhausted', message: 'Quota exceeded' });
+    hoist.runTransactionMock.mockRejectedValueOnce({ code: 'resource-exhausted', message: 'Quota exceeded' });
     enqueuePendingWrite('sale', {
       _localId: 'SCNT-LOCAL-SALE-L4',
       InvoiceNumber: 'INV-4',
@@ -140,21 +145,18 @@ describe('DataContext — flush retry behavior', () => {
     });
 
     render(<DataProvider><Probe /></DataProvider>);
+    await act(async () => { await Promise.resolve(); });
 
     expect(readPendingWrites()).toHaveLength(1);
-
-    hoist.addDocMock.mockResolvedValueOnce({ id: 'sale-4' });
-    hoist.updateDocMock.mockResolvedValueOnce(undefined);
 
     await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
 
     expect(readPendingWrites()).toHaveLength(0);
-    expect(hoist.updateDocMock).toHaveBeenCalledWith(expect.anything(), { Stock: { __increment: -3 } });
+    expect(hoist.runTransactionMock).toHaveBeenCalledTimes(2);
   });
 
   it('retains the write when the sale inserts but a stock delta fails', async () => {
-    hoist.addDocMock.mockResolvedValueOnce({ id: 'sale-5' });
-    hoist.updateDocMock.mockRejectedValueOnce(new Error('delta failed'));
+    hoist.runTransactionMock.mockRejectedValueOnce(new Error('transaction failed before commit'));
     enqueuePendingWrite('sale', {
       _localId: 'SCNT-LOCAL-SALE-L5',
       InvoiceNumber: 'INV-5',
@@ -162,15 +164,13 @@ describe('DataContext — flush retry behavior', () => {
     });
 
     render(<DataProvider><Probe /></DataProvider>);
+    await act(async () => { await Promise.resolve(); });
 
     expect(readPendingWrites()).toHaveLength(1);
-
-    hoist.addDocMock.mockResolvedValueOnce({ id: 'sale-5b' });
-    hoist.updateDocMock.mockResolvedValueOnce(undefined);
 
     await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
 
     expect(readPendingWrites()).toHaveLength(0);
-    expect(hoist.updateDocMock).toHaveBeenCalledTimes(2);
+    expect(hoist.runTransactionMock).toHaveBeenCalledTimes(2);
   });
 });

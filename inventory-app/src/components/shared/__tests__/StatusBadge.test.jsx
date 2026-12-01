@@ -15,9 +15,9 @@ describe('StatusBadge', () => {
     expect(screen.getByText('In Stock')).toBeInTheDocument();
   });
 
-  it('maps success statuses to teal styling', () => {
+  it('maps success statuses to success styling', () => {
     render(<StatusBadge status="received" />);
-    expect(screen.getByText('received').getAttribute('style')).toContain('var(--accent)');
+    expect(screen.getByText('received').getAttribute('style')).toContain('var(--success)');
   });
 
   it('maps warning statuses to amber styling', () => {

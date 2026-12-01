@@ -276,6 +276,11 @@ window.addEventListener('DOMContentLoaded', function() {// Access perfumesData 
     filteredPerfumes = [...perfumesData].sort((a, b) => a.Name.localeCompare(b.Name));displayPerfumes(filteredPerfumes, currentPage);
     updatePagination(filteredPerfumes.length, currentPage);});
 
+// Inventory catalog changed — re-apply current filters and re-render the grid.
+window.addEventListener('catalogUpdated', function() {
+    applyFilters();
+});
+
 // Modal event listeners
 document.querySelectorAll('.close-modal').forEach(closeBtn => {
     closeBtn.addEventListener('click', function() {

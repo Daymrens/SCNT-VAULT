@@ -1,710 +1,1547 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SCNT Vault - Premium Perfumes</title>
-    <meta name="description" content="Authentic perfumes at ₱220. Over 100+ fragrances to choose from. SCNT Vault delivers nationwide in the Philippines.">
-    <meta name="keywords" content="perfume Philippines, authentic perfume, affordable perfume, SCNT Vault, pabango, reseller perfume">
-    <meta name="author" content="SCNT Vault">
-    <meta name="theme-color" content="#1a1a1a">
-    <link rel="canonical" href="https://scnt-vault.web.app/">
-    <link rel="icon" type="image/png" href="scnt-vault-logo.png">
-    <link rel="apple-touch-icon" href="scnt-vault-logo.png">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="SCNT Vault">
-    <meta property="og:title" content="SCNT Vault - Premium Perfumes at ₱220">
-    <meta property="og:description" content="Authentic perfumes at ₱220. Over 100+ fragrances to choose from. Nationwide delivery in the Philippines.">
-    <meta property="og:image" content="https://scnt-vault.web.app/scnt-vault-logo.png">
-    <meta property="og:url" content="https://scnt-vault.web.app/">
-    <meta property="og:locale" content="en_PH">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="SCNT Vault - Premium Perfumes at ₱220">
-    <meta name="twitter:description" content="Authentic perfumes at ₱220. Over 100+ fragrances to choose from.">
-    <meta name="twitter:image" content="https://scnt-vault.web.app/scnt-vault-logo.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=3">
-    <link rel="stylesheet" href="cart-styles.css?v=3">
-    <link rel="preload" as="image" href="scnt-vault-logo.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <meta name="description" content="Find your next everyday fragrance with SCNT Vault. Explore 85 ml oil-based perfumes for ₱220 each.">
+  <title>SCNT Vault — Find your after hours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="canonical" href="https://scnt-vault.web.app/">
+  <link rel="icon" type="image/png" href="/scnt-vault-logo.png">
+  <link rel="apple-touch-icon" href="/scnt-vault-logo.png">
+  <link rel="stylesheet" href="/glass-grain.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="logo">SCNT Vault</div>
-            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="22" height="22">
-                    <line class="hamburger-line top" x1="3" y1="6" x2="21" y2="6"/>
-                    <line class="hamburger-line middle" x1="3" y1="12" x2="21" y2="12"/>
-                    <line class="hamburger-line bottom" x1="3" y1="18" x2="21" y2="18"/>
-                </svg>
-            </button>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#perfumes">Perfumes</a></li>
-                <li><a href="#resellers">Resellers</a></li>
-                <li><a href="#contact">Contact</a></li>
-                <li><a href="#" id="navCartBtn" class="nav-cart-link">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" style="vertical-align: -4px;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-                    <span class="nav-cart-count" id="navCartCount">0</span>
-                </a></li>
-            </ul>
-        </div>
-    </nav>
-    <div class="mobile-menu-backdrop" id="mobileMenuBackdrop"></div>
+  <div class="ambient ambient--mint" aria-hidden="true"></div>
+  <div class="ambient ambient--rose" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
 
-    <section id="home" class="hero">
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <div class="hero-badge">Premium Fragrances</div>
-            <img src="scnt-vault-logo.png" alt="SCNT Vault" class="hero-logo">
-            <h1 class="hero-title">Discover Your Signature Scent</h1>
-            <p class="hero-subtitle">Authentic perfumes at ₱220 • Over 100+ fragrances to choose from</p>
-            <div class="hero-cta-group">
-                <a href="#perfumes" class="btn btn-primary hero-btn">
-                    <span>Explore Collection</span>
-                    <span class="btn-icon">→</span>
-                </a>
-            </div>
-            <div class="hero-stats">
-                <div class="stat-item">
-                    <span class="stat-number">100+</span>
-                    <span class="stat-label">Perfumes</span>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat-item">
-                    <span class="stat-number">100%</span>
-                    <span class="stat-label">Authentic</span>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat-item">
-                    <span class="stat-number">₱220</span>
-                    <span class="stat-label">Fixed Price</span>
-                </div>
-            </div>
-        </div>
-        <div class="hero-scroll-indicator">
-            <span>Scroll to explore</span>
-            <div class="scroll-arrow">↓</div>
-        </div>
-    </section>
-
-    <!-- Hero Features Section -->
-    <section class="hero-features-section">
-        <div class="container">
-            <div class="hero-features">
-                <div class="feature-item" data-reveal="up" data-reveal-delay="1">
-                    <div class="feature-icon-wrapper">
-                        <svg class="feature-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l2 4H6l2-4z"/><rect x="6" y="6" width="12" height="14" rx="2"/><line x1="12" y1="10" x2="12" y2="14"/></svg>
-                    </div>
-                    <h4>Oil-Based</h4>
-                    <p>Premium quality formula</p>
-                </div>
-                <div class="feature-item" data-reveal="up" data-reveal-delay="2">
-                    <div class="feature-icon-wrapper">
-                        <svg class="feature-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    </div>
-                    <h4>Long-Lasting</h4>
-                    <p>6-8 hours fragrance</p>
-                </div>
-                <div class="feature-item" data-reveal="up" data-reveal-delay="3">
-                    <div class="feature-icon-wrapper">
-                        <svg class="feature-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    </div>
-                    <h4>Authentic Scents</h4>
-                    <p>100% genuine fragrances</p>
-                </div>
-                <div class="feature-item" data-reveal="up" data-reveal-delay="4">
-                    <div class="feature-icon-wrapper">
-                        <svg class="feature-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4-4 8-7.5 8-12a8 8 0 0 0-16 0c0 4.5 4 8 8 12z"/><circle cx="12" cy="10" r="3"/></svg>
-                    </div>
-                    <h4>Skin-Friendly</h4>
-                    <p>Safe for all skin types</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="resellers" class="resellers">
-        <div class="container">
-            <h2 data-reveal="up">Reseller Package</h2>
-            <p class="reseller-description" data-reveal="up">Contact us for more details on the best package to start.</p>
-            
-            <div class="reseller-packages">
-                <div class="package-card" data-reveal="left" data-reveal-delay="1">
-                    <div class="package-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                    </div>
-                    <h3>Package 1</h3>
-                    <div class="package-bottles">10 Bottles</div>
-                    <p class="package-description">Includes:</p>
-                    <ul class="package-features">
-                        <li>3 Testers</li>
-                        <li>Bottle Pouch</li>
-                    </ul>
-                    <div class="package-price">₱ ****</div>
-                    <a href="#contact" class="btn package-btn">Get Started</a>
-                </div>
-
-                <div class="package-card featured-package" data-reveal="scale" data-reveal-delay="2">
-                    <div class="package-badge">MOST POPULAR</div>
-                    <div class="package-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                    </div>
-                    <h3>Package 2</h3>
-                    <div class="package-bottles">15 Bottles</div>
-                    <p class="package-description">Includes:</p>
-                    <ul class="package-features">
-                       <li>5 Testers</li>
-                        <li>Bottle Pouch</li>
-                    </ul>
-                    <div class="package-price">₱ ****</div>
-                    <a href="#contact" class="btn package-btn">Get Started</a>
-                </div>
-
-                <div class="package-card" data-reveal="right" data-reveal-delay="3">
-                    <div class="package-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                    </div>
-                    <h3>Package 3</h3>
-                    <div class="package-bottles">25 Bottles</div>
-                    <p class="package-description">Includes:</p>
-                    <ul class="package-features">
-                        <li>8 Testers</li>
-                        <li>Bottle Pouch</li>
-                    </ul>
-                    <div class="package-price">₱ ****</div>
-                    <a href="#contact" class="btn package-btn">Get Started</a>
-                </div>
-            </div>
-            
-            <p class="package-note">Price may change for selected variants</p>
-            
-            <div class="reseller-contact-info">
-                <div class="contact-item" data-reveal="left">
-                    <span class="contact-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                    </span>
-                    <div>
-                        <strong>Contact Information</strong>
-                        <p>+63 991 732 8593</p>
-                    </div>
-                </div>
-                <div class="contact-item" data-reveal="right">
-                    <span class="contact-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    </span>
-                    <div>
-                        <strong>More Information</strong>
-                        <p><a href="https://www.scnt-vault.firebaseapp.com" target="_blank">www.scnt-vault.firebaseapp.com</a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="perfumes" class="perfumes">
-        <div class="container">
-            <div class="section-header-main" data-reveal="up">
-                <span class="section-badge-main">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" style="vertical-align: -2px; margin-right: 4px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-                    Explore
-                </span>
-                <h2>Our Collection</h2>
-                <p class="section-subtitle-main">Find your perfect fragrance from our curated selection of premium perfumes</p>
-            </div>
-            
-            <div class="product-availability-notice">
-                <span class="notice-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                </span>
-                <p><strong>Product Availability:</strong> Not all items are in stock. Some perfumes may be available for pre-order. Add to cart to check availability and we'll confirm with you!</p>
-            </div>
-            
-            <div class="view-toggle">
-                <button class="view-btn active" data-view="grid">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                    <span>Grid</span>
-                </button>
-                <button class="view-btn" data-view="list">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-                    <span>List</span>
-                </button>
-            </div>
-            
-            <div class="filter-container">
-                <div class="search-container">
-                    <span class="search-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    </span>
-                    <input type="text" id="perfumeSearch" placeholder="Search by name or scent..." class="search-bar">
-                    <button class="voice-search-btn" id="voiceSearchBtn" title="Voice Search">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-                    </button>
-                </div>
-                <div class="category-container">
-                    <label class="filter-label">Category:</label>
-                    <select id="categoryFilter" class="category-filter">
-                        <option value="all">All Categories</option>
-                        <option value="Women">Women</option>
-                        <option value="Men">Men</option>
-                        <option value="Unisex">Unisex</option>
-                    </select>
-                </div>
-                <div class="sort-container">
-                    <label class="filter-label">Sort:</label>
-                    <select id="sortFilter" class="sort-filter">
-                        <option value="name-az" selected>Name: A to Z</option>
-                        <option value="name-za">Name: Z to A</option>
-                        <option value="popular">Most Popular</option>
-                        <option value="default">Default</option>
-                    </select>
-                </div>
-            </div>
-            
-
-            
-            <div class="results-info">
-                <span id="resultsCount">Showing all perfumes</span>
-                <button id="clearFilters" class="clear-btn" style="display: none;">
-                    <span>✕</span>
-                    <span>Clear Filters</span>
-                </button>
-            </div>
-            
-            <div class="perfume-grid" id="perfumeGrid">
-                <!-- Perfumes will be loaded dynamically from JSON -->
-            </div>
-            <div class="pagination">
-                <button id="prevBtn" class="pagination-btn">← Previous</button>
-                <span id="pageInfo" class="page-info">Page 1 of 1</span>
-                <button id="nextBtn" class="pagination-btn">Next →</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Modal for expanded perfume view -->
-    <div id="perfumeModal" class="modal">
-        <div class="modal-content">
-            <span class="close-modal">&times;</span>
-            <div class="modal-body">
-                <div class="modal-image-container">
-                    <div id="modalImage" class="modal-image"></div>
-                </div>
-                <div class="modal-info">
-                    <h2 id="modalName"></h2>
-                    <p class="modal-brand" id="modalBrand"></p>
-                    <p class="modal-category" id="modalCategory"></p>
-                    <p class="modal-gender" id="modalGender"></p>
-                    <p class="modal-size" id="modalSize"></p>
-                    
-                    <!-- Scent Notes -->
-                    <div class="scent-notes" id="scentNotes">
-                        <h3>Scent Profile</h3>
-                        <div class="scent-pyramid">
-                            <div class="scent-layer top-notes">
-                                <span class="layer-label">Top Notes</span>
-                                <span class="layer-content" id="topNotes">Citrus, Bergamot</span>
-                            </div>
-                            <div class="scent-layer middle-notes">
-                                <span class="layer-label">Heart Notes</span>
-                                <span class="layer-content" id="middleNotes">Jasmine, Rose</span>
-                            </div>
-                            <div class="scent-layer base-notes">
-                                <span class="layer-label">Base Notes</span>
-                                <span class="layer-content" id="baseNotes">Musk, Vanilla</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <p class="modal-price" id="modalPrice"></p>
-                    <div class="modal-actions">
-                        <button class="btn add-to-cart-btn" id="addToCartModal">🛒 Add to Cart</button>
-                        <button class="btn share-btn" id="shareBtn">Share</button>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Similar Products Section -->
-            <div class="similar-products" id="similarProducts">
-                <h3>You May Also Like</h3>
-                <div class="similar-products-grid" id="similarProductsGrid"></div>
-            </div>
-        </div>
-    </div>
-
-
-
-    <!-- Social Media Section -->
-    <section class="social-media-section">
-        <div class="container">
-            <div class="social-content">
-                <div class="social-header" data-reveal="up">
-                    <h2>Connect With Us</h2>
-                    <p class="social-subtitle">Follow us on social media for exclusive deals, new arrivals, and fragrance tips!</p>
-                </div>
-                <div class="social-links-container">
-                    <a href="https://facebook.com/scntvault" target="_blank" rel="noopener noreferrer" class="social-link facebook" data-reveal="left" data-reveal-delay="1">
-                        <div class="social-icon-wrapper">
-                            <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                            </svg>
-                        </div>
-                        <div class="social-info">
-                            <span class="social-name">Facebook</span>
-                            <span class="social-handle">@scntvault</span>
-                        </div>
-                    </a>
-                    <a href="https://instagram.com/scntvault" target="_blank" rel="noopener noreferrer" class="social-link instagram" data-reveal="up" data-reveal-delay="2">
-                        <div class="social-icon-wrapper">
-                            <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                            </svg>
-                        </div>
-                        <div class="social-info">
-                            <span class="social-name">Instagram</span>
-                            <span class="social-handle">@scntvault</span>
-                        </div>
-                    </a>
-                    <a href="https://tiktok.com/@scntvault" target="_blank" rel="noopener noreferrer" class="social-link tiktok" data-reveal="right" data-reveal-delay="3">
-                        <div class="social-icon-wrapper">
-                            <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
-                            </svg>
-                        </div>
-                        <div class="social-info">
-                            <span class="social-name">TikTok</span>
-                            <span class="social-handle">@scntvault</span>
-                        </div>
-                    </a>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- Recently Viewed Section -->
-    <section id="recentlyViewedSection" class="recently-viewed-section" style="display: none;">
-        <div class="container">
-            <h2 data-reveal="up">Recently Viewed</h2>
-            <div class="recently-viewed-carousel-container">
-                <button class="recently-viewed-nav prev" id="recentlyViewedPrev" aria-label="Previous">‹</button>
-                <div class="recently-viewed-grid" id="recentlyViewedGrid"></div>
-                <button class="recently-viewed-nav next" id="recentlyViewedNext" aria-label="Next">›</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Cart Panel -->
-    <div id="cartPanel" class="cart-panel">
-        <div class="cart-header">
-            <h3>Shopping Cart</h3>
-            <span class="close-cart">&times;</span>
-        </div>
-        <div id="cartItems" class="cart-items">
-            <p class="empty-cart">Your cart is empty</p>
-        </div>
-        <div id="cartSummary" class="cart-summary" style="display: none;">
-            <div class="cart-notice">
-                <span class="notice-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                </span>
-                <p><strong>Note:</strong> Some items may be pre-order. We'll confirm availability and details with you.</p>
-            </div>
-            <div class="cart-total">
-                <span>Subtotal:</span>
-                <span id="cartSubtotal">₱0</span>
-            </div>
-            <div class="cart-total grand-total">
-                <span>Total:</span>
-                <span id="cartTotal">₱0</span>
-            </div>
-            <button class="btn checkout-btn" id="checkoutBtn" onclick="if(typeof openCheckout === 'function') openCheckout();">Proceed to Checkout</button>
-        </div>
-    </div>
-
-    <!-- Checkout Modal -->
-    <div id="checkoutModal" class="modal checkout-modal">
-        <div class="modal-content checkout-modal-content">
-            <span class="close-modal close-checkout">&times;</span>
-            <h2>Checkout</h2>
-            
-            <div class="checkout-notice">
-                <div class="notice-header">
-                    <span class="notice-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                    </span>
-                    <strong>Order Request Notice</strong>
-                </div>
-                <p>This checkout sends your order request to us. We will:</p>
-                <ul>
-                    <li>✓ Check product availability (some items may be pre-order)</li>
-                    <li>✓ Confirm order details with you</li>
-                    <li>✓ Provide payment instructions</li>
-                    <li>✓ Arrange delivery once confirmed</li>
-                </ul>
-                <p class="notice-footer">You are <strong>not</strong> making a direct purchase. We'll contact you to finalize your order.</p>
-            </div>
-
-
-            <form id="checkoutForm" class="checkout-form">
-                <div class="form-section">
-                    <h3>Contact Information</h3>
-                    <input type="text" name="fullName" placeholder="Full Name *" required>
-                    <input type="email" name="email" placeholder="Email Address *" required>
-                    <input type="tel" name="phone" placeholder="Phone Number *" required>
-                </div>
-                
-                <div class="form-section">
-                    <h3>Shipping Address</h3>
-                    <input type="text" name="address" placeholder="Street Address *" required>
-                    <input type="text" name="city" placeholder="City *" required>
-                    <input type="text" name="province" placeholder="Province *" required>
-                    <input type="text" name="zipCode" placeholder="Zip Code *" required>
-                </div>
-                
-                <div class="form-section">
-                    <h3>Additional Notes</h3>
-                    <textarea name="notes" placeholder="Order notes (optional)" rows="3"></textarea>
-                </div>
-                
-                <div class="checkout-summary">
-                    <h3>Order Summary</h3>
-                    <div id="checkoutItems"></div>
-                    <div class="checkout-totals">
-                        <div class="checkout-total-row">
-                            <span>Subtotal:</span>
-                            <span id="checkoutSubtotal">₱0</span>
-                        </div>
-                        <div class="checkout-total-row grand-total">
-                            <span>Total:</span>
-                            <span id="checkoutTotal">₱0</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <button type="submit" class="btn place-order-btn">Place Order</button>
-            </form>
-        </div>
-    </div>
-
-    
-
-    <!-- Chat Bot Widget -->
-    <div id="chatWidget" class="chat-widget">
-        <div class="chat-header">
-            <h4>SCNT Assistant</h4>
-            <button class="close-chat" id="closeChat">×</button>
-        </div>
-        <div class="chat-messages" id="chatMessages">
-            <div class="bot-message">
-                <p>Hi! I'm your SCNT Vault assistant. How can I help you today?</p>
-                <div class="quick-replies">
-                    <button class="quick-reply" data-message="Show me popular perfumes">Popular perfumes</button>
-                    <button class="quick-reply" data-message="What's on sale?">Sales</button>
-                    <button class="quick-reply" data-message="Help me choose">Help me choose</button>
-                </div>
-            </div>
-        </div>
-        <div class="chat-input-container">
-            <input type="text" id="chatInput" placeholder="Type your message...">
-            <button id="sendChatBtn">Send</button>
-        </div>
-    </div>
-
-    <!-- Quick Actions Menu -->
-    <div class="quick-actions-menu" id="quickActionsMenu">
-        <!-- Cart Button -->
-    <button id="cartBtn" class="cart-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" style="vertical-align: -4px;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-        <span id="cartCount">0</span>
+  <header class="site-header">
+    <a class="wordmark" href="#home" aria-label="SCNT Vault home">SCNT</a>
+    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">
+      <span></span><span></span>
     </button>
-    </div>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a href="#socials">Socials</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#contact">Contact</a>
+      <a href="#resellers">Resellers</a>
+      <a class="nav-cta" href="#vault">Shop scents</a>
+    </nav>
+    <button class="cart-toggle" id="cart-toggle" type="button" aria-label="Open bag" aria-controls="cart-drawer" aria-expanded="false">Bag <span class="cart-toggle-count" id="cart-count" aria-live="polite">0</span></button>
+  </header>
 
-
-    <!-- FAQ Section -->
-    <section class="faq-section">
-        <div class="container">
-            <h2 data-reveal="up">Frequently Asked Questions</h2>
-            <div class="faq-grid">
-                <div class="faq-item" data-reveal="up" data-reveal-delay="1">
-                    <button class="faq-question">
-                        <span>How long does the perfume last?</span>
-                        <span class="faq-icon">+</span>
-                    </button>
-                    <div class="faq-answer">
-                        <p>Our perfumes typically last 6-8 hours on the skin. Longevity depends on skin type, application method, and environmental factors. For best results, apply to pulse points and moisturized skin.</p>
-                    </div>
-                </div>
-                <div class="faq-item" data-reveal="up" data-reveal-delay="2">
-                    <button class="faq-question">
-                        <span>How should I apply perfume?</span>
-                        <span class="faq-icon">+</span>
-                    </button>
-                    <div class="faq-answer">
-                        <p>Apply to pulse points: wrists, neck, behind ears, and inner elbows. Don't rub wrists together as it breaks down the fragrance. Spray from 6-8 inches away. Apply to moisturized skin for better longevity.</p>
-                    </div>
-                </div>
-                <div class="faq-item" data-reveal="up" data-reveal-delay="3">
-                    <button class="faq-question">
-                        <span>How should I store my perfume?</span>
-                        <span class="faq-icon">+</span>
-                    </button>
-                    <div class="faq-answer">
-                        <p>Store in a cool, dry place away from direct sunlight and heat. Keep the bottle closed when not in use. Avoid storing in bathrooms due to humidity. Proper storage can extend shelf life to 3-5 years.</p>
-                    </div>
-                </div>
-                <div class="faq-item" data-reveal="up" data-reveal-delay="4">
-                    <button class="faq-question">
-                        <span>What size bottles do you offer?</span>
-                        <span class="faq-icon">+</span>
-                    </button>
-                    <div class="faq-answer">
-                        <p>We offer 85ml bottle. Priced at ₱220. Check individual product pages for available sizes.</p>
-                    </div>
-                </div>
-                <div class="faq-item" data-reveal="up" data-reveal-delay="5">
-                    <button class="faq-question">
-                        <span>Do you offer samples?</span>
-                        <span class="faq-icon">+</span>
-                    </button>
-                    <div class="faq-answer">
-                        <p>Yes! We offer sample vials for ₱50 each. Perfect for trying before committing to a full bottle. Contact us to request specific samples.</p>
-                    </div>
-                </div>
-                <div class="faq-item" data-reveal="up" data-reveal-delay="6">
-                    <button class="faq-question">
-                        <span>Are your perfumes authentic?</span>
-                        <span class="faq-icon">+</span>
-                    </button>
-                    <div class="faq-answer">
-                        <p>Absolutely! All our perfumes are 100% authentic and sourced directly from authorized distributors. We guarantee quality and authenticity on every purchase.</p>
-                    </div>
-                </div>
-            </div>
+  <main id="home">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span>Lock in your Aura</p>
+        <h1 id="hero-title">SCNT<br><em>Vault.</em></h1>
+        <p class="hero-description">Oil-based everyday perfumes, 85 ml for ₱220 each. Find the scent that feels like today.</p>
+        <div class="hero-actions">
+          <a class="button button--light" href="#vault">Explore the collection <span aria-hidden="true">↓</span></a>
         </div>
+      </div>
+
+      <div class="hero-art" aria-label="SCNT Vault perfume bottle">
+        <div class="hero-orbit hero-orbit--one" aria-hidden="true"></div>
+        <div class="hero-orbit hero-orbit--two" aria-hidden="true"></div>
+        <img class="hero-bottle is-active" src="/glass-grain-assets/eau-de-parfum.png" alt="SCNT Vault Eau de Parfum, an 85 ml fragrance" fetchpriority="high">
+      </div>
+      <a class="scroll-cue" href="#vault"><span>Scroll to explore</span><span class="scroll-line" aria-hidden="true"></span></a>
     </section>
 
-    <!-- Review Modal -->
-    <div id="reviewModal" class="modal">
-        <div class="modal-content review-modal-content">
-            <span class="close-modal close-review">&times;</span>
-            <h2>Write a Review</h2>
-            <form id="reviewForm" class="review-form">
-                <div class="rating-input">
-                    <label>Your Rating:</label>
-                    <div class="star-rating">
-                        <span class="star" data-rating="1">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        </span>
-                        <span class="star" data-rating="2">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        </span>
-                        <span class="star" data-rating="3">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        </span>
-                        <span class="star" data-rating="4">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        </span>
-                        <span class="star" data-rating="5">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        </span>
-                    </div>
-                    <input type="hidden" id="ratingValue" required>
-                </div>
-                <input type="text" id="reviewerName" placeholder="Your Name" required>
-                <textarea id="reviewText" placeholder="Share your experience..." rows="5" required></textarea>
-                <button type="submit" class="btn">Submit Review</button>
-            </form>
+    <section class="vault section-wrap" id="vault" aria-labelledby="vault-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow--muted">Every scent, one shelf</p>
+          <h2 id="vault-title">Inside the <em>vault.</em></h2>
         </div>
-    </div>
-
-    <section id="contact" class="contact">
-        <div class="container">
-            <h2 data-reveal="up">Get In Touch</h2>
-            <form class="contact-form" id="contactForm" data-reveal="left">
-                <input type="text" placeholder="Your Name" required>
-                <input type="email" placeholder="Your Email" required>
-                <input type="text" placeholder="Subject">
-                <textarea placeholder="Your Message" rows="5" required></textarea>
-                <button type="submit" class="btn">Send Message</button>
-            </form>
-            <div class="contact-info" data-reveal="right">
-                <p>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align: -3px;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                    Email: scnt.vaultsup@gmail.com
-                </p>
-                <p>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align: -3px;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                    Phone: +63 9917185681
-                </p>
-                <p>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align: -3px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                    Address: Proper, Damolog, Sogod, Cebu
-                </p>
-            </div>
-        </div>
+        <button class="text-link" id="surprise-me" type="button">Surprise me <span aria-hidden="true">✦</span></button>
+      </div>
+      <div class="vault-tools">
+        <label class="vault-search">
+          <input id="vault-search-input" type="search" placeholder="Try vanilla, powder, water…" aria-label="Search scents" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="vault-count" id="vault-count" aria-live="polite">76 scents</p>
+      </div>
+      <ul class="vault-grid" id="vault-grid"></ul>
+      <nav class="vault-pager" id="vault-pager" aria-label="Vault shelf pages" hidden>
+        <button class="tag-arrow pager-arrow" type="button" data-page-step="-1" aria-label="Previous page">‹</button>
+        <span class="pager-numbers" id="pager-numbers"></span>
+        <button class="tag-arrow pager-arrow" type="button" data-page-step="1" aria-label="Next page">›</button>
+      </nav>
+      <p class="vault-empty" id="vault-empty" hidden>Nothing by that name yet. Try “vanilla”, “powder”, or “water”.</p>
     </section>
 
-    <footer data-reveal="fade">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section" data-reveal="up" data-reveal-delay="1">
-                    <h3>SCNT Vault</h3>
-                    <p>Your destination for premium fragrances</p>
-                    <div class="social-links">
-                        <a href="https://facebook.com/scntvault" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                        </a>
-                        <a href="https://instagram.com/scntvault" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                        </a>
-                        <a href="https://tiktok.com/@scntvault" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-                        </a>
-                    </div>
-                </div>
-                <div class="footer-section" data-reveal="up" data-reveal-delay="2">
-                    <h4>Quick Links</h4>
-                    <ul>
-                        <li><a href="#perfumes">Shop</a></li>
-                        <li><a href="#resellers">Become a Reseller</a></li>
-                        <li><a href="#contact">Contact</a></li>
-                    </ul>
-                </div>
-                <div class="footer-section" data-reveal="up" data-reveal-delay="3">
-                    <h4>Contact Info</h4>
-                    <p>scnt.vaultsup@gmail.com</p>
-                    <p>+63 9917185681</p>
-                    <p>Proper, Damolog, Sogod, Cebu</p>
-                </div>
-                <div class="footer-section" data-reveal="up" data-reveal-delay="4">
-                    <h4>Newsletter</h4>
-                    <form id="newsletterForm" class="newsletter-form">
-                        <input type="email" placeholder="Your email" required>
-                        <button type="submit" class="btn">Subscribe</button>
-                    </form>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2025 SCNT Vault. All rights reserved.</p>
-            </div>
+    <section class="recently section-wrap" id="recent" aria-labelledby="recent-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow--muted">Picking up where you left off</p>
+          <h2 id="recent-title">Recently <em>viewed.</em></h2>
         </div>
-    </footer>
+      </div>
+      <ul class="recent-strip" id="recent-strip"></ul>
+      <p class="recent-empty" id="recent-empty">Nothing here yet. Tap any bottle in the vault and it will wait for you right here.</p>
+      <p class="visually-hidden" id="recent-live" aria-live="polite"></p>
+    </section>
 
-    <!-- Loading Spinner -->
-    <div id="loadingSpinner" class="loading-spinner">
-        <div class="spinner"></div>
+    <section class="reviews section-wrap" id="reviews" aria-labelledby="reviews-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow--muted">Reviews</p>
+          <h2 id="reviews-title">Loved at first <em>sniff.</em></h2>
+        </div>
+      </div>
+      <ul class="review-grid">
+        <li class="review-card">
+          <p class="review-stars" aria-label="Rated 5 out of 5 stars">★★★★★</p>
+          <blockquote>Bare Vanilla is my everyday now. Soft, warm, and it stays through my whole shift.</blockquote>
+          <p class="review-meta">Mariel D. · Cebu City · on Bare Vanilla</p>
+        </li>
+        <li class="review-card">
+          <p class="review-stars" aria-label="Rated 5 out of 5 stars">★★★★★</p>
+          <blockquote>Smells like a fresh shirt straight off the line. Cool Water is my go-to for work.</blockquote>
+          <p class="review-meta">JV M. · Mandaue City · on Cool Water</p>
+        </li>
+        <li class="review-card">
+          <p class="review-stars" aria-label="Rated 5 out of 5 stars">★★★★★</p>
+          <blockquote>Got 1 Million as a gift and ordered two more the same week. The bottle alone looks expensive.</blockquote>
+          <p class="review-meta">Trisha R. · Lapu-Lapu City · on 1 Million</p>
+        </li>
+        <li class="review-card">
+          <p class="review-stars" aria-label="Rated 4 out of 5 stars">★★★★<span class="star-dim">★</span></p>
+          <blockquote>Vanilla Lace lasts past dinner on me. Wish there were more florals, but I'm restocking anyway.</blockquote>
+          <p class="review-meta">Bea S. · Sogod · on Vanilla Lace</p>
+        </li>
+        <li class="review-card">
+          <p class="review-stars" aria-label="Rated 5 out of 5 stars">★★★★★</p>
+          <blockquote>The ₱50 sample sold me. One week of Scandal and I went back for the full bottle.</blockquote>
+          <p class="review-meta">Kenneth P. · Consolacion · on Scandal</p>
+        </li>
+        <li class="review-card">
+          <p class="review-stars" aria-label="Rated 4 out of 5 stars">★★★★<span class="star-dim">★</span></p>
+          <blockquote>Fast delivery, sturdy packaging, and the oil-based scent stays close to the skin. Solid buy.</blockquote>
+          <p class="review-meta">Aina G. · Danao City · on the shop</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="deliveries section-wrap" id="deliveries" aria-labelledby="deliveries-title" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow--muted">From our hands to yours</p>
+          <h2 id="deliveries-title">Fresh out the <em>door.</em></h2>
+        </div>
+        <div class="delivery-controls">
+          <button class="tag-arrow pager-arrow" id="delivery-prev" type="button" aria-label="Previous photo">‹</button>
+          <button class="tag-arrow pager-arrow" id="delivery-next" type="button" aria-label="Next photo">›</button>
+        </div>
+      </div>
+      <div class="delivery-track" id="delivery-track" role="list"></div>
+    </section>
+
+    <section class="socials section-wrap" id="socials" aria-labelledby="socials-title">
+      <div class="socials-glass">
+        <div class="socials-copy">
+          <p class="eyebrow">Stay close</p>
+          <h2 id="socials-title">Find us <em>online.</em></h2>
+          <p>New drops, restocks, and scent notes — straight from the source.</p>
+        </div>
+        <ul class="socials-list">
+          <li>
+            <a href="https://facebook.com/scntvault" target="_blank" rel="noopener noreferrer" aria-label="SCNT Vault on Facebook, opens in a new tab">
+              <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              <span class="social-info"><strong>Facebook</strong><span>@scntvault</span></span>
+              <span class="social-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://instagram.com/scntvault" target="_blank" rel="noopener noreferrer" aria-label="SCNT Vault on Instagram, opens in a new tab">
+              <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.281-.073-1.689-.073-4.948 0-3.259.014-3.668.072-4.948.2-3.225 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 4.354 0 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.058-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              <span class="social-info"><strong>Instagram</strong><span>@scntvault</span></span>
+              <span class="social-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://tiktok.com/@scntvault" target="_blank" rel="noopener noreferrer" aria-label="SCNT Vault on TikTok, opens in a new tab">
+              <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+              <span class="social-info"><strong>TikTok</strong><span>@scntvault</span></span>
+              <span class="social-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="faq section-wrap" id="faq" aria-labelledby="faq-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow--muted">Frequently asked questions</p>
+          <h2 id="faq-title">Scent questions, <em>answered.</em></h2>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary><span>How long does the perfume last?</span><span class="faq-marker" aria-hidden="true">+</span></summary>
+          <p>Our perfumes typically last 6–8 hours on the skin. Longevity depends on skin type, application method, and environmental factors. For best results, apply to pulse points and moisturized skin.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span>How should I apply perfume?</span><span class="faq-marker" aria-hidden="true">+</span></summary>
+          <p>Apply to pulse points: wrists, neck, behind ears, and inner elbows. Don't rub wrists together as it breaks down the fragrance. Spray from 6–8 inches away. Apply to moisturized skin for better longevity.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span>How should I store my perfume?</span><span class="faq-marker" aria-hidden="true">+</span></summary>
+          <p>Store in a cool, dry place away from direct sunlight and heat. Keep the bottle closed when not in use. Avoid storing in bathrooms due to humidity. Proper storage can extend shelf life to 3–5 years.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span>What size bottles do you offer?</span><span class="faq-marker" aria-hidden="true">+</span></summary>
+          <p>We offer one size — an 85 ml bottle priced at ₱220, across every scent in the vault.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span>Do you offer samples?</span><span class="faq-marker" aria-hidden="true">+</span></summary>
+          <p>Yes! We offer sample vials for ₱50 each. Perfect for trying before committing to a full bottle. Contact us to request specific samples.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span>Are your perfumes authentic?</span><span class="faq-marker" aria-hidden="true">+</span></summary>
+          <p>Absolutely! All our perfumes are 100% authentic and sourced directly from authorized distributors. We guarantee quality and authenticity on every purchase.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="contact section-wrap" id="contact" aria-labelledby="contact-title">
+      <div class="contact-glass">
+        <div class="contact-copy">
+          <p class="eyebrow">Contact us</p>
+          <h2 id="contact-title">Get in <em>touch.</em></h2>
+          <p>Questions about a scent, an order, or reselling? We read everything, and we answer fast.</p>
+          <ul class="contact-channels">
+            <li><a href="mailto:scnt.vaultsup@gmail.com">scnt.vaultsup@gmail.com</a></li>
+            <li><a href="tel:+639917185681">+63 991 718 5681</a></li>
+            <li>Proper, Damolog, Sogod, Cebu</li>
+          </ul>
+        </div>
+        <form class="contact-form" id="contact-form">
+          <label class="form-field">
+            <span>Name</span>
+            <input id="contact-name" name="name" type="text" required autocomplete="name">
+          </label>
+          <label class="form-field">
+            <span>Email</span>
+            <input id="contact-email" name="email" type="email" required autocomplete="email">
+          </label>
+          <label class="form-field">
+            <span>Message</span>
+            <textarea id="contact-message" name="message" rows="4" required></textarea>
+          </label>
+          <button class="contact-send" type="submit">Send message <span aria-hidden="true">↗</span></button>
+          <p class="contact-note" id="contact-note" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="reseller section-wrap" id="resellers" aria-labelledby="reseller-title">
+      <div class="reseller-glass">
+        <div>
+          <p class="eyebrow eyebrow--muted">For the ones who share the good stuff</p>
+          <h2 id="reseller-title">Make fragrance<br><em>your next thing.</em></h2>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="button button--dark" href="/reseller">Reseller sign in <span aria-hidden="true">↗</span></a>
+          <a class="button button--light" href="#contact">Ask about reselling <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="wordmark" href="#home" aria-label="SCNT Vault home">SCNT<span>VAULT</span></a>
+    <p>Find a scent that feels like you.</p>
+    <a href="#contact">Say hello</a>
+    <small>© SCNT Vault</small>
+  </footer>
+
+  <!-- Maintenance holding screen, controlled by Settings → Website in the admin -->
+  <div class="maintenance-overlay" id="maintenance-overlay" hidden>
+    <div class="maintenance-card" role="status" aria-live="polite">
+      <p class="eyebrow">SCNT Vault</p>
+      <h2>We're polishing the <em>vault.</em></h2>
+      <p id="maintenance-message">The site is temporarily under maintenance. We'll be back shortly.</p>
+      <a class="button button--light" href="mailto:scnt.vaultsup@gmail.com">Need help? Email us <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+
+  <!-- One-page shop: product details, bag, checkout, and order request -->
+  <div class="gg-overlay" id="product-modal" hidden>
+    <div class="gg-modal product-modal" role="dialog" aria-modal="true" aria-labelledby="product-title">
+      <button class="gg-close" type="button" data-close-overlay aria-label="Close product details">×</button>
+      <div class="product-modal-body">
+        <div class="product-modal-art"><img id="product-modal-img" alt="" decoding="async"></div>
+        <div class="product-modal-info">
+          <p class="eyebrow eyebrow--muted" id="product-modal-brand"></p>
+          <h2 id="product-title"></h2>
+          <p class="product-modal-meta" id="product-modal-meta"></p>
+          <p class="product-modal-price" id="product-modal-price">₱220</p>
+          <div class="product-modal-actions">
+            <div class="qty-stepper" role="group" aria-label="Quantity">
+              <button type="button" data-qty-step="-1" aria-label="Decrease quantity">−</button>
+              <span id="product-qty" aria-live="polite">1</span>
+              <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
+            </div>
+            <button class="button button--dark" id="product-add" type="button">Add to bag <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="product-modal-note">85 ml · oil-based · ₱220 each</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cart-toast" id="cart-toast" role="status" aria-live="polite" hidden>
+    <span class="cart-toast-check" aria-hidden="true">✓</span>
+    <span class="cart-toast-copy"><strong>Added to cart</strong><small id="cart-toast-name"></small></span>
+  </div>
+
+  <div class="gg-overlay gg-overlay--drawer" id="cart-drawer" hidden>
+    <aside class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <div class="cart-panel-head">
+        <div>
+          <p class="eyebrow eyebrow--muted">One-page shop</p>
+          <h2 id="cart-title">Your bag.</h2>
+        </div>
+        <button class="gg-close" type="button" data-close-overlay aria-label="Close bag">×</button>
+      </div>
+
+      <div class="cart-view" id="cart-view-list">
+        <ul class="cart-items" id="cart-items"></ul>
+        <div class="cart-foot" id="cart-summary" hidden>
+          <div class="cart-total-row"><span>Subtotal</span><strong id="cart-total">₱0.00</strong></div>
+          <button class="button button--dark cart-checkout" id="cart-checkout" type="button">Checkout <span aria-hidden="true">↗</span></button>
+          <p class="cart-notice"><strong>Note:</strong> Some items may be pre-order. We'll confirm availability and details with you.</p>
+        </div>
+      </div>
+
+      <div class="cart-view" id="cart-view-checkout" hidden>
+        <div class="order-request-notice">
+          <strong>Order Request Notice</strong>
+          <p>This checkout sends your order request to us. We will:</p>
+          <ul>
+            <li>✓ Check product availability (some items may be pre-order)</li>
+            <li>✓ Confirm order details with you</li>
+            <li>✓ Provide payment instructions</li>
+            <li>✓ Arrange delivery once confirmed</li>
+          </ul>
+          <p class="notice-footer">You are <strong>not</strong> making a direct purchase. We'll contact you to finalize your order.</p>
+        </div>
+        <form class="checkout-form" id="checkout-form">
+          <fieldset class="checkout-section">
+            <legend>Contact</legend>
+            <label class="form-field"><span>Name</span><input name="fullName" type="text" required autocomplete="name"></label>
+            <label class="form-field"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+            <label class="form-field"><span>Phone</span><input name="phone" type="tel" required autocomplete="tel"></label>
+          </fieldset>
+          <fieldset class="checkout-section">
+            <legend>Ship to</legend>
+            <label class="form-field"><span>Address</span><input name="address" type="text" required autocomplete="street-address"></label>
+            <label class="form-field"><span>City</span><input name="city" type="text" required autocomplete="address-level2"></label>
+            <label class="form-field"><span>Province</span><input name="province" type="text" required autocomplete="address-level1"></label>
+            <label class="form-field"><span>ZIP</span><input name="zipCode" type="text" required autocomplete="postal-code"></label>
+          </fieldset>
+          <fieldset class="checkout-section">
+            <legend>Notes</legend>
+            <label class="form-field"><span>Order notes (optional)</span><textarea name="notes" rows="2"></textarea></label>
+          </fieldset>
+          <div class="checkout-summary">
+            <h3>Order summary</h3>
+            <div id="checkout-items"></div>
+            <div class="cart-total-row"><span>Total</span><strong id="checkout-total">₱0.00</strong></div>
+          </div>
+          <button class="button button--dark checkout-submit" id="checkout-submit" type="submit">Place order <span aria-hidden="true">↗</span></button>
+          <p class="firebase-status" id="firebase-status" aria-live="polite">Connecting to the order database…</p>
+          <button class="text-link checkout-back" id="checkout-back" type="button">← Back to bag</button>
+        </form>
+      </div>
+
+      <div class="cart-view cart-success" id="cart-view-success" hidden>
+        <span class="success-mark" aria-hidden="true">✳</span>
+        <h3>Order requested.</h3>
+        <p id="success-message"></p>
+        <p class="cart-hint">No payment was taken. We'll email you to confirm.</p>
+        <button class="button button--dark" type="button" data-close-overlay>Keep browsing <span aria-hidden="true">↓</span></button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="gg-overlay order-pending-overlay" id="order-pending" hidden>
+    <div class="order-pending" role="dialog" aria-modal="true" aria-labelledby="order-pending-title">
+      <div class="order-pending-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <h3 id="order-pending-title">Order Pending</h3>
+      <p class="order-pending-total">Total: <strong id="order-pending-total">₱0.00</strong></p>
+      <p>Thank you for your order! The seller will send you an official invoice receipt via <strong>Email</strong> or <strong>Messenger</strong>.</p>
+      <p>Please wait while we prepare your invoice. You will receive it shortly.</p>
+      <p class="order-pending-delivery">Delivery fee varies depending on your location — this will be included in your invoice.</p>
+      <div class="order-pending-items" id="order-pending-items"></div>
+      <button class="button button--dark" id="order-pending-close" type="button">Got it</button>
+    </div>
+  </div>
+
+  <!-- Reseller portal — served at /reseller via the hosting rewrite -->
+  <div class="reseller-app" id="reseller-app" hidden>
+    <header class="reseller-header">
+      <a class="wordmark" href="/">SCNT <span>Vault</span></a>
+      <div class="reseller-header-right">
+        <span class="reseller-user" id="reseller-user"></span>
+        <button class="button button--dark" id="reseller-signout" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <div class="reseller-panel reseller-signin" id="reseller-signin">
+      <p class="eyebrow eyebrow--muted">Reseller portal</p>
+      <h1>Sign in to your <em>account.</em></h1>
+      <p class="reseller-note">We'll email you a magic link — no password needed. Access is enabled by SCNT Vault admin.</p>
+      <form id="reseller-signin-form">
+        <input type="email" id="reseller-email" placeholder="you@yourshop.com" required autocomplete="email">
+        <button class="button button--dark" type="submit">Send magic link</button>
+      </form>
+      <p class="reseller-status" id="reseller-status" aria-live="polite"></p>
     </div>
 
-    <script src="perfumes-data.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    
-    <!-- Firebase SDK - Optional, loads asynchronously -->
-    <script type="module" src="firebase-loader.js"></script>
-    
-    <!-- Main Script -->
-    <script defer src="script.js"></script>
+    <div class="reseller-panel reseller-signin" id="reseller-denied" hidden>
+      <p class="eyebrow eyebrow--muted">Reseller portal</p>
+      <h1>Access <em>not enabled.</em></h1>
+      <p class="reseller-note" id="reseller-denied-message">Your account is not set up for the reseller portal yet.</p>
+      <button class="button button--dark" id="reseller-denied-signout" type="button">Sign out</button>
+    </div>
+
+    <div id="reseller-main" hidden>
+      <nav class="reseller-tabs" role="tablist" aria-label="Reseller sections">
+        <button data-reseller-tab="overview" class="is-active" type="button">Overview</button>
+        <button data-reseller-tab="catalog" type="button">Order scents</button>
+        <button data-reseller-tab="orders" type="button">Order history</button>
+        <button data-reseller-tab="account" type="button">Account</button>
+      </nav>
+
+      <section class="reseller-view" id="reseller-view-overview">
+        <div class="reseller-stat-grid">
+          <div class="reseller-stat"><small>Lifetime purchases</small><strong id="reseller-lifetime">₱0.00</strong></div>
+          <div class="reseller-stat"><small>Portal orders</small><strong id="reseller-order-count">0</strong></div>
+          <div class="reseller-stat"><small>Your price per bottle</small><strong id="reseller-price">₱195.00</strong></div>
+        </div>
+        <div class="reseller-panel">
+          <h2>Ready to restock?</h2>
+          <p>Browse the catalog at your reseller price and send us an order request.</p>
+          <button class="button button--dark" data-reseller-go="catalog" type="button">Browse scents →</button>
+        </div>
+      </section>
+
+      <section class="reseller-view" id="reseller-view-catalog" hidden>
+        <input id="reseller-search" class="reseller-search" type="search" placeholder="Search scents…" aria-label="Search scents">
+        <div class="reseller-catalog" id="reseller-catalog"></div>
+        <div class="reseller-pager" id="reseller-pager" aria-label="Catalog pages"></div>
+      </section>
+
+      <section class="reseller-view" id="reseller-view-orders" hidden>
+        <div id="reseller-orders"></div>
+      </section>
+
+      <section class="reseller-view" id="reseller-view-account" hidden>
+        <div class="reseller-panel" id="reseller-account"></div>
+      </section>
+
+      <div class="reseller-cart-bar" id="reseller-cart-bar" hidden>
+        <span id="reseller-cart-count">0 bottles</span>
+        <strong id="reseller-cart-total">₱0.00</strong>
+        <button class="button button--dark" id="reseller-checkout" type="button">Submit order →</button>
+      </div>
+    </div>
+
+    <div class="gg-overlay reseller-checkout-overlay" id="reseller-checkout-modal" hidden>
+      <div class="reseller-checkout-box" role="dialog" aria-modal="true" aria-labelledby="reseller-checkout-title">
+        <button class="gg-close" type="button" data-reseller-close-checkout aria-label="Close">×</button>
+        <h2 id="reseller-checkout-title">Review your order.</h2>
+        <div id="reseller-checkout-summary" class="reseller-checkout-summary"></div>
+        <form id="reseller-order-form">
+          <div class="reseller-form-grid">
+            <label class="form-field"><span>Name</span><input name="fullName" required autocomplete="name"></label>
+            <label class="form-field"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+            <label class="form-field"><span>Phone</span><input name="phone" required autocomplete="tel"></label>
+            <label class="form-field"><span>Address</span><input name="address" autocomplete="street-address"></label>
+            <label class="form-field"><span>City</span><input name="city" autocomplete="address-level2"></label>
+            <label class="form-field"><span>Province</span><input name="province" autocomplete="address-level1"></label>
+          </div>
+          <button class="button button--dark" id="reseller-place-order" type="submit">Send order request →</button>
+          <p class="reseller-note">This is an order request, not a direct purchase. We'll confirm stock and send your invoice by email.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/perfumes-data.js"></script>
+  <script src="/glass-grain-assets/catalog-map.js"></script>
+  <script src="/glass-grain-assets/product-tags.js"></script>
+  <script src="/glass-grain-assets/delivery-slides.js"></script>
+  <script type="module">
+    import { createOrder, saveContactMessage } from '/firebase-service.js';
+    import { initCatalogSync } from '/catalog-sync.js';
+    import { doc, onSnapshot, collection, query, orderBy, getDocs, getDoc, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+    import { db, auth, isSignInWithEmailLink, sendSignInLinkToEmail, signInWithEmailLink, signOut, onAuthStateChanged } from '/firebase-config.js';
+    window.ggFirebase = { createOrder, saveContactMessage, ready: true };
+    window.dispatchEvent(new Event('ggFirebaseReady'));
+
+    // Keep the shelf in sync with inventory bottles.
+    initCatalogSync();
+
+    const applyMaintenance = (data) => {
+      const overlay = document.getElementById('maintenance-overlay');
+      if (!overlay) return;
+      const enabled = data && data.enabled === true;
+      overlay.hidden = !enabled;
+      document.body.classList.toggle('is-maintenance', enabled);
+      if (enabled && data.message) {
+        document.getElementById('maintenance-message').textContent = data.message;
+      }
+    };
+    window.ggApplyMaintenance = applyMaintenance;
+    onSnapshot(doc(db, 'settings', 'landingMaintenance'), (snap) => {
+      applyMaintenance(snap.data() || { enabled: false });
+    }, (error) => {
+      console.warn('Maintenance status unavailable:', error);
+    });
+
+    // Admin-managed shop scents tags (Settings → Shop Scents Tags) update the shelf live.
+    onSnapshot(doc(db, 'settings', 'landingTags'), (snap) => {
+      const data = snap.data();
+      if (data && data.tags && typeof data.tags === 'object' && window.ggApplyVaultTags) {
+        window.vaultTags = data.tags;
+        window.ggApplyVaultTags(data.tags);
+      }
+    }, (error) => {
+      console.warn('Shop scents tags unavailable; using defaults.', error);
+    });
+
+    // Admin-managed delivery photos update the carousel live.
+    onSnapshot(query(collection(db, 'deliverySlides'), orderBy('order')), (snap) => {
+      const slides = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (window.ggRenderDeliveries) window.ggRenderDeliveries(slides);
+    }, (error) => {
+      console.warn('Delivery photos unavailable; using defaults.', error);
+    });
+
+    /* ================= Reseller portal ================= */
+    const RESellerKey = 'scntResellerEmail';
+    const isResellerRoute = /\/reseller\/?$/.test(location.pathname);
+    let resellerPrice = 195;
+    let resellerRecord = null;
+    let resellerOrders = [];
+    let resellerHistory = [];
+    let resellerSales = [];
+    let resellerCart = {};
+    let resellerPage = 1;
+    const rEl = (id) => document.getElementById(id);
+    const rMoney = (v) => '₱' + Number(v || 0).toFixed(2);
+
+    if (isResellerRoute) {
+      document.body.classList.add('is-reseller');
+      const app = rEl('reseller-app');
+      if (app) app.hidden = false;
+      if (isSignInWithEmailLink(auth, location.href)) {
+        const email = localStorage.getItem(RESellerKey);
+        if (email) {
+          signInWithEmailLink(auth, email, location.href)
+            .then(() => {
+              localStorage.removeItem(RESellerKey);
+              history.replaceState(null, '', location.origin + '/reseller/');
+            })
+            .catch((err) => console.warn('Magic link sign-in failed:', err));
+        }
+      }
+    }
+
+    const setResellerStatus = (text) => { const el = rEl('reseller-status'); if (el) el.textContent = text; };
+
+    const showResellerTab = (name) => {
+      document.querySelectorAll('[data-reseller-tab]').forEach(btn =>
+        btn.classList.toggle('is-active', btn.dataset.resellerTab === name));
+      ['overview', 'catalog', 'orders', 'account'].forEach(view => {
+        const el = rEl('reseller-view-' + view);
+        if (el) el.hidden = view !== name;
+      });
+    };
+
+    const renderResellerCart = () => {
+      const entries = Object.values(resellerCart).filter(item => item.qty > 0);
+      const count = entries.reduce((sum, item) => sum + item.qty, 0);
+      const bar = rEl('reseller-cart-bar');
+      if (bar) bar.hidden = count === 0;
+      if (rEl('reseller-cart-count')) rEl('reseller-cart-count').textContent = count + ' bottle' + (count === 1 ? '' : 's');
+      if (rEl('reseller-cart-total')) rEl('reseller-cart-total').textContent = rMoney(count * resellerPrice);
+    };
+
+    const renderResellerCatalog = () => {
+      const grid = rEl('reseller-catalog');
+      if (!grid) return;
+      const queryText = (rEl('reseller-search')?.value || '').toLowerCase();
+      const products = (window.perfumesData || []).map((p, index) => ({ ...p, _index: index }))
+        .filter(p => !queryText || (p.Name || '').toLowerCase().includes(queryText) || (p.Brand || '').toLowerCase().includes(queryText));
+      const perPage = 10;
+      const pages = Math.max(1, Math.ceil(products.length / perPage));
+      resellerPage = Math.min(resellerPage, pages);
+      const shown = products.slice((resellerPage - 1) * perPage, resellerPage * perPage);
+      grid.innerHTML = shown.map(p => {
+        const image = catalogImages[p.ImagePath]
+          ? '/glass-grain-assets/catalog/' + catalogImages[p.ImagePath]
+          : '/images/scnt_default.png';
+        const qty = resellerCart[p._index]?.qty || 0;
+        return '<article class="reseller-product">'
+          + '<img src="' + image + '" alt="' + p.Name + '" loading="lazy">'
+          + '<div class="reseller-product-name">' + p.Name + '</div>'
+          + '<div class="reseller-product-price">' + rMoney(resellerPrice) + '</div>'
+          + '<div class="reseller-qty">'
+          + '<button type="button" data-reseller-step="-1" data-index="' + p._index + '" aria-label="Decrease">−</button>'
+          + '<span>' + qty + '</span>'
+          + '<button type="button" data-reseller-step="1" data-index="' + p._index + '" aria-label="Increase">+</button>'
+          + '</div></article>';
+      }).join('') || '<p class="reseller-note">No scents found.</p>';
+      const pager = rEl('reseller-pager');
+      if (pager) {
+        pager.innerHTML = '<button type="button" data-page="prev"' + (resellerPage === 1 ? ' disabled' : '') + '>‹</button>'
+          + Array.from({ length: pages }, (_, i) => '<button type="button" data-page="' + (i + 1) + '"'
+            + (resellerPage === i + 1 ? ' class="is-active"' : '') + '>' + (i + 1) + '</button>').join('')
+          + '<button type="button" data-page="next"' + (resellerPage === pages ? ' disabled' : '') + '>›</button>';
+      }
+      renderResellerCart();
+    };
+    window.addEventListener('catalogUpdated', renderResellerCatalog);
+
+    const buildResellerHistory = () => {
+      const portal = resellerOrders.map(order => ({
+        number: order.OrderNumber || order.id,
+        items: (order.items || []).map(i => ({ name: i.Name || i.name || 'Item', qty: i.Quantity || i.quantity || 1 })),
+        total: Number(order.total) || 0,
+        status: order.status || 'pending',
+        date: order.createdAt?.toDate ? order.createdAt.toDate() : new Date(order.createdAt || 0),
+        source: 'portal',
+      }));
+      const pos = resellerSales.map(sale => ({
+        number: sale.InvoiceNumber || sale.id,
+        items: (sale.Items || []).map(i => ({ name: i.ProductName || 'Item', qty: i.Quantity || 1 })),
+        total: Number(sale.Total) || 0,
+        status: 'completed',
+        date: sale.SaleDate?.toDate ? sale.SaleDate.toDate() : new Date(sale.SaleDate || 0),
+        source: 'pos',
+      }));
+      resellerHistory = [...portal, ...pos].sort((a, b) => b.date - a.date);
+    };
+
+    const renderResellerOrders = () => {
+      const box = rEl('reseller-orders');
+      if (!box) return;
+      box.innerHTML = resellerHistory.length ? resellerHistory.map(order => {
+        const names = order.items.map(i => i.name + ' × ' + i.qty).join(', ');
+        return '<div class="reseller-order">'
+          + '<div><strong>' + order.number + '</strong>'
+          + (order.source === 'pos' ? ' <span class="reseller-note">· in-store</span>' : '')
+          + '<br><span class="reseller-note">' + names + '</span></div>'
+          + '<div style="text-align:right"><span class="reseller-order-status">' + order.status + '</span><br>'
+          + '<strong>' + rMoney(order.total) + '</strong><br><small class="reseller-note">' + order.date.toLocaleDateString() + '</small></div>'
+          + '</div>';
+      }).join('') : '<p class="reseller-note">No orders yet. Browse the catalog to place your first one.</p>';
+      if (rEl('reseller-order-count')) rEl('reseller-order-count').textContent = String(resellerHistory.length);
+    };
+
+    const renderResellerAccount = () => {
+      const box = rEl('reseller-account');
+      if (!box || !resellerRecord) return;
+      const rows = [
+        ['Business', resellerRecord.BusinessName || '—'],
+        ['Name', resellerRecord.Name || '—'],
+        ['Email', resellerRecord.Email || '—'],
+        ['Phone', resellerRecord.Phone || '—'],
+        ['Address', resellerRecord.Address || '—'],
+      ];
+      box.innerHTML = '<h2>Your account.</h2>'
+        + rows.map(([label, value]) => '<p class="reseller-note"><strong>' + label + ':</strong> ' + value + '</p>').join('');
+    };
+
+    if (isResellerRoute) {
+      rEl('reseller-signin-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = rEl('reseller-email').value.trim();
+        setResellerStatus('Sending your link…');
+        try {
+          await sendSignInLinkToEmail(auth, email, {
+            url: location.origin + '/reseller/',
+            handleCodeInApp: true,
+          });
+          localStorage.setItem(RESellerKey, email);
+          setResellerStatus('Check your inbox for the sign-in link.');
+        } catch (err) {
+          setResellerStatus('Could not send link: ' + err.message);
+        }
+      });
+
+      document.querySelectorAll('[data-reseller-tab]').forEach(btn =>
+        btn.addEventListener('click', () => showResellerTab(btn.dataset.resellerTab)));
+      document.querySelectorAll('[data-reseller-go]').forEach(btn =>
+        btn.addEventListener('click', () => showResellerTab(btn.dataset.resellerGo)));
+      rEl('reseller-search')?.addEventListener('input', () => { resellerPage = 1; renderResellerCatalog(); });
+      rEl('reseller-pager')?.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-page]');
+        if (!btn || btn.disabled) return;
+        const target = btn.dataset.page;
+        resellerPage = target === 'prev' ? Math.max(1, resellerPage - 1)
+          : target === 'next' ? resellerPage + 1 : Number(target);
+        renderResellerCatalog();
+      });
+
+      rEl('reseller-catalog')?.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-reseller-step]');
+        if (!btn) return;
+        const index = Number(btn.dataset.index);
+        const product = (window.perfumesData || [])[index];
+        if (!product) return;
+        const current = resellerCart[index] || { name: product.Name, qty: 0 };
+        current.qty = Math.max(0, Math.min(99, current.qty + Number(btn.dataset.resellerStep)));
+        if (current.qty) resellerCart[index] = current; else delete resellerCart[index];
+        renderResellerCatalog();
+      });
+
+      rEl('reseller-checkout')?.addEventListener('click', () => {
+        const form = rEl('reseller-order-form');
+        if (form && resellerRecord) {
+          const parts = (resellerRecord.Address || '').split(',').map(part => part.trim());
+          form.elements.fullName.value = resellerRecord.Name || '';
+          form.elements.email.value = resellerRecord.Email || auth.currentUser?.email || '';
+          form.elements.phone.value = resellerRecord.Phone || '';
+          form.elements.address.value = parts[0] || '';
+          form.elements.city.value = parts[1] || '';
+          form.elements.province.value = parts[2] || '';
+        }
+        const summary = rEl('reseller-checkout-summary');
+        const entries = Object.values(resellerCart).filter(item => item.qty > 0);
+        summary.innerHTML = entries.map(item =>
+          '<div>' + item.Name + ' × ' + item.qty + ' — ' + rMoney(item.qty * resellerPrice) + '</div>').join('')
+          + '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(20,20,20,.15)"><strong>Total: '
+          + rMoney(entries.reduce((sum, item) => sum + item.qty * resellerPrice, 0)) + '</strong></div>';
+        rEl('reseller-checkout-modal').hidden = false;
+      });
+      document.querySelectorAll('[data-reseller-close-checkout]').forEach(btn =>
+        btn.addEventListener('click', () => { rEl('reseller-checkout-modal').hidden = true; }));
+      rEl('reseller-checkout-modal')?.addEventListener('click', (event) => {
+        if (event.target === event.currentTarget) event.currentTarget.hidden = true;
+      });
+
+      rEl('reseller-order-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = rEl('reseller-place-order');
+        button.disabled = true;
+        button.textContent = 'Sending…';
+        try {
+          const form = new FormData(event.currentTarget);
+          const items = Object.values(resellerCart).filter(item => item.qty > 0).map(item => ({
+            Name: item.name,
+            Quantity: item.qty,
+            UnitPrice: resellerPrice,
+            Subtotal: item.qty * resellerPrice,
+          }));
+          const total = items.reduce((sum, item) => sum + item.Subtotal, 0);
+          const orderId = await createOrder({
+            customerName: form.get('fullName'),
+            email: form.get('email'),
+            phone: form.get('phone'),
+            address: form.get('address'),
+            city: form.get('city'),
+            province: form.get('province'),
+            zipCode: '',
+            notes: 'Reseller order' + (resellerRecord?.BusinessName ? ' — ' + resellerRecord.BusinessName : ''),
+            items,
+            subtotal: total,
+            total,
+            resellerEmail: auth.currentUser.email,
+            isReseller: true,
+            unitPrice: resellerPrice,
+          });
+          try {
+            await window.ggSendResellerOrderEmail?.(form.get('email'), {
+              customer_name: form.get('fullName'),
+              customer_email: form.get('email'),
+              customer_phone: form.get('phone'),
+              shipping_address: [form.get('address'), form.get('city'), form.get('province')].filter(Boolean).join(', '),
+              order_items: items.map(item => item.Name + ' × ' + item.Quantity + ' — ' + rMoney(item.Subtotal)).join('\n'),
+              subtotal: rMoney(total),
+              shipping: 'Included in your invoice',
+              total: rMoney(total),
+              notes: 'Reseller order' + (resellerRecord?.BusinessName ? ' — ' + resellerRecord.BusinessName : ''),
+              order_date: new Date().toLocaleString(),
+              order_id: String(orderId).slice(0, 8).toUpperCase(),
+            });
+          } catch (emailError) {
+            console.warn('Reseller confirmation email failed:', emailError);
+          }
+          resellerCart = {};
+          renderResellerCatalog();
+          rEl('reseller-checkout-modal').hidden = true;
+          event.currentTarget.reset();
+          const ordersSnap = await getDocs(query(collection(db, 'orders'), where('resellerEmail', '==', auth.currentUser.email)));
+          resellerOrders = ordersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          buildResellerHistory();
+          renderResellerOrders();
+          showResellerTab('orders');
+          window.alert('Order request sent. We will confirm availability and email your invoice.');
+        } catch (err) {
+          console.error(err);
+          window.alert('Could not send your order request: ' + err.message);
+        }
+        button.disabled = false;
+        button.textContent = 'Send order request →';
+      });
+
+      rEl('reseller-signout')?.addEventListener('click', async () => {
+        await signOut(auth);
+        location.href = '/';
+      });
+      rEl('reseller-denied-signout')?.addEventListener('click', async () => {
+        await signOut(auth);
+        location.href = '/';
+      });
+    }
+
+    const showResellerDenied = (message) => {
+      rEl('reseller-signin').hidden = true;
+      rEl('reseller-main').hidden = true;
+      rEl('reseller-denied-message').textContent = message;
+      rEl('reseller-denied').hidden = false;
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!isResellerRoute) return;
+      rEl('reseller-denied').hidden = true;
+      if (!user) {
+        rEl('reseller-signin').hidden = false;
+        rEl('reseller-main').hidden = true;
+        rEl('reseller-signout').hidden = true;
+        return;
+      }
+      rEl('reseller-signin').hidden = true;
+      rEl('reseller-main').hidden = false;
+      rEl('reseller-signout').hidden = false;
+      rEl('reseller-user').textContent = user.email || '';
+      const emailField = document.querySelector('#reseller-order-form [name=email]');
+      if (emailField) emailField.value = user.email || '';
+      try {
+        const resellerSnap = await getDocs(query(collection(db, 'resellers'), where('Email', '==', user.email)));
+        if (resellerSnap.empty || resellerSnap.docs[0].data().PortalAccess !== true) {
+          showResellerDenied('This email is not enabled for the reseller portal. Ask SCNT Vault to enable Portal access for ' + user.email + ' in Admin → Settings → Reseller Portal.');
+          return;
+        }
+        resellerRecord = { id: resellerSnap.docs[0].id, ...resellerSnap.docs[0].data() };
+        const priceSnap = await getDoc(doc(db, 'settings', 'resellerPricing'));
+        resellerPrice = priceSnap.exists() ? (Number(priceSnap.data().price) || 195) : 195;
+        rEl('reseller-price').textContent = rMoney(resellerPrice);
+        rEl('reseller-lifetime').textContent = rMoney(resellerRecord.TotalPurchases || 0);
+        const ordersSnap = await getDocs(query(collection(db, 'orders'), where('resellerEmail', '==', user.email)));
+        resellerOrders = ordersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        resellerSales = [];
+        try {
+          const salesSnap = await getDocs(query(collection(db, 'sales'), where('ResellerId', '==', resellerRecord.id)));
+          resellerSales = salesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        } catch (salesError) {
+          console.warn('Could not load in-store sales for this reseller:', salesError);
+        }
+        buildResellerHistory();
+        renderResellerOrders();
+        renderResellerAccount();
+        renderResellerCatalog();
+      } catch (err) {
+        console.error(err);
+        showResellerDenied('Could not load your account: ' + err.message);
+      }
+    });
+  </script>
+  <script>
+    const menuButton = document.querySelector('.menu-toggle');
+    const navigation = document.querySelector('.main-nav');
+
+    menuButton.addEventListener('click', () => {
+      const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
+      menuButton.setAttribute('aria-expanded', String(!isOpen));
+      menuButton.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
+      navigation.classList.toggle('is-open', !isOpen);
+    });
+
+    navigation.addEventListener('click', (event) => {
+      if (!event.target.closest('a')) return;
+      menuButton.setAttribute('aria-expanded', 'false');
+      menuButton.setAttribute('aria-label', 'Open navigation');
+      navigation.classList.remove('is-open');
+    });
+
+    /* The vault: paged shelf — 8 scents per page in a 4x2 grid (6 on small screens, 3x2). */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const vaultGrid = document.getElementById('vault-grid');
+    const vaultSearch = document.getElementById('vault-search-input');
+    const vaultCount = document.getElementById('vault-count');
+    const vaultEmpty = document.getElementById('vault-empty');
+    const vaultNoteCount = document.getElementById('vault-note-count');
+    const vaultPager = document.getElementById('vault-pager');
+    const pagerNumbers = document.getElementById('pager-numbers');
+    const pagerArrows = Array.from(document.querySelectorAll('.pager-arrow'));
+    const shelfBreakpoint = window.matchMedia('(max-width: 680px)');
+    const catalogImages = window.glassGrainCatalogImages || {};
+    const markImageLoaded = (img) => {
+      if (!img) return;
+      if (img.complete && img.naturalWidth > 0) {
+        img.classList.add('is-loaded');
+        return;
+      }
+      img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+      img.addEventListener('error', () => img.classList.add('is-loaded'), { once: true });
+    };
+    const applyVaultTags = (override) => {
+      const byKey = override || window.vaultTags || {};
+      vaultItems.forEach((item) => {
+        const button = item.querySelector('button');
+        if (!button) return;
+        const oldTags = button.querySelector('.vault-tags');
+        if (oldTags) oldTags.remove();
+        const label = item.querySelector('.vault-name')?.textContent || item.dataset.name;
+        const tags = byKey[item.dataset.name] || {};
+        const tagLabels = [];
+        const tagMarkup = [];
+        if (tags.mostPurchased) {
+          tagLabels.push('Most Purchased number ' + tags.mostPurchased);
+          tagMarkup.push('<span class="vault-tag vault-tag--most-purchased">Most Purchased #' + tags.mostPurchased + '</span>');
+        } else if (tags.popular) {
+          tagLabels.push('Popular number ' + tags.popular);
+          tagMarkup.push('<span class="vault-tag vault-tag--popular">Popular #' + tags.popular + '</span>');
+        }
+        if (tagMarkup.length < 2 && tags.hot) {
+          tagLabels.push('Hot');
+          tagMarkup.push('<span class="vault-tag vault-tag--hot">Hot</span>');
+        }
+        if (tagMarkup.length < 2 && tags.new) {
+          tagLabels.push('New');
+          tagMarkup.push('<span class="vault-tag vault-tag--new">New</span>');
+        }
+        button.setAttribute('aria-label', 'View ' + label + (tagLabels.length ? ', ' + tagLabels.join(', ') : ''));
+        if (tagMarkup.length) button.insertAdjacentHTML('afterbegin', '<span class="vault-tags">' + tagMarkup.join('') + '</span>');
+      });
+    };
+    window.ggApplyVaultTags = applyVaultTags;
+    // Shelf items come from the live inventory catalog, falling back to the
+    // bundled image map until Firestore returns bottles.
+    const buildVaultItems = () => {
+      const synced = Array.isArray(window.perfumesData) ? window.perfumesData : [];
+      const sources = synced.length
+        ? synced.map((p) => ({ name: p.Name || '', imagePath: p.ImagePath || '' }))
+        : Object.keys(catalogImages)
+            .filter((name) => !/default/i.test(name.split('/').pop()))
+            .map((name) => ({ name: name.split('/').pop().replace(/\.[^.]+$/, ''), imagePath: name }));
+
+      vaultItems = sources.map(({ name, imagePath }) => {
+        const item = document.createElement('li');
+        const label = name.toLowerCase().replace(/(^|\s)([a-z])/g, (_, gap, letter) => gap + letter.toUpperCase());
+        const optimized = catalogImages[imagePath];
+        const src = optimized
+          ? '/glass-grain-assets/catalog/' + optimized
+          : (imagePath ? '/' + String(imagePath).replace(/^\/+/, '') : '/images/scnt_default.png');
+        item.className = 'vault-item';
+        item.dataset.name = name.toLowerCase();
+        item.innerHTML = '<button type="button" aria-label="View ' + label + '">'
+          + '<img src="' + src + '" alt="SCNT Vault ' + label + ', an 85 ml oil-based perfume" loading="lazy" decoding="async">'
+          + '<span class="vault-name">' + label + '</span></button>';
+        return item;
+      });
+      vaultGrid.innerHTML = '';
+      vaultItems.forEach((item) => vaultGrid.appendChild(item));
+      applyVaultTags();
+      vaultGrid.querySelectorAll('img').forEach(markImageLoaded);
+      vaultTotal = vaultItems.length;
+      rebuildPerfumeMaps();
+    };
+    let vaultItems = [];
+    let vaultTotal = 0;
+    let perfumesByImage = {};
+    if (vaultNoteCount) vaultNoteCount.textContent = vaultTotal;
+
+    let vaultPage = 0;
+    let shelfPageCount = 1;
+
+    const shelfPageSize = () => (shelfBreakpoint.matches ? 6 : 8);
+
+    /* Windowed pager: keeps the number row short when the shelf spans many pages. */
+    const maxPagerSlots = 7;
+    const pagerSlots = (current, count) => {
+      if (count <= maxPagerSlots) {
+        return Array.from({ length: count }, (_, index) => ({ type: 'page', index }));
+      }
+      const windowStart = Math.max(1, Math.min(current - 1, count - 3));
+      const windowEnd = Math.min(count - 2, Math.max(current + 1, 2));
+      const slots = [{ type: 'page', index: 0 }];
+      if (windowStart > 1) slots.push({ type: 'gap' });
+      for (let index = windowStart; index <= windowEnd; index += 1) slots.push({ type: 'page', index });
+      if (windowEnd < count - 2) slots.push({ type: 'gap' });
+      slots.push({ type: 'page', index: count - 1 });
+      return slots;
+    };
+
+    const updateVaultView = (scrollToShelf) => {
+      const query = vaultSearch.value.trim().toLowerCase();
+      const filtered = query
+        ? vaultItems.filter((item) => item.dataset.name.includes(query))
+        : vaultItems;
+      const pageSize = shelfPageSize();
+      shelfPageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+      vaultPage = Math.min(vaultPage, shelfPageCount - 1);
+      const pageItems = filtered.slice(vaultPage * pageSize, (vaultPage + 1) * pageSize);
+      vaultItems.forEach((item) => { item.hidden = !pageItems.includes(item); });
+      vaultCount.textContent = query
+        ? filtered.length + ' of ' + vaultTotal + ' scents'
+        : vaultTotal + ' scents';
+      vaultEmpty.hidden = filtered.length > 0;
+      vaultPager.hidden = shelfPageCount <= 1;
+      pagerArrows[0].disabled = vaultPage === 0;
+      pagerArrows[1].disabled = vaultPage === shelfPageCount - 1;
+      pagerNumbers.innerHTML = '';
+      pagerSlots(vaultPage, shelfPageCount).forEach((slot) => {
+        if (slot.type === 'gap') {
+          const pageGap = document.createElement('span');
+          pageGap.className = 'pager-gap';
+          pageGap.setAttribute('aria-hidden', 'true');
+          pageGap.textContent = '…';
+          pagerNumbers.appendChild(pageGap);
+          return;
+        }
+        const index = slot.index;
+        const pageButton = document.createElement('button');
+        pageButton.type = 'button';
+        pageButton.className = 'pager-number' + (index === vaultPage ? ' is-current' : '');
+        pageButton.textContent = String(index + 1);
+        if (index === vaultPage) pageButton.setAttribute('aria-current', 'page');
+        pageButton.addEventListener('click', () => {
+          if (index === vaultPage) return;
+          vaultPage = index;
+          updateVaultView(true);
+        });
+        pagerNumbers.appendChild(pageButton);
+      });
+      if (scrollToShelf) {
+        vaultGrid.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    };
+
+    vaultSearch.addEventListener('input', () => {
+      vaultPage = 0;
+      updateVaultView(false);
+    });
+    pagerArrows.forEach((arrow) => {
+      arrow.addEventListener('click', () => {
+        const nextPage = Math.min(Math.max(vaultPage + Number(arrow.dataset.pageStep), 0), shelfPageCount - 1);
+        if (nextPage === vaultPage) return;
+        vaultPage = nextPage;
+        updateVaultView(true);
+      });
+    });
+    const onShelfBreakpointChange = () => updateVaultView(false);
+    if (typeof shelfBreakpoint.addEventListener === 'function') {
+      shelfBreakpoint.addEventListener('change', onShelfBreakpointChange);
+    } else if (typeof shelfBreakpoint.addListener === 'function') {
+      shelfBreakpoint.addListener(onShelfBreakpointChange);
+    }
+    buildVaultItems();
+    updateVaultView(false);
+
+    window.addEventListener('catalogUpdated', () => {
+      buildVaultItems();
+      updateVaultView(false);
+    });
+
+    /* Recently viewed: shares the storefront's localStorage['recentlyViewed'] list,
+       so bottles opened here show up in the storefront and the other way around. */
+    const recentStrip = document.getElementById('recent-strip');
+    const recentEmpty = document.getElementById('recent-empty');
+    function rebuildPerfumeMaps() {
+      perfumesByImage = {};
+      (Array.isArray(window.perfumesData) ? window.perfumesData : []).forEach((perfume) => {
+        if (perfume && perfume.ImagePath && !perfumesByImage[perfume.ImagePath]) {
+          perfumesByImage[perfume.ImagePath] = perfume;
+        }
+      });
+    }
+    rebuildPerfumeMaps();
+    const perfumeFromShelfName = (name) => {
+      const byPath = perfumesByImage[Object.keys(perfumesByImage).find((path) => path.split('/').pop().toLowerCase() === name + '.png')];
+      return byPath || (window.perfumesData || []).find((p) => (p.Name || '').toLowerCase() === name) || null;
+    };
+    const readRecentlyViewed = () => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('recentlyViewed'));
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    };
+    const renderRecentlyViewed = () => {
+      const viewed = readRecentlyViewed().slice(0, 6);
+      recentStrip.innerHTML = '';
+      viewed.forEach((perfume) => {
+        const imagePath = String(perfume.imagePath || perfume.ImagePath || '');
+        const entry = perfumesByImage[imagePath];
+        const webp = catalogImages[imagePath];
+        if (!webp || !entry) return;
+        const label = entry.Name;
+        const item = document.createElement('li');
+        item.className = 'recent-item';
+        item.innerHTML = '<button type="button" aria-label="View ' + label + '" data-path="' + imagePath + '">'
+          + '<img src="/glass-grain-assets/catalog/' + webp + '" alt="SCNT Vault ' + label + ', an 85 ml oil-based perfume" loading="lazy" decoding="async">'
+          + '<span class="recent-name">' + label + '</span>'
+          + '<span class="recent-meta">85 ml · ₱' + (entry.SellingPrice || 220) + '</span></button>';
+        recentStrip.appendChild(item);
+        markImageLoaded(item.querySelector('img'));
+      });
+      recentStrip.hidden = recentStrip.children.length === 0;
+      recentEmpty.hidden = recentStrip.children.length > 0;
+    };
+    const recordRecentlyViewed = (name) => {
+      const entry = vaultItems.find((item) => item.dataset.name === name);
+      const perfume = perfumeFromShelfName(name);
+      if (!perfume) return null;
+      let viewed = readRecentlyViewed().filter((item) => item.Name !== perfume.Name);
+      viewed.unshift({
+        Name: perfume.Name,
+        Brand: perfume.Brand,
+        Category: perfume.Category,
+        SellingPrice: perfume.SellingPrice,
+        ImagePath: perfume.ImagePath,
+        imagePath: perfume.ImagePath,
+      });
+      viewed = viewed.slice(0, 6);
+      try {
+        localStorage.setItem('recentlyViewed', JSON.stringify(viewed));
+      } catch (error) {
+        /* Storage unavailable (private mode) — the strip just stays local. */
+      }
+      renderRecentlyViewed();
+      return perfume;
+    };
+    const recentLive = document.getElementById('recent-live');
+    vaultGrid.addEventListener('click', (event) => {
+      const card = event.target.closest('.vault-item');
+      if (!card) return;
+      const recorded = recordRecentlyViewed(card.dataset.name);
+      if (recentLive) recentLive.textContent = recorded ? 'Added ' + recorded.Name + ' to recently viewed.' : '';
+      if (recorded) openProduct(recorded);
+    });
+    recentStrip.addEventListener('click', (event) => {
+      const card = event.target.closest('.recent-item');
+      if (!card) return;
+      const button = card.querySelector('button');
+      const perfume = button && perfumesByImage[button.dataset.path];
+      if (perfume) openProduct(perfume);
+    });
+    renderRecentlyViewed();
+    window.ggRenderRecentlyViewed = renderRecentlyViewed;
+
+    /* FAQ accordion: opening one item closes the others. */
+    const faqItems = Array.from(document.querySelectorAll('.faq-item'));
+    faqItems.forEach((item) => {
+      item.addEventListener('toggle', () => {
+        if (!item.open) return;
+        faqItems.forEach((other) => {
+          if (other !== item) other.open = false;
+        });
+      });
+    });
+
+    /* Contact form: opens the visitor's mail app with the message pre-filled. */
+    const contactForm = document.getElementById('contact-form');
+    const contactNote = document.getElementById('contact-note');
+    contactForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = document.getElementById('contact-name').value.trim();
+      const email = document.getElementById('contact-email').value.trim();
+      const message = document.getElementById('contact-message').value.trim();
+      const subject = 'SCNT Vault inquiry from ' + (name || 'the website');
+      const body = 'Name: ' + name + '\r\nEmail: ' + email + '\r\n\r\n' + message;
+      contactNote.textContent = 'Opening your mail app with this draft ready to send.';
+      window.location.href = 'mailto:scnt.vaultsup@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    });
+
+    /* ---- One-page shop: product modal, bag, checkout, and order request ---- */
+    const CART_KEY = 'ggCart';
+    const money = (value) => '₱' + Number(value).toFixed(2);
+    let cart = [];
+    try {
+      const storedCart = JSON.parse(localStorage.getItem(CART_KEY));
+      if (Array.isArray(storedCart)) {
+        cart = storedCart.filter((item) => item && item.Name && item.quantity > 0 && Number.isFinite(Number(item.SellingPrice)));
+      }
+    } catch (error) {
+      cart = [];
+    }
+
+    const productModal = document.getElementById('product-modal');
+    const cartDrawer = document.getElementById('cart-drawer');
+    const cartCount = document.getElementById('cart-count');
+    const cartToggle = document.getElementById('cart-toggle');
+    const cartToast = document.getElementById('cart-toast');
+    const cartItems = document.getElementById('cart-items');
+    const cartSummary = document.getElementById('cart-summary');
+    const cartTotal = document.getElementById('cart-total');
+    const checkoutItems = document.getElementById('checkout-items');
+    const checkoutTotal = document.getElementById('checkout-total');
+    const checkoutForm = document.getElementById('checkout-form');
+    const checkoutSubmit = document.getElementById('checkout-submit');
+    let activePerfume = null;
+    let modalQty = 1;
+    let lastFocused = null;
+    let cartToastTimer;
+
+    const localImage = (perfume) => {
+      const path = perfume && (perfume.ImagePath || perfume.imagePath);
+      return path && catalogImages[path] ? '/glass-grain-assets/catalog/' + catalogImages[path] : '';
+    };
+    const persistCart = () => {
+      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (error) { /* storage unavailable */ }
+    };
+    const cartTotals = () => cart.reduce((sum, item) => sum + Number(item.SellingPrice) * item.quantity, 0);
+    const openOverlay = (overlay) => {
+      lastFocused = document.activeElement;
+      overlay.hidden = false;
+      document.body.style.overflow = 'hidden';
+      const focusable = overlay.querySelector('button');
+      if (focusable) focusable.focus();
+    };
+    const closeOverlays = () => {
+      productModal.hidden = true;
+      cartDrawer.hidden = true;
+      document.body.style.overflow = '';
+      if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+      lastFocused = null;
+    };
+    const showCartView = (view) => {
+      document.getElementById('cart-title').textContent = { list: 'Your bag.', checkout: 'Checkout.', success: 'All done.' }[view];
+      ['list', 'checkout', 'success'].forEach((name) => {
+        document.getElementById('cart-view-' + name).hidden = name !== view;
+      });
+      if (view === 'checkout') renderCheckoutSummary();
+    };
+    const openProduct = (perfume) => {
+      if (!perfume) return;
+      activePerfume = perfume;
+      modalQty = 1;
+      const img = document.getElementById('product-modal-img');
+      const source = localImage(perfume);
+      if (source) img.src = source;
+      img.alt = perfume.Name + ', an 85 ml SCNT Vault fragrance';
+      document.getElementById('product-modal-brand').textContent = perfume.Brand || 'SCNT Vault';
+      document.getElementById('product-title').textContent = perfume.Name;
+      document.getElementById('product-modal-meta').textContent = [perfume.Category, perfume.Gender, '85 ml'].filter(Boolean).join(' · ');
+      document.getElementById('product-modal-price').textContent = money(perfume.SellingPrice || 220);
+      document.getElementById('product-qty').textContent = '1';
+      openOverlay(productModal);
+    };
+    const renderCheckoutSummary = () => {
+      checkoutItems.innerHTML = cart.map((item) => '<div class="checkout-line"><span>' + item.Name + ' × ' + item.quantity + '</span><span>' + money(item.SellingPrice * item.quantity) + '</span></div>').join('');
+      checkoutTotal.textContent = money(cartTotals());
+    };
+    const renderCart = () => {
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      cartCount.textContent = String(count);
+      cartToggle.setAttribute('aria-label', 'Open bag, ' + count + ' items');
+      cartItems.innerHTML = '';
+      if (cart.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'cart-empty';
+        empty.textContent = 'Your bag is empty. Pick a scent from the vault.';
+        cartItems.appendChild(empty);
+        cartSummary.hidden = true;
+        return;
+      }
+      cart.forEach((item, index) => {
+        const row = document.createElement('li');
+        row.className = 'cart-item';
+        const source = localImage(item);
+        row.innerHTML = (source ? '<img src="' + source + '" alt="" loading="lazy">' : '')
+          + '<div class="cart-item-info"><strong>' + item.Name + '</strong>'
+          + '<span>' + (item.Brand || 'SCNT Vault') + ' · 85 ml</span>'
+          + '<span class="cart-item-price">' + money(item.SellingPrice) + '</span>'
+          + '<div class="cart-qty" role="group" aria-label="Quantity for ' + item.Name + '">'
+          + '<button type="button" data-cart-step="-1" data-index="' + index + '" aria-label="Decrease quantity">−</button>'
+          + '<span>' + item.quantity + '</span>'
+          + '<button type="button" data-cart-step="1" data-index="' + index + '" aria-label="Increase quantity">+</button>'
+          + '</div></div>'
+          + '<button class="cart-remove" type="button" data-remove-index="' + index + '" aria-label="Remove ' + item.Name + '">×</button>';
+        cartItems.appendChild(row);
+      });
+      cartTotal.textContent = money(cartTotals());
+      cartSummary.hidden = false;
+    };
+    const changeQty = (index, delta) => {
+      const item = cart[index];
+      if (!item) return;
+      item.quantity += delta;
+      if (item.quantity <= 0) cart.splice(index, 1);
+      persistCart();
+      renderCart();
+    };
+    const showCartToast = (name) => {
+      if (!cartToast) return;
+      document.getElementById('cart-toast-name').textContent = name || '';
+      cartToast.hidden = false;
+      requestAnimationFrame(() => cartToast.classList.add('is-visible'));
+      clearTimeout(cartToastTimer);
+      cartToastTimer = setTimeout(() => {
+        cartToast.classList.remove('is-visible');
+        setTimeout(() => { cartToast.hidden = true; }, 240);
+      }, 3000);
+    };
+    const addToBag = () => {
+      if (!activePerfume) return;
+      const existing = cart.find((item) => item.Name === activePerfume.Name);
+      if (existing) existing.quantity += modalQty;
+      else cart.unshift({
+        Name: activePerfume.Name,
+        Brand: activePerfume.Brand,
+        Category: activePerfume.Category,
+        SellingPrice: Number(activePerfume.SellingPrice) || 220,
+        ImagePath: activePerfume.ImagePath,
+        imagePath: activePerfume.ImagePath,
+        quantity: modalQty,
+      });
+      persistCart();
+      renderCart();
+      closeOverlays();
+      showCartView('list');
+      showCartToast(activePerfume.Name);
+    };
+
+    productModal.querySelectorAll('[data-qty-step]').forEach((button) => {
+      button.addEventListener('click', () => {
+        modalQty = Math.max(1, Math.min(20, modalQty + Number(button.dataset.qtyStep)));
+        document.getElementById('product-qty').textContent = String(modalQty);
+      });
+    });
+    document.getElementById('product-add').addEventListener('click', addToBag);
+    cartToggle.addEventListener('click', () => {
+      showCartView('list');
+      openOverlay(cartDrawer);
+    });
+    cartItems.addEventListener('click', (event) => {
+      const stepButton = event.target.closest('[data-cart-step]');
+      if (stepButton) {
+        changeQty(Number(stepButton.dataset.index), Number(stepButton.dataset.cartStep));
+        return;
+      }
+      const removeButton = event.target.closest('[data-remove-index]');
+      if (removeButton) changeQty(Number(removeButton.dataset.removeIndex), -cart[Number(removeButton.dataset.removeIndex)].quantity);
+    });
+    const showOrderPending = () => {
+      document.getElementById('order-pending-total').textContent = money(cartTotals());
+      document.getElementById('order-pending-items').innerHTML = cart.map((item) =>
+        '<div class="order-pending-line"><span>' + item.Name + ' × ' + item.quantity + '</span><span>' + money(item.SellingPrice * item.quantity) + '</span></div>'
+      ).join('');
+      document.getElementById('order-pending').hidden = false;
+      document.getElementById('order-pending-close').focus();
+    };
+    document.getElementById('cart-checkout').addEventListener('click', () => {
+      if (cart.length === 0) return;
+      if (cartToast) { clearTimeout(cartToastTimer); cartToast.hidden = true; cartToast.classList.remove('is-visible'); }
+      showCartView('checkout');
+    });
+    const closePending = () => {
+      document.getElementById('order-pending').hidden = true;
+    };
+    document.getElementById('order-pending-close').addEventListener('click', closePending);
+    document.getElementById('order-pending').addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closePending();
+    });
+    document.getElementById('checkout-back').addEventListener('click', () => showCartView('list'));
+    const firebaseStatus = document.getElementById('firebase-status');
+    const setFirebaseStatus = (text) => { if (firebaseStatus) firebaseStatus.textContent = text; };
+    window.addEventListener('ggFirebaseReady', () => setFirebaseStatus('✓ Orders are saved to the SCNT Vault database.'));
+    window.setTimeout(() => {
+      if (!window.ggFirebase || !window.ggFirebase.ready) setFirebaseStatus('Offline demo mode — orders are not saved. Serve over HTTP to connect Firebase.');
+    }, 3000);
+    /* Reuse the storefront's EmailJS service and order template (old script.js).
+       Swap customerTemplateID for a dedicated customer template ID if one exists. */
+    const EMAILJS_CONFIG = {
+      serviceID: 'service_5p7sewc',
+      storeTemplateID: 'template_6g4lf87',
+      customerTemplateID: 'template_6g4lf87',
+      publicKey: 'e_ygbDh_MjDekmrly',
+      storeEmail: 'scnt.vaultsup@gmail.com',
+    };
+    const sendOrderEmail = async (to, templateID, params) => {
+      if (!window.emailjs || !EMAILJS_CONFIG.publicKey || EMAILJS_CONFIG.publicKey === 'YOUR_PUBLIC_KEY') return false;
+      try {
+        if (!window.ggEmailReady) {
+          window.emailjs.init(EMAILJS_CONFIG.publicKey);
+          window.ggEmailReady = true;
+        }
+        await window.emailjs.send(EMAILJS_CONFIG.serviceID, templateID, { ...params, to_email: to });
+        return true;
+      } catch (error) {
+        console.warn('Order email failed for ' + to + ':', error);
+        return false;
+      }
+    };
+    // Exposed for the reseller portal (same EmailJS service and template).
+    window.ggSendResellerOrderEmail = (to, params) =>
+      sendOrderEmail(to, EMAILJS_CONFIG.customerTemplateID, params);
+    checkoutForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = new FormData(checkoutForm);
+      const name = String(formData.get('fullName') || '').trim();
+      const email = String(formData.get('email') || '').trim();
+      const totals = cartTotals();
+      const orderData = {
+        customerName: name,
+        email: email,
+        phone: formData.get('phone'),
+        address: formData.get('address'),
+        city: formData.get('city'),
+        province: formData.get('province'),
+        zipCode: formData.get('zipCode'),
+        items: cart.map((item) => ({ name: item.Name, brand: item.Brand, quantity: item.quantity, price: Number(item.SellingPrice) })),
+        subtotal: totals,
+        total: totals,
+        notes: formData.get('notes') || '',
+      };
+      checkoutSubmit.disabled = true;
+      checkoutSubmit.textContent = 'Placing order…';
+      let reference = 'GG-' + String(Date.now()).slice(-6);
+      let savedToFirebase = false;
+      if (window.ggFirebase && typeof window.ggFirebase.createOrder === 'function') {
+        try {
+          const orderId = await window.ggFirebase.createOrder(orderData);
+          savedToFirebase = true;
+          reference = String(orderId).slice(0, 8).toUpperCase();
+        } catch (error) {
+          console.warn('Firebase order save failed, falling back to demo mode:', error);
+        }
+      }
+      if (!savedToFirebase) await new Promise((resolve) => window.setTimeout(resolve, reduceMotion ? 0 : 650));
+      let storeEmailed = false;
+      let customerEmailed = false;
+      if (savedToFirebase) {
+        const orderItems = cart.map((item) => item.Name + ' (' + (item.Brand || 'SCNT Vault') + ') — Qty: ' + item.quantity + ' — ' + money(item.SellingPrice * item.quantity)).join('\n');
+        const emailParams = {
+          customer_name: name,
+          customer_email: email,
+          customer_phone: String(formData.get('phone') || ''),
+          shipping_address: [formData.get('address'), formData.get('city'), formData.get('province'), formData.get('zipCode')].filter(Boolean).join(', '),
+          order_items: orderItems,
+          subtotal: money(totals),
+          shipping: 'FREE',
+          total: money(totals),
+          notes: formData.get('notes') || 'None',
+          order_date: new Date().toLocaleString(),
+          order_id: reference,
+        };
+        [storeEmailed, customerEmailed] = await Promise.all([
+          sendOrderEmail(EMAILJS_CONFIG.storeEmail, EMAILJS_CONFIG.storeTemplateID, emailParams),
+          sendOrderEmail(email, EMAILJS_CONFIG.customerTemplateID, emailParams),
+        ]);
+      }
+      const emailNote = !savedToFirebase
+        ? ' Offline demo mode — nothing was saved and no emails were sent.'
+        : storeEmailed && customerEmailed
+          ? ' Confirmation emails were sent to you and to the store.'
+          : storeEmailed || customerEmailed
+            ? ' One confirmation email was sent; check your inbox.'
+            : ' Email confirmation is unavailable right now — your order is still saved.';
+      document.getElementById('success-message').textContent = savedToFirebase
+        ? 'Thanks, ' + name + '. Your order is in our system (ref ' + reference + ').' + emailNote
+        : 'Thanks, ' + name + '. Order request ' + reference + ' is in.' + emailNote;
+      showOrderPending();
+      cart = [];
+      persistCart();
+      renderCart();
+      checkoutForm.reset();
+      checkoutSubmit.disabled = false;
+      checkoutSubmit.innerHTML = 'Place order <span aria-hidden="true">↗</span>';
+      showCartView('success');
+    });
+    document.getElementById('surprise-me').addEventListener('click', () => {
+      const pool = vaultItems.map((item) => item.dataset.name);
+      const perfume = perfumeFromShelfName(pool[Math.floor(Math.random() * pool.length)]);
+      if (perfume) openProduct(perfume);
+    });
+    document.querySelectorAll('[data-close-overlay]').forEach((button) => button.addEventListener('click', closeOverlays));
+    document.querySelectorAll('.gg-overlay').forEach((overlay) => {
+      overlay.addEventListener('click', (event) => { if (event.target === overlay) closeOverlays(); });
+    });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeOverlays(); });
+    renderCart();
+
+    /* Entrance + scroll reveals (skipped entirely under reduced motion). */
+    if (!reduceMotion && 'IntersectionObserver' in window && typeof Element.prototype.animate === 'function') {
+      const reveal = (element, delay) => {
+        const animation = element.animate(
+          [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 700, delay: delay || 0, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }
+        );
+        animation.onfinish = () => { element.style.opacity = ''; };
+      };
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          reveal(entry.target, Number(entry.target.dataset.revealDelay) || 0);
+        });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+
+      const revealTargets = document.querySelectorAll('.section-heading, .socials-glass, .reseller-glass, .vault-tools, .review-grid, .faq-list, .contact-glass');
+      revealTargets.forEach((element) => {
+        element.style.opacity = '0';
+        observer.observe(element);
+      });
+      vaultItems.forEach((item, index) => {
+        item.dataset.revealDelay = String((index % 8) * 45);
+        item.style.opacity = '0';
+        observer.observe(item);
+      });
+
+      const heroCopy = document.querySelector('.hero-copy');
+      if (heroCopy) {
+        Array.from(heroCopy.children).forEach((child, index) => {
+          reveal(child, 120 + index * 90);
+        });
+      }
+    }
+
+    /* Delivery / packing / transaction carousel — managed in Admin → Settings → Delivery Photos. */
+    const deliverySection = document.getElementById('deliveries');
+    const deliveryTrack = document.getElementById('delivery-track');
+    window.ggRenderDeliveries = (slides) => {
+      if (!deliveryTrack || !deliverySection) return;
+      const list = Array.isArray(slides) ? slides.filter(s => s && s.url) : [];
+      deliverySection.hidden = list.length === 0;
+      const esc = (value) => String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      deliveryTrack.innerHTML = list.map((slide) => {
+        const kind = String(slide.kind || 'photo');
+        const label = kind.charAt(0).toUpperCase() + kind.slice(1);
+        return '<figure class="delivery-slide" role="listitem">'
+          + '<img src="' + esc(slide.url) + '" alt="' + esc(slide.caption || label + ' photo') + '" loading="lazy" decoding="async">'
+          + '<figcaption><span class="delivery-kind">' + esc(label) + '</span>'
+          + (slide.caption ? '<span class="delivery-caption">' + esc(slide.caption) + '</span>' : '')
+          + '</figcaption></figure>';
+      }).join('');
+      deliveryTrack.scrollLeft = 0;
+    };
+    window.ggRenderDeliveries(window.deliverySlides || []);
+    const stepDelivery = (direction) => {
+      if (!deliveryTrack) return;
+      const slide = deliveryTrack.querySelector('.delivery-slide');
+      deliveryTrack.scrollBy({ left: direction * ((slide?.getBoundingClientRect().width || 320) + 14), behavior: 'smooth' });
+    };
+    document.getElementById('delivery-prev')?.addEventListener('click', () => stepDelivery(-1));
+    document.getElementById('delivery-next')?.addEventListener('click', () => stepDelivery(1));
+  </script>
 </body>
 </html>

@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
-  FaHome, FaBoxes, FaShoppingCart, FaAddressBook, FaUsers,
-  FaCog, FaSignOutAlt, FaBars, FaChevronLeft, FaTimes, FaShieldAlt, FaTruck, FaChartLine, FaMapMarkedAlt, FaMoon, FaSun, FaClipboardList
+  FaHome, FaBoxes, FaBoxOpen, FaShoppingCart, FaAddressBook, FaUsers,
+  FaCog, FaSignOutAlt, FaBars, FaChevronLeft, FaTimes,
+  FaTruck, FaChartLine, FaMapMarkedAlt, FaMoon, FaSun, FaClipboardList
 } from 'react-icons/fa';
 
 const menuSections = [
@@ -17,7 +18,7 @@ const menuSections = [
     { path: '/contacts', icon: <FaAddressBook />, label: 'Messages' },
   ] },
   { label: 'Supply & insights', items: [
-    { path: '/materials', icon: <FaBoxes />, label: 'Raw materials' },
+    { path: '/materials', icon: <FaBoxOpen />, label: 'Raw materials' },
     { path: '/batches', icon: <FaClipboardList />, label: 'Production batches' },
     { path: '/warehouses', icon: <FaMapMarkedAlt />, label: 'Storage map' },
     { path: '/purchasing', icon: <FaTruck />, label: 'Purchasing' },
@@ -44,7 +45,7 @@ export default function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState(() => window.localStorage.getItem('scnt-admin-theme') || 'light');
   const isMobile = useIsMobile();
-  const { currentUser, userRole, signOut } = useAuth();
+  const { currentUser, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -59,73 +60,60 @@ export default function Layout() {
     catch (e) { console.error(e); }
   };
 
-  const sideW = collapsed ? 72 : 252;
+  const sideW = collapsed ? 72 : 248;
   const pageLabel = menuItems.find(m => m.path === location.pathname)?.label
     || location.pathname.replace('/', '').replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-    || 'Dashboard';
-
-  const Brand = ({ showText }) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <div style={{
-        width: 30, height: 30, borderRadius: 9, background: '#b86646',
-        display: 'grid', placeItems: 'center', color: '#fff',
-        fontWeight: 800, fontSize: 11, letterSpacing: '.5px', flexShrink: 0,
-      }}>SC</div>
-      {showText && (
-        <div style={{ lineHeight: 1.15 }}>
-          <div style={{ color: '#14181f', fontWeight: 800, fontSize: 14, letterSpacing: 1.2 }}>SCNT</div>
-          <div style={{ color: '#9aa3af', fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '.6px' }}>Admin</div>
-        </div>
-      )}
-    </div>
-  );
+    || 'Overview';
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#f3f5ef' }}>
-      <style>{`
-        body { margin: 0; font-family: 'Urbanist', 'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f3f5ef; color: #252720; }
-      `}</style>
-
+    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--canvas)', color: 'var(--text)' }}>
       {isMobile && mobileOpen && (
         <div onClick={() => setMobileOpen(false)}
-          style={{ position: 'fixed', inset: 0, background: 'rgba(16,24,40,0.35)', zIndex: 150 }} />
+          style={{ position: 'fixed', inset: 0, background: 'rgba(26,26,26,0.45)', zIndex: 150 }} />
       )}
 
-      {/* Sidebar */}
       <aside className={`admin-sidebar${mobileOpen ? ' is-open' : ''}`} style={{
-        width: isMobile ? 252 : sideW,
-        minWidth: isMobile ? 252 : sideW,
-        background: '#ffffff',
+        width: isMobile ? 248 : sideW,
+        minWidth: isMobile ? 248 : sideW,
         display: 'flex', flexDirection: 'column',
         position: 'fixed', height: '100vh', zIndex: isMobile ? 200 : 100,
-        transition: isMobile ? 'transform 0.25s ease' : 'width 0.25s ease, min-width 0.25s ease',
+        transition: isMobile ? 'transform var(--dur) var(--ease)' : 'width var(--dur) var(--ease), min-width var(--dur) var(--ease)',
         overflow: 'hidden',
-        borderRight: '1px solid #e6e8ec',
-        boxShadow: isMobile && mobileOpen ? '4px 0 24px rgba(16,24,40,0.10)' : 'none',
-        transform: isMobile
-          ? mobileOpen ? 'translateX(0)' : 'translateX(-100%)'
-          : 'translateX(0)',
+        borderRight: '1px solid var(--line)',
+        transform: isMobile ? (mobileOpen ? 'translateX(0)' : 'translateX(-100%)') : 'translateX(0)',
       }}>
-        {/* Logo */}
         <div style={{
           padding: collapsed && !isMobile ? '18px 0' : '18px 18px',
           display: 'flex', alignItems: 'center',
           justifyContent: collapsed && !isMobile ? 'center' : 'space-between',
-          borderBottom: '1px solid #eff1f4',
+          borderBottom: '1px solid var(--line-soft)',
           minHeight: 60,
         }}>
-          <Brand showText={!collapsed || isMobile} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+            {collapsed && !isMobile ? (
+              <img src={`${import.meta.env.BASE_URL}scnt-logo-mark.png`} alt="SCNT Vault"
+                style={{ width: 40, height: 40, objectFit: 'contain', borderRadius: 'var(--r-xs)', flexShrink: 0 }} />
+            ) : (
+              <>
+                <img src={`${import.meta.env.BASE_URL}scnt-logo.png`} alt="SCNT Vault"
+                  style={{ width: 72, height: 40, objectFit: 'contain', borderRadius: 'var(--r-xs)', flexShrink: 0 }} />
+                <span style={{
+                  color: 'var(--muted)', fontSize: 10, fontWeight: 700,
+                  textTransform: 'uppercase', letterSpacing: '0.12em', whiteSpace: 'nowrap',
+                }}>Admin</span>
+              </>
+            )}
+          </div>
           {isMobile && (
-            <button onClick={() => setMobileOpen(false)}
-              style={{ background: '#f5f6f8', border: 'none', borderRadius: 8,
-                color: '#6b7280', cursor: 'pointer', width: 30, height: 30,
-                display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <button onClick={() => setMobileOpen(false)} aria-label="Close navigation"
+              style={{ background: 'var(--panel-2)', border: '1px solid var(--line)', borderRadius: 'var(--r-sm)',
+                color: 'var(--muted)', cursor: 'pointer', width: 32, height: 32,
+                display: 'grid', placeItems: 'center' }}>
               <FaTimes />
             </button>
           )}
         </div>
 
-        {/* Nav */}
         <nav className="admin-navigation" aria-label="Main navigation" style={{ flex: 1, padding: '12px 10px', overflowY: 'auto', overflowX: 'hidden' }}>
           {menuSections.map(section => (
             <div className="admin-nav-section" key={section.label}>
@@ -134,22 +122,13 @@ export default function Layout() {
                 const active = location.pathname === item.path;
                 return (
                   <Link key={item.path} to={item.path}
-                title={collapsed && !isMobile ? item.label : undefined} className={`admin-nav-link${active ? ' is-active' : ''}`} style={{
-                  display: 'flex', alignItems: 'center',
-                  gap: collapsed && !isMobile ? 0 : 11,
-                  justifyContent: collapsed && !isMobile ? 'center' : 'flex-start',
-                  padding: collapsed && !isMobile ? '11px 0' : '9px 12px',
-                  borderRadius: 8, marginBottom: 2, textDecoration: 'none',
-                  color: active ? '#975238' : '#6b7068',
-                  background: active ? '#f7ece7' : 'transparent',
-                  fontWeight: active ? 600 : 500, fontSize: 13,
-                  transition: 'background 0.15s, color 0.15s', whiteSpace: 'nowrap',
-                }}
-                onMouseEnter={e => { if (!active) { e.currentTarget.style.background = '#f6f6f1'; e.currentTarget.style.color = '#252720'; } }}
-                onMouseLeave={e => { if (!active) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#6b7068'; } }}
-              >
-                <span style={{ fontSize: 15, flexShrink: 0 }}>{item.icon}</span>
-                    {!collapsed || isMobile ? <span>{item.label}</span> : null}
+                    title={collapsed && !isMobile ? item.label : undefined}
+                    className={`admin-nav-link${active ? ' is-active' : ''}`}
+                    style={collapsed && !isMobile ? {
+                      justifyContent: 'center', padding: '11px 0', gap: 0,
+                    } : undefined}>
+                    <span style={{ fontSize: 16, flexShrink: 0, display: 'grid', placeItems: 'center' }}>{item.icon}</span>
+                    {(!collapsed || isMobile) && <span>{item.label}</span>}
                   </Link>
                 );
               })}
@@ -157,83 +136,62 @@ export default function Layout() {
           ))}
         </nav>
 
-        {!collapsed && !isMobile && (
-          <div className="admin-sidebar-note">
-            <span className="admin-sidebar-note-mark"><FaShieldAlt /></span>
-            <div><strong>SCNT Vault</strong><small>Store operations</small></div>
-          </div>
-        )}
-
-        {/* Collapse toggle */}
         {!isMobile && (
-          <button onClick={() => setCollapsed(c => !c)} style={{
-            margin: '8px', padding: 9, background: '#f5f6f8',
-            border: '1px solid #e6e8ec', borderRadius: 8, color: '#6b7280',
-            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            gap: 8, fontSize: 12.5, transition: 'background 0.15s',
-          }}
-          onMouseEnter={e => e.currentTarget.style.background = '#eef0f3'}
-          onMouseLeave={e => e.currentTarget.style.background = '#f5f6f8'}
-          >
-            <FaChevronLeft style={{ transform: collapsed ? 'rotate(180deg)' : 'none', transition: 'transform 0.25s' }} />
+          <button onClick={() => setCollapsed(c => !c)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} style={{
+            margin: 8, padding: 10,
+            background: 'var(--panel-2)', border: '1px solid var(--line)', borderRadius: 'var(--r-sm)',
+            color: 'var(--muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            gap: 8, fontSize: 12.5,
+          }}>
+            <FaChevronLeft style={{ transform: collapsed ? 'rotate(180deg)' : 'none', transition: 'transform var(--dur) var(--ease)' }} />
             {!collapsed && <span>Collapse</span>}
           </button>
         )}
       </aside>
 
-      {/* Main */}
-      <div className="admin-main-column" style={{ flex: 1, marginLeft: isMobile ? 0 : sideW, transition: 'margin-left 0.25s ease', display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-        {/* Header */}
+      <div className="admin-main-column" style={{ flex: 1, marginLeft: isMobile ? 0 : sideW, transition: 'margin-left var(--dur) var(--ease)', display: 'flex', flexDirection: 'column', minHeight: '100vh', minWidth: 0 }}>
         <header style={{
-          background: 'rgba(255,255,255,0.88)', backdropFilter: 'blur(8px)', padding: '0 20px', height: 58,
+          background: 'var(--panel)', padding: '0 22px', height: 60,
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           gap: 16, position: 'sticky', top: 0, zIndex: 50,
-          borderBottom: '1px solid #e6e8ec',
+          borderBottom: '1px solid var(--line)',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             {isMobile && (
-              <button onClick={() => setMobileOpen(true)} style={{
-                background: 'none', border: 'none', color: '#14181f', cursor: 'pointer',
+              <button onClick={() => setMobileOpen(true)} aria-label="Open navigation" style={{
+                background: 'none', border: 'none', color: 'var(--text)', cursor: 'pointer',
                 fontSize: 18, padding: 4,
               }}>
                 <FaBars />
               </button>
             )}
-            <span style={{ color: '#14181f', fontWeight: 700, fontSize: 15.5, letterSpacing: '-.2px' }}>{pageLabel}</span>
+            {isMobile && (
+              <span style={{ color: 'var(--text)', fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 16 }}>{pageLabel}</span>
+            )}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <button className="theme-toggle" onClick={() => setTheme(value => value === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 'auto' }}>
+            <button className="theme-toggle" onClick={() => setTheme(value => value === 'light' ? 'dark' : 'light')}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>
               {theme === 'light' ? <FaMoon /> : <FaSun />}
             </button>
-            <span style={{
-              display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 10px',
-              borderRadius: 20, fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
-              background: '#f7ece7', color: '#975238',
-            }}>
-              <FaShieldAlt style={{ fontSize: 10 }} /> {userRole || 'user'}
-            </span>
-            {!isMobile && <span style={{ fontSize: 12.5, color: '#6b7280' }}>{currentUser?.email}</span>}
+            {!isMobile && currentUser?.email && (
+              <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{currentUser.email}</span>
+            )}
             <button onClick={handleLogout} style={{
               display: 'flex', alignItems: 'center', gap: 6,
-              padding: '6px 12px',
-              background: '#ffffff', color: '#dc2626',
-              border: '1px solid #f0d5d5', borderRadius: 8,
-              fontSize: 12.5, fontWeight: 600, cursor: 'pointer', transition: 'background 0.15s',
-            }}
-            onMouseEnter={e => e.currentTarget.style.background = '#fdf2f2'}
-            onMouseLeave={e => e.currentTarget.style.background = '#ffffff'}
-            >
+              padding: '7px 12px',
+              background: 'var(--panel)', color: 'var(--danger-ink)',
+              border: '1px solid var(--line)', borderRadius: 'var(--r-sm)',
+              fontSize: 12.5, fontWeight: 600, cursor: 'pointer',
+            }}>
               <FaSignOutAlt /> Logout
             </button>
           </div>
         </header>
 
-        {/* Page */}
-        <main className="admin-main" style={{
-          flex: 1, padding: isMobile ? '18px 14px 72px' : '24px 24px 72px',
-          background: '#f3f5ef', minHeight: 'calc(100vh - 58px)',
-        }}>
+        <main className="admin-main" style={{ flex: 1, minHeight: 'calc(100vh - 60px)' }}>
           <div className="admin-route" key={location.pathname}>
             <Outlet />
           </div>

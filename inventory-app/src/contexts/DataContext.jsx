@@ -6,6 +6,7 @@ import {
   updateDoc, 
   deleteDoc, 
   doc,
+  setDoc,
   query,
   where,
   getDoc,
@@ -14,9 +15,10 @@ import {
   runTransaction
 } from 'firebase/firestore';
 import { db } from '../firebase/firebase';
-import { useAuth } from './AuthContext';
+import { useAuth, LoadingSplash } from './AuthContext';
 import { isQuotaError, isOfflineError, enqueuePendingWrite, readPendingWrites, removePendingWrite } from '../utils/offlineQueue';
 import { toastBus } from '../components/shared/Toast';
+import bottleImagePaths from '../data/bottleImagePaths.json';
 
 const DataContext = createContext();
 
@@ -221,6 +223,39 @@ export function DataProvider({ children }) {
     });
   };
 
+  // Landing page catalog — curated, public-safe copy of each inventory bottle.
+  // Mirror failures are logged but never block the inventory write itself.
+  const catalogPayload = (product) => ({
+    Name: product.Name || '',
+    Brand: product.Brand || '',
+    Category: product.Category || '',
+    Size: product.Size || '',
+    Gender: product.Gender || 'Unisex',
+    SellingPrice: Number(product.SellingPrice ?? product.Price ?? 0),
+    ImagePath: product.ImagePath || bottleImagePaths[String(product.Name || '').toLowerCase()] || '',
+    updatedAt: Timestamp.now(),
+  });
+
+  const mirrorProductToCatalog = async (productId, product) => {
+    if (!productId) return;
+    try {
+      await setDoc(doc(db, 'landingCatalog', String(productId)), catalogPayload(product));
+    } catch (err) {
+      console.warn(`[catalog] could not sync product ${productId}:`, err);
+      toastBus.fire('Landing page catalog could not be updated', 'error');
+    }
+  };
+
+  const removeProductFromCatalog = async (productId) => {
+    if (!productId) return;
+    try {
+      await deleteDoc(doc(db, 'landingCatalog', String(productId)));
+    } catch (err) {
+      console.warn(`[catalog] could not remove product ${productId}:`, err);
+      toastBus.fire('Landing page catalog could not be updated', 'error');
+    }
+  };
+
   // Product CRUD operations
   const addProduct = async (product) => {
     const docRef = await addDoc(collection(db, 'products'), {
@@ -230,6 +265,7 @@ export function DataProvider({ children }) {
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now()
     });
+    await mirrorProductToCatalog(docRef.id, product);
     return docRef.id;
   };
 
@@ -246,10 +282,13 @@ export function DataProvider({ children }) {
       }
       throw err;
     }
+    const current = products.find(p => p.id === id) || {};
+    await mirrorProductToCatalog(id, { ...current, ...product });
   };
 
   const deleteProduct = async (id) => {
     await deleteDoc(doc(db, 'products', id));
+    await removeProductFromCatalog(id);
   };
 
   const adjustStock = async (productId, delta) => {
@@ -402,13 +441,14 @@ export function DataProvider({ children }) {
     const results = { success: 0, errors: [] };
     for (const product of productsArray) {
       try {
-        await addDoc(collection(db, 'products'), {
+        const docRef = await addDoc(collection(db, 'products'), {
           ...product,
           Stock: product.Stock || 0,
           LowStockThreshold: product.LowStockThreshold || 10,
           createdAt: Timestamp.now(),
           updatedAt: Timestamp.now()
         });
+        await mirrorProductToCatalog(docRef.id, product);
         results.success++;
       } catch (err) {
         results.errors.push({ row: product, error: err.message });
@@ -490,6 +530,7 @@ export function DataProvider({ children }) {
   return (
     <DataContext.Provider value={value}>
       {children}
+      {loading && currentUser && <LoadingSplash label="Loading workspace data…" />}
     </DataContext.Provider>
   );
 }

@@ -7,18 +7,16 @@ import {
 } from 'recharts';
 import {
   FaCashRegister, FaPlus, FaFileInvoice, FaChartBar,
-  FaExclamationTriangle, FaBoxes, FaArrowUp, FaArrowDown
+  FaBoxes, FaArrowUp, FaArrowDown
 } from 'react-icons/fa';
 import { StatusBadge } from '../components/shared';
-
-const COLORS = ['#0d9488', '#94a3b8', '#3b82f6', '#f59e0b', '#8b5cf6'];
+import { productImage, onImageError, monoStyle, numStyle, formatMoney } from '../ui';
 
 const TOOLTIP_STYLE = {
   background: 'var(--bg-card)',
   border: '1px solid var(--border)',
   borderRadius: 8,
   fontSize: 12,
-  boxShadow: '0 4px 12px rgba(16,24,40,0.10)',
 };
 const TOOLTIP_LABEL = { color: 'var(--text-primary)' };
 const TOOLTIP_ITEM = { color: 'var(--text-secondary)' };
@@ -30,6 +28,13 @@ const RANGES = [
   { label:'Last 90 days', days:90 },
   { label:'This year',    days:365},
   { label:'All time',     days:0  },
+];
+
+const QUICK_ACTIONS = [
+  { label:'Open POS',     path:'/pos',             icon:FaCashRegister },
+  { label:'Add Product',  path:'/inventory',       icon:FaPlus },
+  { label:'New Order',    path:'/purchase-orders', icon:FaFileInvoice },
+  { label:'View Reports', path:'/reports',         icon:FaChartBar },
 ];
 
 const toDate = (v) => v?.toDate ? v.toDate() : new Date(v || 0);
@@ -89,7 +94,12 @@ export default function Dashboard() {
         const prod = productMap[pid];
         totalCost += (prod?.CostPrice || 0) * qty;
         if (pid) {
-          if (!topMap[pid]) topMap[pid] = { name: item.PerfumeName || item.ProductName || prod?.Name || pid, qty: 0, revenue: 0 };
+          if (!topMap[pid]) topMap[pid] = {
+            id: pid,
+            name: item.PerfumeName || item.ProductName || prod?.Name || pid,
+            qty: 0,
+            revenue: 0,
+          };
           topMap[pid].qty += qty;
           topMap[pid].revenue += subtotal;
         }
@@ -170,45 +180,38 @@ export default function Dashboard() {
     };
   }, [products, sales, customers, resellers, filteredSales, purchaseOrders]);
 
-  // -- Loading skeleton (#11) --------------------------------
+  // -- Loading skeleton -------------------------------------------------
   if (loading) return (
     <div className="inventory-page">
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:16, marginBottom:24 }}>
-        {[1,2,3,4,5].map(i => <div key={i} className="skeleton" style={{ height:100, borderRadius:14 }} />)}
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(150px, 1fr))', gap:12, marginBottom:24 }}>
+        {[1,2,3,4,5].map(i => <div key={i} className="skeleton" style={{ height:88, borderRadius:12 }} />)}
       </div>
-      <div className="dash-charts-1">
-        <div className="skeleton" style={{ height:280, borderRadius:16 }} />
-        <div className="skeleton" style={{ height:280, borderRadius:16 }} />
-      </div>
+      <div className="skeleton" style={{ height:340, borderRadius:16, marginBottom:16 }} />
       <div className="dash-charts-2">
-        <div className="skeleton" style={{ height:280, borderRadius:16 }} />
-        <div className="skeleton" style={{ height:280, borderRadius:16 }} />
+        <div className="skeleton" style={{ height:260, borderRadius:16 }} />
+        <div className="skeleton" style={{ height:260, borderRadius:16 }} />
       </div>
     </div>
   );
 
-  // -- Empty state CTA (#12) ---------------------------------
+  // -- Empty state ------------------------------------------------------
   if (!data) return (
-    <div className="inventory-page" style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:20, padding:'64px 32px', textAlign:'center',
-      boxShadow:'0 4px 20px rgba(16,24,40,0.10)' }}>
-      <div style={{ width:72, height:72, borderRadius:'50%', background:'var(--accent-dim)',
-        display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 20px' }}>
-        <FaBoxes style={{ fontSize:32, color:'var(--accent)' }} />
+    <div className="inventory-page">
+      <div className="chart-card" style={{ padding:'64px 32px', textAlign:'center' }}>
+        <div style={{ width:64, height:64, borderRadius:'50%', background:'var(--accent-dim)',
+          display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 20px' }}>
+          <FaBoxes style={{ fontSize:32, color:'var(--accent)' }} />
+        </div>
+        <h2 style={{ fontSize:22, fontWeight:700, color:'var(--text-primary)', marginBottom:8 }}>Welcome to SCNT Vault</h2>
+        <p style={{ color:'var(--text-secondary)', fontSize:14, lineHeight:1.5, maxWidth:360, margin:'0 auto 24px' }}>
+          Start by adding your first product to see your business dashboard come alive.
+        </p>
+        <Link to="/inventory" className="btn btn-primary" style={{
+          display:'inline-flex', alignItems:'center', gap:8, textDecoration:'none',
+        }}>
+          <FaPlus style={{ fontSize:16 }} /> Add your first product
+        </Link>
       </div>
-      <h2 style={{ fontSize:22, fontWeight:800, color:'var(--text-primary)', marginBottom:8 }}>Welcome to SCNT Vault</h2>
-      <p style={{ color:'var(--text-secondary)', fontSize:14, marginBottom:24, maxWidth:360, margin:'0 auto 24px' }}>
-        Start by adding your first product to see your business dashboard come alive.
-      </p>
-      <Link to="/inventory" style={{
-        display:'inline-flex', alignItems:'center', gap:8, padding:'12px 24px',
-        background:'var(--accent-gradient)', color:'#ffffff',
-        border:'none', borderRadius:12, fontSize:14, fontWeight:700,
-        textDecoration:'none', boxShadow:'0 4px 20px rgba(45,212,191,0.25)',
-        transition:'transform 0.15s' }}
-        onMouseEnter={e => e.currentTarget.style.transform='translateY(-2px)'}
-        onMouseLeave={e => e.currentTarget.style.transform='none'}>
-        <FaPlus /> Add Your First Product
-      </Link>
     </div>
   );
 
@@ -218,6 +221,7 @@ export default function Dashboard() {
           trend, topCustomers, pendingPOCount, totalPOSpend, inventoryValue, nextDelivery } = data;
 
   const marginPct = totalRevenue > 0 ? ((profit / totalRevenue) * 100).toFixed(1) : '0.0';
+  const maxBottles = topSelling[0]?.qty || 1;
 
   const trendColor = trend === null ? 'var(--text-muted)' : Number(trend) >= 0 ? 'var(--accent)' : 'var(--danger)';
   const trendText = trend === null
@@ -225,15 +229,28 @@ export default function Dashboard() {
     : `${Number(trend) >= 0 ? '+' : ''}${trend}% vs last month`;
   const TrendIcon = trend === null ? null : Number(trend) >= 0 ? FaArrowUp : FaArrowDown;
 
+  const productById = {};
+  prods.forEach(p => { productById[p.id] = p; });
+
+  const kpis = [
+    { label:'Products',       value: prods.length,                       tone:'var(--text-primary)' },
+    { label:'Bottles sold',   value: totalBottles,                       tone:'var(--accent)' },
+    { label:'Revenue',        value: formatMoney(totalRevenue),          tone:'var(--accent-dark)' },
+    { label:'Net profit',     value: formatMoney(profit),                tone:'var(--success)' },
+    { label:'Inventory value',value: formatMoney(inventoryValue),        tone:'var(--text-secondary)' },
+  ];
+
   return (
     <div className="inventory-page">
-      {/* Header + Date range filter (#2) */}
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:24, flexWrap:'wrap', gap:16 }}>
-        <div>
-          <h1 style={{ fontSize:24, fontWeight:800, color:'var(--text-primary)', marginBottom:4 }}>Dashboard</h1>
-          <p style={{ color:'var(--text-muted)', fontSize:13 }}>SCNT Vault - real-time business overview</p>
+      {/* Header + date range */}
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', gap:16, flexWrap:'wrap', marginBottom:24 }}>
+        <div style={{ minWidth:0 }}>
+          <h1 style={{ fontSize:28, fontWeight:700, letterSpacing:'-0.02em', color:'var(--text-primary)', lineHeight:1.15 }}>
+            Store at a glance
+          </h1>
+          <p style={{ color:'var(--text-muted)', fontSize:13, marginTop:4 }}>Live sales, stock and order signals.</p>
         </div>
-        <div className="header-tabs">
+        <div className="header-tabs" role="group" aria-label="Date range">
           {RANGES.map(r => (
             <button key={r.days} onClick={() => setRangeDays(r.days)}
               className={`header-tab ${rangeDays === r.days ? 'header-tab-active' : ''}`}>
@@ -243,197 +260,163 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Quick Actions (#1) */}
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', gap:12, marginBottom:24 }}>
-        {[
-          { label:'Open POS',        path:'/pos',             icon:<FaCashRegister />, bg:'var(--accent-gradient)' },
-          { label:'Add Product',     path:'/inventory',       icon:<FaPlus />,         bg:'var(--accent-gradient)' },
-          { label:'New Order',       path:'/purchase-orders', icon:<FaFileInvoice />,   bg:'var(--accent-gradient)' },
-          { label:'View Reports',    path:'/reports',         icon:<FaChartBar />,      bg:'var(--accent-gradient)' },
-        ].map(a => (
-          <Link key={a.path} to={a.path} style={{
-            display:'flex', alignItems:'center', gap:10, padding:'14px 18px',
-            background:a.bg, color:'#ffffff', borderRadius:14, textDecoration:'none',
-            boxShadow:'0 4px 16px rgba(45,212,191,0.18)', transition:'transform 0.15s, box-shadow 0.15s' }}
-            onMouseEnter={e => { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow='0 6px 24px rgba(45,212,191,0.25)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform='none'; e.currentTarget.style.boxShadow='0 4px 16px rgba(45,212,191,0.18)'; }}>
-            <span style={{ fontSize:18 }}>{a.icon}</span>
-            <span style={{ fontSize:13, fontWeight:700 }}>{a.label}</span>
-          </Link>
+      {/* Compact KPI row */}
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(150px, 1fr))', gap:12, marginBottom:12 }}>
+        {kpis.map(k => (
+          <div key={k.label} style={{ padding:'12px 14px', background:'var(--bg-card)',
+            border:'1px solid var(--border)', borderRadius:12 }}>
+            <div style={{ fontSize:11, fontWeight:700, letterSpacing:'0.05em', textTransform:'uppercase',
+              color:'var(--text-muted)' }}>{k.label}</div>
+            <div style={{ ...monoStyle, fontSize:20, fontWeight:750, color:k.tone, marginTop:4 }}>{k.value}</div>
+          </div>
         ))}
       </div>
 
-      {/* Stat Cards (#3, #4) */}
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:16, marginBottom:24 }}>
-        <div className="stat-cashflow">
-          <div className="stat-cashflow-icon" style={{background:'var(--accent-dim)'}}>
-            <FaBoxes style={{ color:'var(--accent)', fontSize:18 }} />
-          </div>
-          <div className="stat-cashflow-value">{prods.length}</div>
-          <div className="stat-cashflow-label">Total Products</div>
-        </div>
-        <div className="stat-cashflow stat-cashflow-green">
-          <div className="stat-cashflow-icon" style={{background:'rgba(255,255,255,0.2)'}}>
-            <FaArrowUp style={{ fontSize:18 }} />
-          </div>
-          <div className="stat-cashflow-value" style={{color:'#ffffff'}}>{totalBottles}</div>
-          <div className="stat-cashflow-label" style={{color:'rgba(255,255,255,0.9)'}}>Bottles Sold</div>
-        </div>
-        <div className="stat-cashflow stat-cashflow-dark">
-          <div className="stat-cashflow-icon" style={{background:'rgba(255,255,255,0.2)'}}>
-            <FaCashRegister style={{ fontSize:18 }} />
-          </div>
-          <div className="stat-cashflow-value">?{totalRevenue.toLocaleString('en-PH')}</div>
-          <div className="stat-cashflow-label">Total Revenue</div>
-        </div>
-        <div className="stat-cashflow">
-          <div className="stat-cashflow-icon" style={{background:'var(--accent-dim)'}}>
-            <FaChartBar style={{ color:'var(--accent)', fontSize:18 }} />
-          </div>
-          <div className="stat-cashflow-value" style={{color:'var(--accent)'}}>?{profit.toLocaleString('en-PH')}</div>
-          <div className="stat-cashflow-label">Net Profit</div>
-        </div>
-        <div className="stat-cashflow">
-          <div className="stat-cashflow-icon" style={{background:'var(--accent-dim)'}}>
-            <FaBoxes style={{ color:'var(--accent)', fontSize:18 }} />
-          </div>
-          <div className="stat-cashflow-value">?{inventoryValue.toLocaleString('en-PH')}</div>
-          <div className="stat-cashflow-label">Inventory Value</div>
-        </div>
-      </div>
-
-      {/* Trend bar (#4) */}
+      {/* Quiet trend line */}
       {trend !== null && (
-        <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:16, padding:'10px 16px',
-          background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:12,
-          boxShadow:'0 2px 12px rgba(16,24,40,0.07)', fontSize:13, fontWeight:600 }}>
-          <span style={{ color:'var(--text-muted)' }}>Monthly trend:</span>
-          <span style={{ color:trendColor, display:'flex', alignItems:'center', gap:4 }}>
-            {TrendIcon && <TrendIcon style={{ fontSize:11 }} />}
+        <div style={{ display:'flex', alignItems:'center', flexWrap:'wrap', gap:8, marginBottom:20,
+          fontSize:13, color:'var(--text-muted)' }}>
+          <span>Monthly trend:</span>
+          <span style={{ color:trendColor, display:'inline-flex', alignItems:'center', gap:4 }}>
+            {TrendIcon && <TrendIcon style={{ fontSize:14 }} />}
             {trendText}
           </span>
-          <span style={{ color:'var(--text-muted)', margin:'0 4px' }}>|</span>
-          <span style={{ color:'var(--text-muted)' }}>This month: <span style={{ color:'var(--text-primary)' }}>?{data.thisMonthRev.toLocaleString()}</span></span>
+          <span aria-hidden="true" style={{ color:'var(--border)' }}>|</span>
+          <span>This month <span style={{ ...monoStyle, color:'var(--text-primary)' }}>{formatMoney(data.thisMonthRev)}</span></span>
         </div>
       )}
 
-      {/* Charts Row 1 (#10) */}
-      <div className="dash-charts-1">
-        <Card title="Sales Activity" subtitle="Recent days revenue trend">
-          {salesActivity.length === 0 ? <Empty /> :
-            <ResponsiveContainer width="100%" height={220}>
-              <LineChart data={salesActivity}>
-                <defs>
-                  <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0d9488" stopOpacity={0.15}/>
-                    <stop offset="95%" stopColor="#0d9488" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-secondary)" vertical={false} />
-                <XAxis dataKey="day" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false}
-                  tickFormatter={v => `?${(v/1000).toFixed(0)}k`} />
-                <Tooltip formatter={v => [`?${v.toLocaleString()}`, 'Revenue']}
-                  contentStyle={TOOLTIP_STYLE} labelStyle={TOOLTIP_LABEL} itemStyle={TOOLTIP_ITEM} />
-                <Line type="monotone" dataKey="revenue" stroke="#0d9488" strokeWidth={2.5}
-                  dot={{ r:4, fill:'#0d9488', strokeWidth:2, stroke:'#ffffff' }} activeDot={{ r:6 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          }
-        </Card>
+      {/* Primary chart — the dominant feature */}
+      <Card title="Sales Activity" subtitle="Revenue across the selected period" style={{ marginBottom:16 }}>
+        {salesActivity.length === 0 ? <Empty /> :
+          <ResponsiveContainer width="100%" height={320}>
+            <LineChart data={salesActivity}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--line-soft)" vertical={false} />
+              <XAxis dataKey="day" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+              <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false}
+                tickFormatter={v => `₱${(v/1000).toFixed(0)}k`} />
+              <Tooltip formatter={v => [formatMoney(v), 'Revenue']}
+                contentStyle={TOOLTIP_STYLE} labelStyle={TOOLTIP_LABEL} itemStyle={TOOLTIP_ITEM} />
+              <Line type="monotone" dataKey="revenue" stroke="var(--accent)" strokeWidth={2.5}
+                dot={{ r:4, fill:'var(--accent)', strokeWidth:2, stroke:'var(--bg-card)' }} activeDot={{ r:6 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        }
+      </Card>
 
+      {/* Supporting charts */}
+      <div className="dash-charts-2">
         <Card title="Profit Breakdown" subtitle="Revenue vs cost">
           {totalRevenue === 0 ? <Empty /> : <>
-            <ResponsiveContainer width="100%" height={140}>
+            <ResponsiveContainer width="100%" height={200}>
               <PieChart>
                 <Pie data={[
                     { name:'Profit', value: Math.max(profit, 0) },
                     { name:'Cost',   value: totalCost }
                   ]}
-                  cx="50%" cy="50%" innerRadius={42} outerRadius={60}
+                  cx="50%" cy="50%" innerRadius={48} outerRadius={72}
                   paddingAngle={4} dataKey="value" startAngle={90} endAngle={-270}>
-                  <Cell fill="#0d9488" />
+                  <Cell fill="var(--accent)" />
                   <Cell fill="var(--text-muted)" />
                 </Pie>
-                <Tooltip formatter={v => `?${v.toLocaleString()}`}
+                <Tooltip formatter={v => formatMoney(v)}
                   contentStyle={TOOLTIP_STYLE} labelStyle={TOOLTIP_LABEL} itemStyle={TOOLTIP_ITEM} />
               </PieChart>
             </ResponsiveContainer>
-            <div style={{ display:'flex', flexDirection:'column', gap:5, marginTop:4 }}>
+            <div style={{ display:'flex', flexDirection:'column', gap:4, marginTop:8 }}>
               {[
-                ['Revenue', `?${totalRevenue.toLocaleString()}`, 'var(--text-secondary)'],
-                ['Cost',    `?${totalCost.toLocaleString()}`,    'var(--danger)'],
-                ['Profit',  `?${profit.toLocaleString()}`,       'var(--accent)'],
-                ['Margin',  `${marginPct}%`,                     'var(--info)'],
+                ['Revenue', formatMoney(totalRevenue), 'var(--text-secondary)'],
+                ['Cost',    formatMoney(totalCost),    'var(--danger)'],
+                ['Profit',  formatMoney(profit),       'var(--accent)'],
+                ['Margin',  `${marginPct}%`,           'var(--info)'],
               ].map(([l, v, c]) => (
-                <div key={l} style={{ display:'flex', justifyContent:'space-between',
-                  padding:'5px 10px', background:'var(--bg-secondary)', borderRadius:8 }}>
+                <div key={l} style={{ display:'flex', justifyContent:'space-between', gap:12,
+                  padding:'6px 10px', background:'var(--bg-secondary)', borderRadius:8 }}>
                   <span style={{ fontSize:12, color:'var(--text-muted)' }}>{l}</span>
-                  <span style={{ fontSize:13, fontWeight:700, color:c }}>{v}</span>
+                  <span style={{ ...monoStyle, fontSize:13, fontWeight:700, color:c }}>{v}</span>
                 </div>
               ))}
             </div>
           </>}
         </Card>
-      </div>
-
-      {/* Charts Row 2 (#10) */}
-      <div className="dash-charts-2">
-        <Card title="Top Selling Products" subtitle="By bottles sold">
-          {topSelling.length === 0 ? <Empty /> :
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={topSelling} layout="vertical" margin={{ left:8, right:16 }}>
-                <defs>
-                  <linearGradient id="barGradH" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#0d9488"/>
-                    <stop offset="100%" stopColor="#06b6d4"/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-secondary)" horizontal={false} />
-                <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                <YAxis type="category" dataKey="name" width={120} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                <Tooltip formatter={v => [`${v} bottles`, 'Sold']}
-                  contentStyle={TOOLTIP_STYLE} labelStyle={TOOLTIP_LABEL} itemStyle={TOOLTIP_ITEM} />
-                <Bar dataKey="qty" radius={[0,8,8,0]} fill="url(#barGradH)" />
-              </BarChart>
-            </ResponsiveContainer>
-          }
-        </Card>
 
         <Card title="Sales by Category" subtitle="Bottles per category">
           {categoryData.length === 0 ? <Empty /> :
-            <ResponsiveContainer width="100%" height={220}>
+            <ResponsiveContainer width="100%" height={200}>
               <BarChart data={categoryData}>
-                <defs>
-                  <linearGradient id="barGradV" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0d9488"/>
-                    <stop offset="100%" stopColor="#06b6d4"/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-secondary)" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--line-soft)" vertical={false} />
                 <XAxis dataKey="name" tick={AXIS_TICK} axisLine={false} tickLine={false} />
                 <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} />
                 <Tooltip formatter={v => [`${v} bottles`, 'Sold']}
                   contentStyle={TOOLTIP_STYLE} labelStyle={TOOLTIP_LABEL} itemStyle={TOOLTIP_ITEM} />
-                <Bar dataKey="value" radius={[8,8,0,0]} fill="url(#barGradV)" />
+                <Bar dataKey="value" radius={[8,8,0,0]} fill="var(--accent)" />
               </BarChart>
             </ResponsiveContainer>
           }
         </Card>
       </div>
 
-      {/* Bottom Row (#5, #6, #7) */}
+      {/* Quick actions — small, quiet links rather than feature cards */}
+      <div style={{ display:'flex', flexWrap:'wrap', gap:8, marginBottom:24 }}>
+        {QUICK_ACTIONS.map(a => {
+          const Icon = a.icon;
+          return (
+            <Link key={a.path} to={a.path} style={{ display:'inline-flex', alignItems:'center', gap:8,
+              padding:'8px 12px', border:'1px solid var(--border)', borderRadius:8,
+              background:'var(--bg-card)', color:'var(--text-secondary)', fontSize:13,
+              fontWeight:600, textDecoration:'none', transition:'background var(--dur-fast) var(--ease)' }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-card-hover)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-card)'; }}>
+              <Icon style={{ fontSize:16, color:'var(--accent)' }} />
+              {a.label}
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Product performance — shows the actual products */}
+      <Card title="Top Selling Products" subtitle="By bottles sold" style={{ marginBottom:16 }}>
+        {topSelling.length === 0 ? <Empty /> : (
+          <SimpleTable
+            numericCols={[1,2]}
+            cols={['Product','Bottles','Revenue']}
+            rows={topSelling.map(t => [
+              <ProductCell key="p" name={t.name} product={productById[t.id]} />,
+              <span key="q" style={{ display:'inline-flex', alignItems:'center', justifyContent:'flex-end', gap:8 }}>
+                <span aria-hidden="true" style={{ width:48, height:5, borderRadius:999,
+                  background:'var(--line-soft)', overflow:'hidden' }}>
+                  <span style={{ display:'block', height:'100%', borderRadius:999, background:'var(--accent)',
+                    width:`${Math.max(4, Math.round(t.qty / maxBottles * 100))}%` }} />
+                </span>
+                <span style={{ ...numStyle, minWidth:24 }}>{t.qty}</span>
+              </span>,
+              <span key="r" style={{ ...numStyle, ...monoStyle, fontWeight:700, color:'var(--accent)' }}>
+                {formatMoney(t.revenue)}
+              </span>,
+            ])}
+          />
+        )}
+      </Card>
+
+      {/* Bottom row */}
       <div className="dash-bottom">
         <Card title="Low Stock Alert" subtitle={`${lowStock.length} item${lowStock.length !== 1 ? 's' : ''} need restocking`}>
           {lowStock.length === 0
             ? <Empty text="All items well stocked" />
             : <SimpleTable
+                numericCols={[1,2]}
                 cols={['Product','Stock','Min']}
-                rows={lowStock.slice(0,6).map(p => [
-                  p.Name,
-                  <StockBadge key="s" value={p.Stock ?? p.StockLevel ?? 0} />,
-                  p.LowStockThreshold
-                ])}
+                rows={lowStock.slice(0,6).map(p => {
+                  const stock = p.Stock ?? p.StockLevel ?? 0;
+                  return [
+                    <ProductCell key="p" name={p.Name} product={p} />,
+                    <span key="s" style={{ ...numStyle, ...monoStyle, fontWeight:700,
+                      color: Number(stock) === 0 ? 'var(--danger)' : 'var(--warning)' }}>{stock}</span>,
+                    <span key="m" style={{ ...numStyle, ...monoStyle, color:'var(--text-muted)' }}>
+                      {p.LowStockThreshold}
+                    </span>,
+                  ];
+                })}
               />
           }
         </Card>
@@ -442,10 +425,14 @@ export default function Dashboard() {
           {resellerPerf.length === 0
             ? <Empty text="No reseller sales yet" />
             : <SimpleTable
+                numericCols={[1,2]}
                 cols={['Reseller','Bottles','Total']}
                 rows={resellerPerf.map(r => [
-                  r.name, r.items,
-                  <span key="t" style={{ color:'var(--accent)', fontWeight:700 }}>?{r.total.toLocaleString()}</span>
+                  r.name,
+                  <span key="b" style={numStyle}>{r.items}</span>,
+                  <span key="t" style={{ ...numStyle, ...monoStyle, color:'var(--accent)', fontWeight:700 }}>
+                    {formatMoney(r.total)}
+                  </span>,
                 ])}
               />
           }
@@ -455,52 +442,54 @@ export default function Dashboard() {
           {topCustomers.length === 0
             ? <Empty text="No customer sales yet" />
             : <SimpleTable
+                numericCols={[1]}
                 cols={['Customer','Total Spent']}
                 rows={topCustomers.map(c => [
                   c.name,
-                  <span key="t" style={{ color:'var(--accent)', fontWeight:700 }}>?{c.total.toLocaleString()}</span>
+                  <span key="t" style={{ ...numStyle, ...monoStyle, color:'var(--accent)', fontWeight:700 }}>
+                    {formatMoney(c.total)}
+                  </span>,
                 ])}
               />
           }
         </Card>
 
         <Card title="Purchase Orders" subtitle="Orders & spend overview">
-          <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
+          <div style={{ display:'flex', flexDirection:'column' }}>
             {[
-              ['Total Orders',    purchaseOrders.length,                    'var(--accent)'],
-              ['Pending/Ordered', pendingPOCount,                            'var(--warning)'],
-              ['Total Spend',     `?${totalPOSpend.toLocaleString('en-PH')}`, 'var(--info)'],
+              ['Total Orders',    purchaseOrders.length, 'var(--accent)'],
+              ['Pending/Ordered', pendingPOCount,        'var(--warning)'],
+              ['Total Spend',     formatMoney(totalPOSpend), 'var(--info)'],
             ].map(([l, v, c]) => (
-              <div key={l} style={{ display:'flex', justifyContent:'space-between',
-                alignItems:'center', padding:'9px 12px', background:'var(--bg-secondary)', borderRadius:8, border:'1px solid var(--border)' }}>
+              <div key={l} style={{ display:'flex', justifyContent:'space-between', alignItems:'center',
+                padding:'9px 0', borderBottom:'1px solid var(--line-soft)' }}>
                 <span style={{ fontSize:13, color:'var(--text-muted)' }}>{l}</span>
-                <span style={{ fontSize:15, fontWeight:700, color:c }}>{v}</span>
+                <span style={{ ...monoStyle, fontSize:14, fontWeight:700, color:c }}>{v}</span>
               </div>
             ))}
           </div>
         </Card>
 
         <Card title="Business Summary" subtitle="Key metrics at a glance">
-          <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
+          <div style={{ display:'flex', flexDirection:'column' }}>
             {[
               ['Customers',     custs.length,  'var(--accent)'],
               ['Resellers',     res.length,    'var(--info)'],
-              ['Suppliers',     suppliers.length, '#a78bfa'],
-              ['Total Sales',   allSalesCount,     'var(--warning)'],
-              ['Total Bottles', totalBottles,      'var(--text-secondary)'],
-              ['Avg Sale',      allSalesCount > 0 ? `?${(totalRevenue/allSalesCount).toFixed(0)}` : '?0', 'var(--text-primary)'],
+              ['Suppliers',     suppliers.length, 'var(--accent-dark)'],
+              ['Total Sales',   allSalesCount, 'var(--warning)'],
+              ['Total Bottles', totalBottles,  'var(--text-secondary)'],
+              ['Avg Sale',      allSalesCount > 0 ? formatMoney(totalRevenue/allSalesCount) : formatMoney(0), 'var(--text-primary)'],
             ].map(([l, v, c]) => (
-              <div key={l} style={{ display:'flex', justifyContent:'space-between',
-                alignItems:'center', padding:'9px 12px', background:'var(--bg-secondary)', borderRadius:8, border:'1px solid var(--border)' }}>
+              <div key={l} style={{ display:'flex', justifyContent:'space-between', alignItems:'center',
+                padding:'9px 0', borderBottom:'1px solid var(--line-soft)' }}>
                 <span style={{ fontSize:13, color:'var(--text-muted)' }}>{l}</span>
-                <span style={{ fontSize:15, fontWeight:700, color:c }}>{v}</span>
+                <span style={{ ...monoStyle, fontSize:14, fontWeight:700, color:c }}>{v}</span>
               </div>
             ))}
             {nextDelivery && (
-              <div style={{ display:'flex', justifyContent:'space-between',
-                alignItems:'center', padding:'9px 12px', background:'var(--warning-bg)', borderRadius:8, border:'1px solid var(--border)' }}>
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'9px 0' }}>
                 <span style={{ fontSize:13, color:'var(--warning)' }}>Next Delivery</span>
-                <span style={{ fontSize:13, fontWeight:700, color:'var(--warning)' }}>
+                <span style={{ ...monoStyle, fontSize:13, fontWeight:700, color:'var(--warning)' }}>
                   {toDate(nextDelivery.DeliveryDate).toLocaleDateString('en-PH', { month:'short', day:'numeric' })}
                 </span>
               </div>
@@ -509,20 +498,22 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Recent Sales (#9) */}
+      {/* Recent Sales */}
       <Card title="Recent Sales" subtitle="Latest transactions" link="/sales">
         {recentSales.length === 0 ? <Empty /> :
           <div style={{ overflowX:'auto' }}>
             <table className="dashboard-table">
               <thead>
                 <tr>
-                  {['Date','Customer','Items','Total','Payment'].map(h => (
-                    <th key={h}>{h}</th>
-                  ))}
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th style={numStyle}>Items</th>
+                  <th style={numStyle}>Total</th>
+                  <th>Payment</th>
                 </tr>
               </thead>
               <tbody>
-                {recentSales.map((sale, idx) => {
+                {recentSales.map((sale) => {
                   const d = toDate(sale.SaleDate);
                   const cust = sale.CustomerId != null
                     ? customerMap[String(sale.CustomerId)]?.Name
@@ -534,17 +525,17 @@ export default function Dashboard() {
                       <td style={td}>
                         <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                           <div style={{ width:28, height:28, borderRadius:'50%',
-                            background:'var(--accent-gradient)',
+                            background:'var(--accent-dim)', color:'var(--accent-dark)',
                             display:'flex', alignItems:'center', justifyContent:'center',
-                            color:'#ffffff', fontSize:11, fontWeight:700, flexShrink:0 }}>
+                            fontSize:12, fontWeight:700, flexShrink:0 }}>
                             {(cust || 'W')[0].toUpperCase()}
                           </div>
                           <span style={{ fontSize:13, color:'var(--text-primary)' }}>{cust || 'Walk-in'}</span>
                         </div>
                       </td>
-                      <td style={td}>{itemCount}</td>
-                      <td style={{ ...td, fontWeight:700, color:'var(--accent)' }}>
-                        ?{(sale.Total||0).toLocaleString()}
+                      <td style={{ ...td, ...numStyle }}>{itemCount}</td>
+                      <td style={{ ...td, ...numStyle, ...monoStyle, fontWeight:700, color:'var(--accent)' }}>
+                        {formatMoney(sale.Total || 0)}
                       </td>
                       <td style={td}>
                         <StatusBadge status={sale.PaymentMethod || 'Cash'} />
@@ -563,17 +554,18 @@ export default function Dashboard() {
 
 // -- Sub-components ----------------------------------------------
 
-function Card({ title, subtitle, link, children }) {
+function Card({ title, subtitle, link, children, style }) {
   return (
-    <div className="chart-card">
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:16 }}>
-        <div>
-          <div style={{ fontSize:14, fontWeight:700, color:'var(--text-primary)' }}>{title}</div>
-          {subtitle && <div style={{ fontSize:11, color:'var(--text-muted)', marginTop:2 }}>{subtitle}</div>}
+    <div className="chart-card" style={style}>
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12, marginBottom:16 }}>
+        <div style={{ minWidth:0 }}>
+          <h2 style={{ fontSize:16, fontWeight:700, color:'var(--text-primary)', lineHeight:1.25, margin:0 }}>{title}</h2>
+          {subtitle && <p style={{ fontSize:11, color:'var(--text-muted)', margin:'4px 0 0' }}>{subtitle}</p>}
         </div>
         {link && (
-          <Link to={link} style={{ fontSize:12, fontWeight:600, color:'var(--accent)', textDecoration:'none' }}>
-            View All ?
+          <Link to={link} style={{ fontSize:12, fontWeight:600, color:'var(--accent)', textDecoration:'none',
+            whiteSpace:'nowrap', borderBottom:'1px solid var(--accent-dim)' }}>
+            View all
           </Link>
         )}
       </div>
@@ -582,19 +574,19 @@ function Card({ title, subtitle, link, children }) {
   );
 }
 
-function SimpleTable({ cols, rows }) {
+function SimpleTable({ cols, rows, numericCols = [] }) {
   return (
     <table className="dashboard-table">
       <thead>
-        <tr>{cols.map(c => (
-          <th key={c}>{c}</th>
+        <tr>{cols.map((c, i) => (
+          <th key={c} style={numericCols.includes(i) ? numStyle : undefined}>{c}</th>
         ))}</tr>
       </thead>
       <tbody>
         {rows.map((row, i) => (
           <tr key={i}>
             {row.map((cell, j) => (
-              <td key={j}>{cell}</td>
+              <td key={j} style={numericCols.includes(j) ? numStyle : undefined}>{cell}</td>
             ))}
           </tr>
         ))}
@@ -603,18 +595,34 @@ function SimpleTable({ cols, rows }) {
   );
 }
 
-function StockBadge({ value }) {
-  const danger = (Number(value) || 0) === 0;
+function ProductCell({ name, product }) {
+  const imagePath = product?.ImagePath || product?.Image;
+  const sku = product?.BatchNumber || product?.SKU;
   return (
-    <span style={{ padding:'2px 8px', borderRadius:20, fontSize:11, fontWeight:700,
-      background: danger ? 'var(--danger-bg)' : 'var(--warning-bg)',
-      color: danger ? 'var(--danger)' : 'var(--warning)' }}>{value}</span>
+    <div style={{ display:'flex', alignItems:'center', gap:10, minWidth:0 }}>
+      {imagePath ? (
+        <img src={productImage(imagePath)} alt="" onError={onImageError}
+          style={{ width:32, height:32, flex:'0 0 32px', objectFit:'contain',
+            borderRadius:6, background:'var(--bg-secondary)' }} />
+      ) : (
+        <span aria-hidden="true" style={{ width:32, height:32, flex:'0 0 32px', borderRadius:6,
+          background:'var(--accent-dim)', color:'var(--accent)', display:'grid', placeItems:'center',
+          fontSize:14, fontWeight:700 }}>
+          {(name || '?')[0].toUpperCase()}
+        </span>
+      )}
+      <div style={{ minWidth:0 }}>
+        <div style={{ fontSize:13, fontWeight:650, color:'var(--text-primary)',
+          whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{name}</div>
+        {sku && <div style={{ ...monoStyle, fontSize:11, color:'var(--text-muted)' }}>{sku}</div>}
+      </div>
+    </div>
   );
 }
 
 function Empty({ text = 'No data available' }) {
   return (
-    <div style={{ textAlign:'center', color:'var(--text-muted)', padding:'24px 0', fontSize:13 }}>{text}</div>
+    <div style={{ textAlign:'center', color:'var(--text-muted)', padding:'28px 0', fontSize:13 }}>{text}</div>
   );
 }
 
